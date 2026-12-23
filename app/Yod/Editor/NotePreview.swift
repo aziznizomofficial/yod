@@ -39,7 +39,7 @@ struct NotePreview: View {
         }
         .task {
             let page = CardPage(engine: app.engine, media: app.files.media)
-            page.configure(night: scheme == .dark, centered: app.settings.centerCards, scale: app.settings.cardScale, top: 0, bottom: 60)
+            page.configure(night: scheme == .dark, settings: app.settings, bottom: 60)
             self.page = page
             if type.config.kind == .cloze {
                 let note = note

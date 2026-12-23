@@ -21,6 +21,14 @@ extension Rating {
         case .easy: Palette.easy
         }
     }
+    var textColor: Color {
+        switch self {
+        case .again: Palette.againText
+        case .hard: Palette.hardText
+        case .good, .UNRECOGNIZED: Palette.goodText
+        case .easy: Palette.easyText
+        }
+    }
 }
 
 extension CardFlag {
@@ -73,6 +81,11 @@ final class StudyModel {
         Session(answered: answers.count, passed: answers.count(where: \.passed), seconds: answers.reduce(0) { $0 + $1.seconds })
     }
     private(set) var finish = Finish()
+    /// What this session has reached, for one celebration.
+    enum Milestone: Equatable { case goal, streak(Int) }
+    private(set) var milestone: Milestone?
+    /// How many answers of this session a milestone was looked for in.
+    @ObservationIgnored private var counted = 0
     private(set) var undoTitle: String?
     private(set) var isAutoAdvancing = false
     private(set) var note: String?
@@ -136,6 +149,7 @@ final class StudyModel {
         self.deck = deck
         UserDefaults.standard.set(deck, forKey: "lastDeck")
         answers = []
+        counted = 0
         item = nil
         await start()
     }
@@ -143,12 +157,12 @@ final class StudyModel {
     private struct Next: Sendable {
         var item: StudyItem?
         var undo: String?
-        var congrats: Anki_Scheduler_CongratsInfoResponse?
+        var end: (info: Anki_Scheduler_CongratsInfoResponse, today: Activity)?
     }
 
     nonisolated private static func next(_ engine: Engine) throws -> Next {
         let item = try engine.nextStudyItem()
-        return Next(item: item, undo: try engine.undoLabel(), congrats: item == nil ? try engine.congratsInfo() : nil)
+        return Next(item: item, undo: try engine.undoLabel(), end: item == nil ? (try engine.congratsInfo(), try engine.activity()) : nil)
     }
 
     private func loadNext() async throws { present(try await app.engine.perform(Self.next)) }
@@ -160,10 +174,11 @@ final class StudyModel {
             self.item = nil
             autoTimer?.cancel()
             audio.stop()
-            let info = next.congrats ?? .init()
+            let info = next.end?.info ?? .init()
             finish = Finish(secondsUntilLearning: info.learnRemaining > 0 ? Int(info.secsUntilNextLearn) : 0,
                             hasBuried: info.haveSchedBuried || info.haveUserBuried,
                             moreReviews: info.reviewRemaining, moreNew: info.newRemaining, isFiltered: info.isFilteredDeck)
+            milestone = next.end.flatMap { reached($0.today) }
             phase = .finished
             Task { await app.finishedStudying() }
             if info.learnRemaining > 0 {
@@ -191,6 +206,15 @@ final class StudyModel {
         stopwatch = Stopwatch(running: !isPaused)
         stoppedClock = nil
         playSounds()
+    }
+
+    private func reached(_ today: Activity) -> Milestone? {
+        let new = session.answered - counted, goal = app.settings.dailyGoal
+        counted = session.answered
+        guard new > 0 else { return nil }
+        if today.answered >= goal, today.answered - new < goal { return .goal }
+        let isFirstToday = today.days[0, default: 0] <= new
+        return isFirstToday && [7, 30, 50, 100, 200, 365, 500, 1000].contains(today.streak) ? .streak(today.streak) : nil
     }
 
     /// Run the scheduling script from Anki's deck options, if there is one, while the person looks at the card.
@@ -433,8 +457,12 @@ final class StudyModel {
         guard seconds > 0 else { return }
         let side = side, id = item?.id
         autoTimer = Task {
-            // Under a menu, a sheet or a question the card waits.
-            repeat { try? await Task.sleep(for: .seconds(max(0.5, seconds))) } while !Task.isCancelled && page.isCovered
+            // Under a menu, a sheet or a question the card waits, and then gets its whole time again.
+            var seen = 0.0
+            while seen < seconds, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+                seen = page.isCovered ? 0 : seen + 0.2
+            }
             guard !Task.isCancelled, isAutoAdvancing, self.side == side, let item, item.id == id else { return }
             if side == .question {
                 options.questionAction == .showAnswer ? reveal() : say("Time is up")

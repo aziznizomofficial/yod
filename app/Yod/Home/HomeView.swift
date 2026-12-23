@@ -89,10 +89,10 @@ struct HomeView: View {
                 } actions: {
                     VStack(spacing: 12) {
                         if app.sync.account == nil {
-                            Button { sheet = .account } label: { Text("Sign in to AnkiWeb").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glassProminent)
+                            Button { sheet = .account } label: { Text("Sign in to AnkiWeb").font(.headline).frame(minWidth: 220, minHeight: 32) }.prominent()
                         }
-                        Button { app.tab = .discover } label: { Text("Find a deck").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glass)
-                        Button { app.adding = .init(deck: nil) } label: { Text("Write a card").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glass)
+                        Button { app.tab = .discover } label: { Text("Find a deck").font(.headline).frame(minWidth: 220, minHeight: 32) }.buttonStyle(.glass)
+                        Button { app.adding = .init(deck: nil) } label: { Text("Write a card").font(.headline).frame(minWidth: 220, minHeight: 32) }.buttonStyle(.glass)
                     }
                     .padding(.top, 8)
                 }
@@ -271,7 +271,7 @@ struct TodayCard: View {
                     .accessibilityLabel("Streak: \(app.activity.streak) days")
                     WeekStrip(week: app.activity.week, goal: app.settings.dailyGoal)
                     if app.activity.answered > 0 {
-                        Text("\(minutes) today, \(accuracy) right").font(.footnote).foregroundStyle(.secondary)
+                        Text("\(minutes) today, \(accuracy) right").font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -280,15 +280,15 @@ struct TodayCard: View {
                 Button { Task { await app.startStudying(deck.id) } } label: {
                     HStack {
                         Image(systemName: "play.fill")
-                        Text("Continue \(deck.name)").lineLimit(1)
+                        Text("Continue \(deck.name)").lineLimit(2).multilineTextAlignment(.leading)
                         Spacer()
-                        Text(deck.counts.total, format: .number).monospacedDigit().opacity(0.85)
+                        Text(deck.counts.total == 1 ? "1 card" : "\(deck.counts.total) cards").font(.subheadline.weight(.medium)).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .font(.headline)
                     .padding(.horizontal, 6)
                     .frame(maxWidth: .infinity, minHeight: 34)
                 }
-                .buttonStyle(.glassProminent)
+                .prominent()
                 .controlSize(.large)
             }
         }
@@ -312,17 +312,34 @@ struct WeekStrip: View {
         HStack(spacing: 7) {
             ForEach(Array(week.enumerated()), id: \.offset) { i, answers in
                 let day = Calendar.current.date(byAdding: .day, value: i - 6, to: .now) ?? .now
-                VStack(spacing: 4) {
+                VStack(spacing: 5) {
                     Text(day, format: .dateTime.weekday(.narrow)).font(.caption2.weight(i == 6 ? .bold : .regular))
                         .foregroundStyle(i == 6 ? .primary : .secondary)
-                    Circle()
-                        .fill(answers == 0 ? AnyShapeStyle(.quaternary) : AnyShapeStyle(Palette.accent.opacity(0.35 + 0.65 * min(1, Double(answers) / Double(max(1, goal))))))
-                        .frame(width: 13, height: 13)
+                    DayMark(share: Double(answers) / Double(max(1, goal)))
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Studied on \(week.filter { $0 > 0 }.count) of the last 7 days")
+        .accessibilityLabel("Goal reached on \(week.filter { $0 >= goal }.count) of the last 7 days, studied on \(week.filter { $0 > 0 }.count)")
+    }
+}
+
+/// One day as a small ring, which closes and gets a tick when the goal was reached.
+struct DayMark: View {
+    var share: Double
+    private let line = StrokeStyle(lineWidth: 2.5, lineCap: .round)
+
+    var body: some View {
+        ZStack {
+            if share >= 1 {
+                Circle().fill(Palette.button)
+                Image(systemName: "checkmark").font(.system(size: 8, weight: .black)).foregroundStyle(.white)
+            } else {
+                Circle().inset(by: 1.25).stroke(Color(.tertiarySystemFill), style: line)
+                if share > 0 { Circle().inset(by: 1.25).trim(from: 0, to: max(0.06, share)).stroke(Palette.accent, style: line).rotationEffect(.degrees(-90)) }
+            }
+        }
+        .frame(width: 17, height: 17)
     }
 }
 

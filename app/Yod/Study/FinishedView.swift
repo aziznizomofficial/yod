@@ -1,50 +1,81 @@
 import SwiftUI
 import YodCore
 
-/// The end of a deck: what was done, and what could come next.
+/// The end of a deck: your own night sky, what was done, and what could come next.
 struct FinishedView: View {
     var model: StudyModel
     var close: () -> Void
     var customStudy: () -> Void
     @Environment(AppModel.self) private var app
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var celebrates = false
+    @State private var sky: Sky?
+    @State private var isReady = false
 
     private var goal: Int { app.settings.dailyGoal }
+    private var streak: Int { app.activity.streak }
     private var nextDeck: DeckNode? {
         app.decks.filter { $0.id != model.deck && $0.counts.total > 0 }.max { $0.counts.total < $1.counts.total }
     }
+    private var celebrates: Bool { model.milestone != nil && app.settings.celebrate }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                GoalRing(value: app.activity.answered, goal: goal, lineWidth: 16)
-                    .frame(width: 168, height: 168)
-                    .padding(.top, 44)
+            VStack(spacing: 26) {
+                GoalRing(value: app.activity.answered, goal: goal, lineWidth: 16).frame(width: 168, height: 168)
                 VStack(spacing: 6) {
-                    Text(title).font(.title.bold()).multilineTextAlignment(.center)
-                    Text(subtitle).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Text(title).font(.title.bold())
+                    Text(subtitle).foregroundStyle(.secondary)
                 }
-                if model.session.answered > 0 { sessionNumbers }
-                actions
+                .multilineTextAlignment(.center)
+                if model.session.answered > 0 { numbers }
+                if let sky, !sky.stars.isEmpty {
+                    Text(sky.stars.count == 1 ? "Your first star. Every card you learn adds one." : "\(sky.stars.count.formatted()) stars, one for every card you have learned")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
             }
+            .background { RoundedRectangle(cornerRadius: 70).fill(.black.opacity(0.88)).padding(-22).blur(radius: 26) } // stars behind words are hard to read
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.vertical, 20)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
-        .overlay { if celebrates, !reduceMotion { Confetti().ignoresSafeArea().allowsHitTesting(false) } }
-        .overlay(alignment: .topLeading) {
-            Button("Close", systemImage: "xmark", action: close).labelStyle(.iconOnly).buttonStyle(BarButton()).padding(.leading, 14)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Button("Close", systemImage: "xmark", action: close).labelStyle(.iconOnly).buttonStyle(BarButton())
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .padding(.leading, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .onAppear { celebrates = model.session.answered > 0 && app.settings.celebrate }
-        .sensoryFeedback(trigger: celebrates) { _, on in on && app.settings.haptics ? .success : nil }
+        .safeAreaBar(edge: .bottom) {
+            // The second half of a double tap on the last answer lands here, and is not meant for these.
+            actions.allowsHitTesting(isReady).padding(.horizontal, 14).padding(.vertical, 6).frame(maxWidth: 548)
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(400))
+            isReady = true
+        }
+        .background { night.ignoresSafeArea() }
+        .task(id: app.changes) {
+            guard let new = try? await app.engine.perform({ try $0.sky() }) else { return }
+            withAnimation(.easeOut(duration: 0.8)) { sky = new }
+        }
+        .sensoryFeedback(trigger: sky == nil) { _, _ in app.settings.haptics ? (celebrates ? .success : .impact(weight: .light)) : nil }
+    }
+
+    private var night: some View {
+        ZStack {
+            Color.black
+            if let sky { SkyView(sky: sky, origin: celebrates ? UnitPoint(x: 0.5, y: 0.3) : nil).transition(.opacity) }
+            LinearGradient(stops: [.init(color: .black, location: 0.06), .init(color: .clear, location: 0.1)], startPoint: .top, endPoint: .bottom) // no star behind the clock
+        }
     }
 
     private var title: String {
-        if model.finish.secondsUntilLearning > 0 { return "Done for now" }
-        return model.session.answered > 0 ? "Deck finished" : "Nothing due here"
+        switch model.milestone {
+        case .goal: "Goal reached"
+        case .streak(let days): "\(days) days in a row"
+        case nil: model.finish.secondsUntilLearning > 0 ? "Done for now" : model.session.answered > 0 ? "Deck finished" : "Nothing due here"
+        }
     }
 
     private var subtitle: String {
@@ -53,35 +84,27 @@ struct FinishedView: View {
                 .formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: 1))
             return "A card you are still learning comes back in \(wait)."
         }
-        let streak = app.activity.streak > 1 ? "\(app.activity.streak) days in a row." : ""
-        if nextDeck != nil { return streak.nonEmpty ?? "One down." }
-        return streak.isEmpty ? "Come back tomorrow for the next ones." : "\(streak) See you tomorrow."
+        let left = goal - app.activity.answered
+        if left > 0, model.session.answered > 0 || nextDeck != nil { return "\(left) more \(left == 1 ? "answer" : "answers") to reach today's goal." }
+        if case .streak = model.milestone { return nextDeck == nil ? "See you tomorrow." : "Your goal for today is reached." }
+        let days = streak > 1 ? "\(streak) days in a row." : nil
+        return [days, nextDeck == nil ? "See you tomorrow." : nil].compactMap(\.self).joined(separator: " ").nonEmpty ?? "Well done."
     }
 
-    private var sessionNumbers: some View {
-        HStack(spacing: 0) {
-            Figure(value: "\(model.session.answered)", label: "answers")
-            Divider().frame(height: 36)
+    private var numbers: some View {
+        FigureRow {
+            Figure(value: "\(model.session.answered)", label: model.session.answered == 1 ? "answer" : "answers")
             Figure(value: model.session.accuracy.formatted(.percent.precision(.fractionLength(0))), label: "right")
-            Divider().frame(height: 36)
-            Figure(value: Duration.seconds(model.session.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 1)), label: "studied")
+            if let new = sky?.new, new > 0 {
+                Figure(value: "+\(new)", label: new == 1 ? "star today" : "stars today", color: Palette.lilac)
+            } else {
+                Figure(value: Duration.seconds(model.session.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 1)), label: "studied")
+            }
         }
-        .padding(.vertical, 18)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
     }
 
     private var actions: some View {
-        VStack(spacing: 12) {
-            if let deck = nextDeck {
-                Button { Task { await model.switchDeck(to: deck.id) } } label: {
-                    VStack(spacing: 1) {
-                        Text("Next: \(deck.name)").font(.headline).lineLimit(1)
-                        Text("\(deck.counts.total) waiting").font(.caption).opacity(0.8)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .buttonStyle(.glassProminent)
-            }
+        VStack(spacing: 10) {
             if model.finish.hasBuried {
                 Button { unbury() } label: { Label("Bring back buried cards", systemImage: "sunrise").frame(maxWidth: .infinity, minHeight: 32) }
                     .buttonStyle(.glass)
@@ -90,9 +113,18 @@ struct FinishedView: View {
                 Button(action: customStudy) { Label("Study more", systemImage: "plus.square.on.square").frame(maxWidth: .infinity, minHeight: 32) }
                     .buttonStyle(.glass)
             }
-            if nextDeck == nil {
-                Button(action: close) { Text("Done").font(.headline).frame(maxWidth: .infinity, minHeight: 34) }
-                    .buttonStyle(.glassProminent)
+            // Where "Show answer" was a moment ago, so the thumb is already there.
+            if let deck = nextDeck {
+                Button { Task { await model.switchDeck(to: deck.id) } } label: {
+                    VStack(spacing: 1) {
+                        Text("Next: \(deck.name)").font(.headline).lineLimit(1)
+                        Text(deck.counts.total == 1 ? "1 card" : "\(deck.counts.total) cards").font(.footnote)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                }
+                .prominent()
+            } else {
+                Button(action: close) { Text("Done").font(.headline).frame(maxWidth: .infinity, minHeight: 46) }.prominent()
             }
         }
         .controlSize(.large)
@@ -118,12 +150,29 @@ struct Figure: View {
         VStack(spacing: 2) {
             Text(value).font(.title2.weight(.semibold).monospacedDigit()).fontDesign(.rounded).foregroundStyle(color)
                 .contentTransition(.numericText())
+                .lineLimit(1)
             Text(label).font(.caption).foregroundStyle(.secondary)
+                .lineLimit(2).multilineTextAlignment(.center)
         }
-        .lineLimit(1)
         .minimumScaleFactor(0.7)
+        .padding(.horizontal, 6)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Up to three figures side by side. The numbers stay level when one label needs a second line.
+struct FigureRow<Content: View>: View {
+    @ViewBuilder var figures: Content
+    var body: some View {
+        Group(subviews: figures) { figures in
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(figures) { figure in
+                    if figure.id != figures.first?.id { Divider().frame(height: 34).padding(.top, 5) }
+                    figure
+                }
+            }
+        }
     }
 }
 
@@ -137,17 +186,20 @@ struct GoalRing: View {
         let progress = goal > 0 ? min(1, Double(value) / Double(goal)) : 0
         ZStack {
             Circle().stroke(Palette.accent.opacity(0.16), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(Palette.ring, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.spring(duration: 0.8), value: progress)
+            ZStack {
+                end(Palette.violet)
+                Circle().trim(from: 0, to: progress).stroke(Palette.ring, lineWidth: lineWidth)
+                end(Palette.violet.mix(with: Palette.lilac, by: progress, in: .device)).rotationEffect(.degrees(360 * progress))
+            }
+            .opacity(progress > 0 ? 1 : 0)
+            .rotationEffect(.degrees(-90))
+            .animation(.spring(duration: 0.8), value: progress)
             if showsNumbers {
                 VStack(spacing: 0) {
                     Text(value, format: .number)
                         .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
                         .contentTransition(.numericText(value: Double(value)))
-                    Text("of \(goal)").font(.footnote).foregroundStyle(.secondary)
+                    Text("goal \(goal)").font(.footnote).foregroundStyle(.secondary)
                 }
                 .minimumScaleFactor(0.5)
                 .padding(lineWidth * 1.6)
@@ -158,47 +210,9 @@ struct GoalRing: View {
         .accessibilityLabel("Daily goal")
         .accessibilityValue("\(value) of \(goal) answers")
     }
-}
 
-/// A short burst from both lower corners.
-struct Confetti: View {
-    private struct Piece {
-        var angle = 0.0, speed = 0.0, spin = 0.0, size = 0.0, hue = 0, fromLeft = false, delay = 0.0
-    }
-    @State private var start = Date.now
-    @State private var isDone = false
-    private let pieces: [Piece] = (0..<90).map { _ in
-        Piece(angle: .random(in: 50...82), speed: .random(in: 620...1250), spin: .random(in: -9...9),
-              size: .random(in: 6...11), hue: .random(in: 0..<5), fromLeft: .random(), delay: .random(in: 0...0.18))
-    }
-    private static let colors: [Color] = [Palette.accent, .purple, .yellow, .mint, .pink]
-
-    var body: some View {
-        if !isDone {
-            TimelineView(.animation) { timeline in
-                Canvas { context, size in
-                    let elapsed = timeline.date.timeIntervalSince(start)
-                    for piece in pieces {
-                        let t = elapsed - piece.delay
-                        guard t > 0 else { continue }
-                        let angle = piece.angle * .pi / 180
-                        let across = cos(angle) * piece.speed * t * 0.62
-                        let x = piece.fromLeft ? across : size.width - across
-                        let y = size.height - sin(angle) * piece.speed * t + 620 * t * t
-                        var copy = context
-                        copy.opacity = max(0, 1 - t / 2.4)
-                        copy.translateBy(x: x, y: y)
-                        copy.rotate(by: .radians(piece.spin * t))
-                        copy.scaleBy(x: 1, y: abs(cos(piece.spin * t)))
-                        let shape = Path(roundedRect: CGRect(x: -piece.size / 2, y: -piece.size / 4, width: piece.size, height: piece.size / 2), cornerRadius: 1.5)
-                        copy.fill(shape, with: .color(Self.colors[piece.hue]))
-                    }
-                }
-            }
-            .task {
-                try? await Task.sleep(for: .seconds(2.8))
-                isDone = true
-            }
-        }
+    /// The round end of the line, on its right edge.
+    private func end(_ color: Color) -> some View {
+        Circle().fill(color).frame(width: lineWidth, height: lineWidth).offset(x: lineWidth / 2).frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

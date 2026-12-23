@@ -13,7 +13,7 @@ nonisolated enum Demo {
         let store = UserDefaults(suiteName: "demo")!
         store.removePersistentDomain(forName: "demo")
         store.set(!CommandLine.arguments.contains("-welcome"), forKey: "welcomed")
-        store.set(20, forKey: "dailyGoal")
+        store.set(CommandLine.arguments.contains("-goal") ? 17 : 20, forKey: "dailyGoal")
         if CommandLine.arguments.contains("-dark") { store.set("dark", forKey: "appearance") }
         return store
     }
@@ -114,6 +114,59 @@ nonisolated enum Demo {
         try engine.setMarked(true, note: spanish[1])
         try engine.select(deck: engine.deck(named: "Arabic"))
         if !Set(CommandLine.arguments).isDisjoint(with: ["-import", "-file"]) { try makePackage(engine) }
+        if CommandLine.arguments.contains("-special") { try addSpecialCards(engine) }
+    }
+
+    /// `-special` adds cards that do more than show text: a link, a hint, a sound and a typed answer. Their deck goes on by
+    /// itself after three seconds when asked to, and a script changes the interval of Easy.
+    private static func addSpecialCards(_ engine: Engine) throws {
+        var type = try engine.getNotetype(engine.getNotetypeIdByName(.init("Basic")))
+        type.id = 0
+        type.name = "With hint"
+        var hint = type.fields[1]
+        hint.name = "Hint"
+        hint.clearOrd()
+        type.fields.append(hint)
+        type.templates[0].config.qFormat = "{{Front}}<br><br>{{hint:Hint}}"
+        let hinted = try engine.addNotetype(type).id, typed = try engine.getNotetypeIdByName(.init("Basic (type in the answer)")).ntid
+        let deck = try engine.deck(named: "Special cards"), sound = try engine.addMedia(tone(), name: "tone.wav")
+        _ = try engine.addNote(["The usual name in examples", "Example", "It has seven letters"], type: hinted, deck: deck)
+        _ = try engine.addNote(["Which note is this? [sound:\(sound)]", "A"], type: engine.getNotetypeIdByName(.init("Basic")).ntid, deck: deck)
+        _ = try engine.addNote(["The capital of France<br><a href=\"https://example.com/\">A page about it</a>", "Paris"], type: typed, deck: deck)
+
+        let current = try engine.getDeckConfigsForUpdate(.init(deck))
+        var preset = current.allConfig[0].config, request = Anki_DeckConfig_UpdateDeckConfigsRequest()
+        preset.id = 0
+        preset.name = "Special cards"
+        preset.config.secondsToShowQuestion = 3
+        request.targetDeckID = deck
+        request.configs = [preset]
+        request.limits = current.currentDeck.limits
+        request.fsrs = current.fsrs
+        request.cardStateCustomizer = "if (states.easy.normal?.review) states.easy.normal.review.scheduledDays = 20;"
+        try engine.updateDeckConfigs(request)
+    }
+
+    /// One second of a quiet 440 hertz tone.
+    private static func tone() -> Data {
+        var file = Data("RIFF".utf8)
+        func number(_ value: UInt32, bytes: Int = 4) { for i in 0..<bytes { file.append(UInt8(truncatingIfNeeded: value >> (8 * UInt32(i)))) } }
+        number(36 + 8000)
+        file.append(Data("WAVEfmt ".utf8))
+        number(16)
+        for value: UInt32 in [1, 1] { number(value, bytes: 2) } // plain samples, one channel
+        for value: UInt32 in [8000, 8000] { number(value) } // samples and bytes a second
+        for value: UInt32 in [1, 8] { number(value, bytes: 2) } // bytes and bits a sample
+        file.append(Data("data".utf8))
+        number(8000)
+        for n in 0..<8000 { file.append(UInt8(128 + 24 * sin(Double(n) / 8000 * 440 * 2 * Double.pi))) }
+        return file
+    }
+
+    /// Tells a walk that a sound file has really started.
+    static func heard() {
+        guard isOn else { return }
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("yod.sound" as CFString), nil, nil, true)
     }
 
     /// Four months of studying, written straight into the review log: every card comes back a little later each time, and

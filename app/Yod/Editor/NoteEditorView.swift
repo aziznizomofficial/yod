@@ -145,7 +145,7 @@ private struct EditorScreen: View {
             if model.isAdding {
                 OcclusionPicker { path in sheet = .occlusion(.add(path: path)) }
             } else {
-                Button("Edit the picture") { sheet = .occlusion(.edit(note: model.note.id)) }.buttonStyle(.glassProminent)
+                Button("Edit the picture") { sheet = .occlusion(.edit(note: model.note.id)) }.prominent()
             }
         }
         .background(Color(.systemGroupedBackground))
@@ -165,12 +165,7 @@ private struct EditorScreen: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             if model.isAdding {
-                let isReady = model.hasContent && !model.isSaving && !model.isOcclusion
-                Button { Task { if await model.add() { addedCount += 1 } } } label: {
-                    Text("Add").foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary)) // in a bar the system picks black on violet
-                }
-                .buttonStyle(.glassProminent)
-                .disabled(!isReady)
+                AddButton(isReady: model.hasContent && !model.isSaving && !model.isOcclusion) { if await model.add() { addedCount += 1 } }
             } else {
                 Button("Save", systemImage: "checkmark", action: save).disabled(model.isSaving)
             }
@@ -278,47 +273,67 @@ struct EditorToolbar: View {
     private var page: EditorPage { model.page }
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 2) {
-                if model.isCloze {
-                    tool("New gap", "rectangle.and.pencil.and.ellipsis") { page.cloze(newGap: true) }
-                    tool("Same gap", "ellipsis.rectangle") { page.cloze(newGap: false) }
-                    Divider().frame(height: 22).padding(.horizontal, 4)
-                }
-                tool("Look up", "character.book.closed") { open(.lookup) }
-                tool("Photo", "photo") { open(.photo) }
-                tool("Camera", "camera") { open(.camera) }
-                tool("Record", "mic") { open(.recorder) }
-                tool("Speak the text", "waveform.badge.plus") { open(.speech) }
-                Divider().frame(height: 22).padding(.horizontal, 4)
-                tool("Bold", "bold", isOn: page.formats.contains("bold")) { page.command("bold") }
-                tool("Italic", "italic", isOn: page.formats.contains("italic")) { page.command("italic") }
-                tool("Underline", "underline", isOn: page.formats.contains("underline")) { page.command("underline") }
-                colors
-                tool("List", "list.bullet", isOn: page.formats.contains("insertUnorderedList")) { page.command("insertUnorderedList") }
-                Menu {
-                    Button("Raised", systemImage: "textformat.superscript") { page.command("superscript") }
-                    Button("Lowered", systemImage: "textformat.subscript") { page.command("subscript") }
-                    Button("Strike through", systemImage: "strikethrough") { page.command("strikeThrough") }
-                    Button("Numbered list", systemImage: "list.number") { page.command("insertOrderedList") }
-                    Button("Formula", systemImage: "function") { page.wrap("\\(", "\\)") }
-                    Button("Formula on its own line", systemImage: "sum") { page.wrap("\\[", "\\]") }
-                    Divider()
-                    Button("Draw", systemImage: "scribble.variable") { open(.drawing) }
-                    Button("File", systemImage: "paperclip") { open(.file) }
-                    Divider()
-                    Button("Remove formatting", systemImage: "eraser") { page.command("removeFormat") }
-                } label: { icon("ellipsis", isOn: false) }
-                .accessibilityLabel("More formatting")
-            }
-            .padding(.horizontal, 8)
+        // Everything fits next to each other on most phones. If not, the row scrolls and fades out at its end.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) { tools }.padding(.horizontal, 6).frame(maxWidth: .infinity)
+            ScrollView(.horizontal) { HStack(spacing: 0) { tools }.padding(.leading, 6).padding(.trailing, 24) }
+                .scrollIndicators(.hidden)
+                .mask { HStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28) } }
         }
-        .scrollIndicators(.hidden)
-        .frame(height: 48)
+        .frame(height: 50)
         .glassEffect(.regular, in: .capsule)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
         .padding(.top, 4)
+    }
+
+    @ViewBuilder private var tools: some View {
+        if model.isCloze {
+            tool("New gap", "rectangle.and.pencil.and.ellipsis") { page.cloze(newGap: true) }
+            tool("Same gap", "ellipsis.rectangle") { page.cloze(newGap: false) }
+            Divider().frame(height: 22).padding(.horizontal, 2)
+        }
+        tool("Look up", "character.book.closed") { open(.lookup) }
+        tool("Photo", "photo") { open(.photo) }
+        tool("Camera", "camera") { open(.camera) }
+        tool("Record", "mic") { open(.recorder) }
+        tool("Speak the text", "waveform.badge.plus") { open(.speech) }
+        letters
+        colors
+        Menu {
+            Button("Draw", systemImage: "scribble.variable") { open(.drawing) }
+            Button("File", systemImage: "paperclip") { open(.file) }
+            Divider()
+            Button("Formula", systemImage: "function") { page.wrap("\\(", "\\)") }
+            Button("Formula on its own line", systemImage: "sum") { page.wrap("\\[", "\\]") }
+            Divider()
+            Button(page.isSource ? "Back to normal editing" : "Edit this field as HTML", systemImage: "chevron.left.forwardslash.chevron.right") { page.toggleSource() }
+        } label: { icon("ellipsis", isOn: page.isSource) }
+        .accessibilityLabel("More tools")
+    }
+
+    /// How the text itself looks.
+    private var letters: some View {
+        Menu {
+            ControlGroup {
+                format("Bold", "bold", "bold")
+                format("Italic", "italic", "italic")
+                format("Underline", "underline", "underline")
+            }
+            format("Strike through", "strikethrough", "strikeThrough")
+            format("Raised", "textformat.superscript", "superscript")
+            format("Lowered", "textformat.subscript", "subscript")
+            Divider()
+            format("List", "list.bullet", "insertUnorderedList")
+            format("Numbered list", "list.number", "insertOrderedList")
+            Divider()
+            Button("Remove formatting", systemImage: "eraser") { page.command("removeFormat") }
+        } label: { icon("textformat", isOn: !page.formats.isEmpty) }
+        .accessibilityLabel("Format")
+    }
+
+    private func format(_ title: String, _ symbol: String, _ command: String) -> some View {
+        Toggle(title, systemImage: symbol, isOn: Binding(get: { page.formats.contains(command) }, set: { _ in page.command(command) }))
     }
 
     private var colors: some View {
@@ -342,15 +357,30 @@ struct EditorToolbar: View {
         ("Blue", "#2f7ce0", "#cfe4ff", .blue), ("Violet", "#8e5cf5", "#e4d8ff", .purple),
     ]
 
-    private func tool(_ title: String, _ symbol: String, isOn: Bool = false, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { icon(symbol, isOn: isOn) }.accessibilityLabel(title).accessibilityAddTraits(isOn ? .isSelected : [])
+    private func tool(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { icon(symbol, isOn: false) }.accessibilityLabel(title)
     }
 
     private func icon(_ symbol: String, isOn: Bool) -> some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .medium))
             .foregroundStyle(isOn ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
-            .frame(width: 40, height: 40)
+            .frame(width: 44, height: 44)
             .contentShape(.rect)
+    }
+}
+
+/// Adds what was written, from the navigation bar.
+struct AddButton: View {
+    var title = "Add"
+    var isReady: Bool
+    var action: () async -> Void
+
+    var body: some View {
+        Button { Task { await action() } } label: {
+            Text(title).foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary)) // in a bar the system picks black on violet
+        }
+        .prominent()
+        .disabled(!isReady)
     }
 }

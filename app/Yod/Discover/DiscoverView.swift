@@ -23,7 +23,7 @@ struct DiscoverView: View {
             .onSubmit(of: .search) { if hits.isEmpty { openAnkiWeb(search) } }
             .navigationDestination(for: Catalog.Entry.self) { DeckPage(entry: $0) }
             .navigationDestination(for: String.self) { name in
-                List(store.decks.filter { $0.category == name }) { EntryRow(entry: $0) }.navigationTitle(name)
+                List(store.decks.filter { $0.category == name }) { EntryRow(entry: $0, showsTile: false) }.navigationTitle(name)
             }
             .toolbar {
                 Menu("Open", systemImage: "plus") {
@@ -95,13 +95,19 @@ struct DiscoverView: View {
         }
         ForEach(shelves, id: \.name) { shelf in
             Section {
-                ForEach(shelf.decks.prefix(3)) { EntryRow(entry: $0) }
+                ForEach(shelf.decks.prefix(3)) { EntryRow(entry: $0, showsTile: false) }
                 if shelf.decks.count > 3 { NavigationLink(value: shelf.name) { Text("All \(shelf.decks.count) decks").foregroundStyle(Palette.accent) } }
-            } header: { Text(shelf.name) }
+            } header: {
+                HStack(spacing: 10) {
+                    Tile(symbol: Tile.symbol(for: shelf.name), size: 30)
+                    Text(shelf.name).font(.title3.bold()).foregroundStyle(Color.primary)
+                }
+                .padding(.bottom, 4)
+            }
         }
         if !store.decks.isEmpty {
             Section {} footer: {
-                Text("\(store.decks.count) open decks from GitHub and Zenodo, each under the licence its author chose. Checked \(store.updated).")
+                Text("\(store.decks.count) open decks from GitHub and Zenodo, each under the licence its author chose. Checked on \(store.updated.isoDay?.dayText() ?? store.updated).")
             }
         }
     }
@@ -171,17 +177,27 @@ struct Tile: View {
 
 private struct EntryRow: View {
     var entry: Catalog.Entry
+    /// Only where decks about different things stand together.
+    var showsTile = true
+
     var body: some View {
         NavigationLink(value: entry) {
             HStack(spacing: 12) {
-                Tile(symbol: Tile.symbol(for: entry.category))
+                if showsTile { Tile(symbol: Tile.symbol(for: entry.category)) }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.title).font(.body.weight(.medium)).lineLimit(1)
+                    Text(entry.title).font(.body.weight(.medium)).lineLimit(2)
                     if !entry.about.isEmpty { Text(entry.about).font(.footnote).foregroundStyle(.secondary).lineLimit(2) }
+                    Text(size).font(.caption.weight(.medium)).foregroundStyle(Palette.accent).padding(.top, 1)
                 }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var size: String {
+        let cards = entry.cards.map { $0 == 1 ? "1 card" : "\($0.formatted()) cards" }
+        let decks = entry.files.count > 1 ? "\(entry.files.count) decks" : nil
+        return [decks, cards].compactMap(\.self).joined(separator: ", ").nonEmpty ?? entry.files.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file))
     }
 }
 
@@ -207,12 +223,11 @@ private struct DeckPage: View {
                         }
                     }
                     if !entry.about.isEmpty { Text(entry.about) }
-                    HStack(spacing: 14) {
-                        if entry.stars > 0 { Label(entry.stars.formatted(), systemImage: "star").accessibilityLabel("\(entry.stars) stars") }
-                        Label(entry.license, systemImage: "doc.text")
-                        Label(entry.updated, systemImage: "clock")
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 14) { facts }
+                        VStack(alignment: .leading, spacing: 6) { facts }
                     }
-                    .font(.footnote).foregroundStyle(.secondary).labelIconToTitleSpacing(4)
+                    .font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 6)
             }
@@ -223,10 +238,10 @@ private struct DeckPage: View {
                 if entry.files.count > 12, !showsAll { Button("Show all \(entry.files.count)") { withAnimation { showsAll = true } } }
             } header: {
                 HStack {
-                    Text(entry.files.count == 1 ? "Deck" : "\(entry.files.count) decks")
+                    Text(entry.files.count == 1 ? "Deck" : "\(entry.files.count) decks").fixedSize()
                     Spacer()
                     if entry.files.count > 1, size < Self.mostAtOnce {
-                        Text(size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(.secondary)
+                        Text(size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                         GetButton(id: entry.source, title: "Get all") { await Downloads.shared.getAll(of: entry, into: app) }
                     }
                 }
@@ -249,6 +264,17 @@ private struct DeckPage: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.openURL, OpenURLAction { Browser.open($0); return .handled })
+    }
+
+    @ViewBuilder private var facts: some View {
+        if entry.stars > 0 { fact("star", entry.stars.formatted()).accessibilityLabel("\(entry.stars) stars") }
+        fact("doc.text", entry.license).accessibilityLabel("Licence \(entry.license)")
+        let day = entry.updated.isoDay?.dayText() ?? entry.updated
+        fact("clock", day).accessibilityLabel("Updated \(day)")
+    }
+
+    private func fact(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 5) { Image(systemName: symbol); Text(text) }.fixedSize().accessibilityElement()
     }
 }
 
@@ -295,7 +321,7 @@ private struct GetButton: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Stop the download").accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
         } else {
-            Button(title) { Task { await get() } }
+            Button { Task { await get() } } label: { Text(title).fixedSize() }
                 .font(.subheadline.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule).tint(Palette.accent)
         }
     }

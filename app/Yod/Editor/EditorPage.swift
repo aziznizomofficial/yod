@@ -77,6 +77,7 @@ final class EditorPage: NSObject {
 
     func command(_ name: String, _ value: String? = nil) { Task { await webView.run("editor.command", name, value) } }
     func wrap(_ before: String, _ after: String) { Task { await webView.run("editor.wrap", before, after) } }
+    func toggleSource() { Task { await webView.run("editor.source") } }
     func cloze(newGap: Bool) { Task { await webView.run("editor.cloze", newGap) } }
     func insert(_ html: String, into index: Int? = nil) {
         let index = index ?? focused ?? 0

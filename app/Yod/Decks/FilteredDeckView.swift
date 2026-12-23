@@ -76,7 +76,7 @@ struct FilteredDeckView: View {
             NumberRow("Cards at most", value: bound(\.config.searchTerms[i].limit), in: 1...9999)
             Picker("Order", selection: bound(\.config.searchTerms[i].order)) {
                 ForEach(Array(orders.enumerated()), id: \.offset) { index, label in
-                    if let order = Anki_Decks_Deck.Filtered.SearchTerm.Order(rawValue: index) { Text(label).tag(order) }
+                    if let order = Anki_Decks_Deck.Filtered.SearchTerm.Order(rawValue: index) { Text(label == "Order due" ? "In due order" : label).tag(order) }
                 }
             }
             if i > 0 { Button("Remove this filter", role: .destructive) { draft?.config.searchTerms.remove(at: i) } }

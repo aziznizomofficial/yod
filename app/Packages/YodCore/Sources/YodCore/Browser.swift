@@ -6,7 +6,8 @@ public struct BrowserItem: Sendable, Identifiable, Equatable {
     public var question: String
     public var answer: String
     public var deck: String
-    public var due: String
+    /// When it comes back, or whatever the list is sorted by.
+    public var detail: String
     public var color: Anki_Search_BrowserRow.Color
     public var questionIsRTL: Bool
     public var answerIsRTL: Bool
@@ -37,38 +38,65 @@ public enum BrowserSort: String, CaseIterable, Sendable, Identifiable {
         case .deck: "Deck"
         }
     }
+    /// Whether a row should show this in place of when the card is due.
+    var isWorthShowing: Bool { [.modified, .interval, .lapses, .reviews, .ease].contains(self) }
     /// Newest or largest first feels right for these.
     public var startsReversed: Bool { [.created, .modified, .lapses, .reviews, .interval].contains(self) }
 }
 
 extension Engine {
-    /// Columns are read by position in `browserItem`, so both live next to each other.
+    /// Whether the ids given to `browserItem` belong to notes or to cards from now on.
     public func prepareBrowser(notes: Bool) throws {
         var mode = Anki_Config_SetConfigBoolRequest()
         mode.key = .browserTableShowNotesMode
         mode.value = notes
         try setConfigBool(mode)
-        var columns = Anki_Generic_StringList()
-        columns.vals = ["noteFld", "deck", "cardDue"]
-        try setActiveBrowserColumns(columns)
     }
 
-    /// The line for a card, or for a note and its first card.
-    public func browserItem(_ id: Int64, isNote: Bool) throws -> BrowserItem {
-        var request = Anki_Generic_Int64()
+    /// The line for a card, or for a note: its first card, and what is true for all of them together.
+    public func browserItem(_ id: Int64, isNote: Bool, sort: BrowserSort = .due) throws -> BrowserItem {
+        var columns = Anki_Generic_StringList(), request = Anki_Generic_Int64()
+        columns.vals = ["noteFld", "deck", sort.isWorthShowing ? sort.rawValue : "cardDue"]
+        try setActiveBrowserColumns(columns)
         request.val = id
-        let row = try browserRowForId(request)
-        guard row.cells.count == 3 else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
+        let row = try browserRowForId(request), cards = try (isNote ? cardsOfNote(.init(id)).cids : [id]).map { try getCard(.init($0)) }
+        guard row.cells.count == 3, let first = cards.first else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
         // Anki has columns for both sides, but they run the lines of a card together: "a bookLesson 7".
-        let stored = try getCard(.init(isNote ? cardsOfNote(.init(id)).cids.first ?? 0 : id)), card = try? CardRenderer.render(self, card: stored)
+        let card = try? CardRenderer.render(self, card: first)
         func line(_ text: String?) -> String { text?.split(separator: "\n").joined(separator: " · ") ?? "" }
         var question = line(card?.questionText)
         if question.isEmpty { question = row.cells[0].text } // a picture, for example, goes by the name of its file
         let answer = line(card?.answerText)
-        // For a new card Anki gives its place in the queue, such as "New #1204".
-        let due = stored.ctype == 0 && stored.queue == 0 ? "New" : row.cells[2].text.strippingIsolates
-        return BrowserItem(id: id, question: question, answer: answer, deck: row.cells[1].text, due: due,
+        let decks = Set(cards.map(\.deckID)).count
+        return BrowserItem(id: id, question: question, answer: answer,
+                           deck: decks > 1 ? "\(decks) decks" : row.cells[1].text.replacing("::", with: " › "),
+                           detail: Self.detail(row.cells[2].text.strippingIsolates, of: cards, sort),
                            color: row.color, questionIsRTL: question.looksRTL, answerIsRTL: answer.looksRTL)
+    }
+
+    /// What Anki has in the column, in the words of this app. For a note that is a sum, an average, or the next due date
+    /// of its cards.
+    static func detail(_ text: String, of cards: [Anki_Cards_Card], _ sort: BrowserSort, now: Date = .now) -> String {
+        let isNew = cards.allSatisfy { $0.ctype == 0 }
+        switch sort {
+        case .modified: return text.isoDay.map { "Edited \($0.dayText(now: now))" } ?? text
+        case .lapses: return text == "0" ? "Never forgotten" : "Forgotten \(text)×"
+        case .reviews: return text == "1" ? "1 review" : "\(text) reviews"
+        case .interval, .ease: return isNew ? "New" : text.isEmpty ? "Learning" : text
+        case .created, .due, .sortField, .deck: break
+        }
+        let active = cards.filter { $0.queue >= 0 }
+        if active.isEmpty { return cards.contains { $0.queue == -1 } ? "Suspended" : "Put off" }
+        if active.contains(where: { $0.queue == 1 || $0.queue == 4 }) { return "Learning" }
+        guard let day = text.isoDay else { // Anki gives a place in the queue, such as "New #1204", or "(filtered)"
+            return active.contains { $0.originalDeckID != 0 } ? "In a filtered deck" : isNew || text.isEmpty ? "New" : text
+        }
+        return switch day.daysFromToday(now: now) {
+        case ..<0: "Overdue"
+        case 0: "Due today"
+        case 1: "Due tomorrow"
+        default: "Due \(day.dayText(now: now))"
+        }
     }
 
     public func noteIDs(ofCards cards: [Int64]) throws -> [Int64] {

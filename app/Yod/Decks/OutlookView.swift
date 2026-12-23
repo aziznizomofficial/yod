@@ -91,11 +91,9 @@ struct OutlookView: View {
 
     @ViewBuilder private func answer(_ outlook: Outlook) -> some View {
         let points = Outlook.smooth(outlook.minutes, over: span.step)
-        HStack(spacing: 0) {
+        FigureRow {
             Figure(value: duration(average(outlook.minutes)), label: "a day on average")
-            Divider().frame(height: 34)
             Figure(value: duration(points.max() ?? 0), label: "a day at the peak")
-            Divider().frame(height: 34)
             Figure(value: Int(outlook.known.last ?? 0).formatted(.number.notation(.compactName)), label: "known in \(span.title)")
         }
         .padding(.vertical, 16)

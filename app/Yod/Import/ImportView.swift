@@ -39,7 +39,7 @@ struct ImportView: View {
             VStack(spacing: 16) { ProgressView().controlSize(.large); Text(text).foregroundStyle(.secondary).monospacedDigit() }
         case .ready:
             switch model.kind {
-            case .package: PackageForm(model: model)
+            case .package: PackageForm(model: model, missing: request.missing)
             case .collection: replace(model)
             case .text: TextForm(model: model)
             }
@@ -50,7 +50,7 @@ struct ImportView: View {
             } description: {
                 Text("\(app.decks.reduce(0) { $0 + $1.cards }.formatted()) cards. The collection you had before is in Settings › Backups."
                      + (app.sync.account == nil ? "" : " The next sync will ask which copy to keep."))
-            } actions: { Button("Done") { dismiss() }.buttonStyle(.glassProminent) }
+            } actions: { Button("Done") { dismiss() }.prominent() }
         case .failed(let message):
             ContentUnavailableView { Label("This file could not be added", systemImage: "exclamationmark.triangle") } description: { Text(message) }
         }
@@ -69,7 +69,7 @@ struct ImportView: View {
             }
             .padding(20)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             BigButton(have == 0 ? "Use this collection" : "Replace my collection") { have == 0 ? start(model) : (confirmsReplace = true) }
         }
         .confirmationDialog("Replace all \(have.formatted()) cards on this phone?", isPresented: $confirmsReplace, titleVisibility: .visible) {
@@ -94,7 +94,7 @@ struct BigButton: View {
         Button(action: action) {
             HStack { if let symbol { Image(systemName: symbol) }; Text(title) }.font(.headline).frame(maxWidth: .infinity, minHeight: 32)
         }
-        .buttonStyle(.glassProminent)
+        .prominent()
         .controlSize(.large)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
@@ -105,12 +105,10 @@ struct BigButton: View {
 private struct SampleHeader: View {
     var sample: DeckSample
     var body: some View {
-        HStack(spacing: 0) {
+        FigureRow {
             Figure(value: sample.cards.count.formatted(), label: sample.cards.count == 1 ? "card" : "cards")
-            Divider().frame(height: 34)
             Figure(value: sample.decks.flatMap(\.all).count.formatted(), label: sample.decks.flatMap(\.all).count == 1 ? "deck" : "decks")
-            Divider().frame(height: 34)
-            Figure(value: sample.media.formatted(), label: "media files")
+            Figure(value: sample.media.formatted(), label: sample.media == 1 ? "media file" : "media files")
         }
         .padding(.vertical, 14)
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
@@ -121,6 +119,7 @@ private struct SampleHeader: View {
 
 private struct PackageForm: View {
     @Bindable var model: ImportModel
+    var missing: Int
 
     var body: some View {
         Form {
@@ -128,6 +127,8 @@ private struct PackageForm: View {
                 Section {
                     VStack(spacing: 16) { SampleHeader(sample: sample); SampleCards(sample: sample) }
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                } footer: {
+                    if missing > 0 { Text(missing == 1 ? "One more file of this series is no longer there." : "\(missing) more files of this series are no longer there.") }
                 }
                 if sample.studied > 0 {
                     Section {
@@ -137,14 +138,14 @@ private struct PackageForm: View {
                 }
             }
             Section {
-                DisclosureGroup("If you already have some of these notes") {
+                DisclosureGroup("Notes I already have") {
                     updates("Notes", $model.options.updateNotes)
                     updates("Note types", $model.options.updateNotetypes)
                     Toggle("Merge note types that differ", isOn: $model.options.mergeNotetypes)
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { BigButton("Add to my collection", symbol: "plus") { Task { await model.run() } } }
+        .safeAreaBar(edge: .bottom) { BigButton("Add to my collection", symbol: "plus") { Task { await model.run() } } }
     }
 
     private func updates(_ title: String, _ value: Binding<Anki_ImportExport_ImportAnkiPackageUpdateCondition>) -> some View {
@@ -185,7 +186,7 @@ private struct TextForm: View {
                         ForEach(model.notetypes, id: \.id) { Text($0.name).tag($0.id) }
                     }
                 }
-                Button { picksDeck = true } label: { LabeledContent("Deck") { Text(deckName) }.foregroundStyle(Color.primary) }
+                ChoiceRow("Deck", value: deckName) { picksDeck = true }
                     .disabled({ if case .deckColumn = model.table.deck { true } else { false } }())
             }
             if !model.fields.isEmpty {
@@ -213,7 +214,7 @@ private struct TextForm: View {
                 }
             } footer: { Text("Notes are compared by their first field.") }
         }
-        .safeAreaInset(edge: .bottom) { BigButton("Add notes", symbol: "plus") { Task { await model.run() } } }
+        .safeAreaBar(edge: .bottom) { BigButton("Add notes", symbol: "plus") { Task { await model.run() } } }
         .sheet(isPresented: $picksDeck) {
             DeckPicker(title: "Deck", selected: model.table.deckID) { model.table.deckID = $0.id }
         }
@@ -274,7 +275,7 @@ private struct ImportDone: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             VStack(spacing: 0) {
                 if let deck = summary.deck, let node = app.deck(deck), node.counts.total > 0 {
                     BigButton("Study \(node.name)", symbol: "play.fill") { close(); Task { try? await Task.sleep(for: .milliseconds(450)); await app.startStudying(deck) } }

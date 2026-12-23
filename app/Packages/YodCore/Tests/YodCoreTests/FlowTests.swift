@@ -114,8 +114,116 @@ import Testing
         let id = try box.add("Basic", ["<img src=\"a house.png\">", "<div class=x>uy</div><p>Lesson 7</p>"])
         try box.engine.prepareBrowser(notes: true)
         let item = try box.engine.browserItem(id, isNote: true)
-        #expect(item.question == "a house.png" && item.answer == "uy · Lesson 7")
+        #expect(item.question == "a house.png" && item.answer == "uy · Lesson 7" && item.detail == "New" && item.deck == "Test")
         #expect(throws: EngineError.self) { try box.engine.browserItem(1, isNote: true) }
+    }
+
+    @Test func theListSaysWhenACardComesBack() throws {
+        let box = try Sandbox()
+        for front in ["new", "today", "tomorrow", "later", "late", "away", "tonight"] { try box.add("Basic", [front, "x"]) }
+        func card(_ front: String) throws -> Int64 { try #require(box.engine.searchCards("front:\(front)").first) }
+        for (front, days) in [("today", "0"), ("tomorrow", "1"), ("later", "40"), ("late", "0")] { try box.engine.setDue(cards: [card(front)], days: days) }
+        try box.engine.buryOrSuspend(cards: [card("away")], .suspend)
+        try box.engine.buryOrSuspend(cards: [card("tonight")], .buryUser)
+        try box.engine.close()
+        try box.sql("UPDATE cards SET due = due - 3, lapses = 2 WHERE nid = (SELECT id FROM notes WHERE sfld = 'late')")
+        try box.engine.open(box.files)
+        func detail(_ front: String, _ sort: BrowserSort = .due) throws -> String {
+            try box.engine.browserItem(card(front), isNote: false, sort: sort).detail
+        }
+        try box.engine.prepareBrowser(notes: false)
+        let day = try #require(Calendar.current.date(byAdding: .day, value: 40, to: .now)).dayText()
+        #expect(try ["new", "today", "tomorrow", "later", "late", "away", "tonight"].map { try detail($0) }
+            == ["New", "Due today", "Due tomorrow", "Due \(day)", "Overdue", "Suspended", "Put off"])
+        // Sorted by something else, the list shows that instead.
+        #expect(try detail("late", .lapses) == "Forgotten 2×" && detail("new", .lapses) == "Never forgotten")
+        #expect(try detail("late", .reviews) == "0 reviews" && detail("new", .interval) == "New")
+        #expect(try detail("later", .interval).contains("1"), "Anki's own words, such as 1.33 months")
+        #expect(try detail("later", .modified) == "Edited \(Date.now.dayText())" && detail("later", .created) == "Due \(day)")
+    }
+
+    /// A note stands in the list for all its cards, so what the line says must be true for them together.
+    @Test func aNoteSpeaksForAllItsCards() throws {
+        let box = try Sandbox()
+        func cards(_ id: Int64) throws -> [Int64] { try box.engine.searchCards("nid:\(id)").sorted() }
+        func detail(_ id: Int64, _ sort: BrowserSort = .due) throws -> String { try box.engine.browserItem(id, isNote: true, sort: sort).detail }
+        let note = try box.add("Basic (and reversed card)", ["a", "b"]), pair = try cards(note)
+        let other = try box.add("Basic (and reversed card)", ["c", "d"])
+        try box.engine.setDue(cards: pair, days: "1")
+        try box.engine.setDue(cards: [pair[0]], days: "0")
+        try box.engine.buryOrSuspend(cards: [pair[0]], .suspend)
+        try box.engine.close()
+        try box.sql("UPDATE cards SET lapses = 6, reps = 1 WHERE id = \(pair[1])")
+        try box.engine.open(box.files)
+        try box.engine.prepareBrowser(notes: true)
+        #expect(try detail(note) == "Due tomorrow", "one is suspended, the other is not")
+        #expect(try detail(note, .lapses) == "Forgotten 6×" && detail(note, .reviews) == "1 review")
+        #expect(try detail(other) == "New" && detail(other, .interval) == "New" && detail(other, .lapses) == "Never forgotten")
+        try box.engine.buryOrSuspend(cards: [pair[1]], .suspend)
+        #expect(try detail(note) == "Suspended")
+        var move = Anki_Cards_SetDeckRequest()
+        move.cardIds = [pair[1]]
+        move.deckID = try box.engine.deck(named: "Elsewhere")
+        try box.engine.setDeck(move)
+        #expect(try box.engine.browserItem(note, isNote: true).deck == "2 decks")
+    }
+
+    @Test func daysHaveNames() throws {
+        let now = try #require("2026-12-30".isoDay)
+        #expect(try #require("(2027-01-02)".isoDay).daysFromToday(now: now) == 3)
+        #expect(try #require("2026-12-29".isoDay).daysFromToday(now: now) == -1)
+        #expect(try #require("2027-01-02".isoDay).dayText(now: now).contains("2027") == false)
+        #expect(try #require("2027-12-02".isoDay).dayText(now: now).contains("2027"))
+        #expect(try #require("2025-12-31".isoDay).dayText(now: now).contains("2025"))
+        #expect("New #12".isoDay == nil)
+    }
+
+    @Test func everyLearnedCardIsAStar() throws {
+        let box = try Sandbox()
+        for n in 1...4 { try box.add("Basic", ["\(n)", "x"], deck: n == 1 ? "One" : "Test") }
+        let ids = try box.engine.searchCards("").sorted()
+        #expect(try box.engine.sky() == Sky())
+        try box.engine.setDue(cards: [ids[0]], days: "0")
+        try box.engine.setDue(cards: [ids[1]], days: "30!")
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        let item = try #require(try box.engine.nextStudyItem())
+        try box.engine.answerCard(item.queued.answer(.easy, milliseconds: 900))
+        let sky = try box.engine.sky(), stars = Dictionary(uniqueKeysWithValues: sky.stars.map { ($0.id, $0) })
+        #expect(stars.count == 3 && sky.new == 1)
+        #expect(stars[ids[0]]?.isDim == true && stars[ids[0]]?.isDeep == false)
+        #expect(stars[ids[1]]?.isDim == false && stars[ids[1]]?.isDeep == true)
+        #expect(stars[item.id]?.isFresh == true && stars[ids[0]]?.isFresh == false)
+        #expect(sky.stars.allSatisfy { (0...1).contains($0.x) && (0...1).contains($0.y) && (0...1).contains($0.size) })
+        #expect(try box.engine.sky(search: "deck:One").stars.map(\.id) == [ids[0]])
+        #expect(try box.engine.sky() == sky, "every star keeps its place")
+    }
+
+    @Test func aCardLearnedOverSeveralDaysIsANewStarOnTheLast() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["front", "back"])
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        func answer(_ rating: Anki_Scheduler_CardAnswer.Rating) throws {
+            let item = try #require(try box.engine.nextStudyItem())
+            try box.engine.answerCard(item.queued.answer(rating, milliseconds: 900))
+        }
+        try answer(.good) // the first step
+        try box.engine.close()
+        try box.sql("UPDATE revlog SET id = id - 86400000")
+        try box.engine.open(box.files)
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        try #require(box.engine.searchCards("introduced:1").isEmpty)
+        #expect(try box.engine.sky() == Sky())
+        try answer(.easy) // the last one
+        let sky = try box.engine.sky()
+        #expect(sky.stars.count == 1 && sky.new == 1)
+        // Its first review is nothing new.
+        try box.engine.setDue(cards: [sky.stars[0].id], days: "0")
+        try box.engine.close()
+        try box.sql("UPDATE revlog SET id = id - 86400000")
+        try box.engine.open(box.files)
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        try answer(.good)
+        #expect(try box.engine.sky().stars.map(\.isFresh) == [true] && box.engine.sky().new == 0)
     }
 
     @Test(arguments: BrowserSort.allCases) func everySortOrderWorks(_ sort: BrowserSort) throws {
@@ -184,6 +292,10 @@ struct RealCollectionTests {
         var found: [Int64] = []
         let search = try clock.measure { found = try box.engine.searchCards("a", column: "noteCrt", reverse: true) }
         let rows = try clock.measure { for id in found.prefix(100) { _ = try box.engine.browserItem(id, isNote: false) } }
+        var stars = 0
+        let sky = try clock.measure { stars = try box.engine.sky().stars.count }
+        print("\(stars) stars \(sky)")
+        #expect(sky < .milliseconds(400))
         print("home \(home), activity \(activity), first card \(first), answer \(answers.max() ?? .zero) worst, search \(search), 100 rows \(rows)")
         #expect(home < .milliseconds(400) && rows < .milliseconds(400))
         #expect((answers.max() ?? .zero) < .milliseconds(200))

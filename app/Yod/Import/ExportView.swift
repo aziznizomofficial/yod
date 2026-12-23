@@ -30,9 +30,7 @@ struct ExportView: View {
                     if let notes = options.notes {
                         LabeledContent("Notes", value: notes.count.formatted())
                     } else if options.format != .collection {
-                        Button { picksDeck = true } label: {
-                            LabeledContent("Deck") { Text(options.deck.flatMap(app.deck)?.fullName.replacing("::", with: " › ") ?? "All decks") }.foregroundStyle(Color.primary)
-                        }
+                        ChoiceRow("Deck", value: options.deck.flatMap(app.deck)?.fullName.replacing("::", with: " › ") ?? "All decks") { picksDeck = true }
                     }
                 } footer: { Text(explanation) }
                 Section {
@@ -53,7 +51,7 @@ struct ExportView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 BigButton(status ?? "Export", symbol: status == nil ? "square.and.arrow.up" : nil) { Task { await export() } }.disabled(status != nil)
             }
             .navigationTitle("Export")

@@ -8,6 +8,7 @@ struct BulkAddView: View {
     @State var deck: Int64
     @State var type: Int64
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.dismiss) private var dismiss
 
     struct Row: Identifiable, Equatable {
@@ -59,7 +60,7 @@ struct BulkAddView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(chosen.isEmpty ? "Add" : "Add \(chosen.count)") { Task { await add() } }.bold().disabled(chosen.isEmpty || isAdding)
+                    AddButton(title: chosen.isEmpty ? "Add" : "Add \(chosen.count.formatted())", isReady: !chosen.isEmpty && !isAdding) { await add() }
                 }
                 ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { isTyping = false } }
             }
@@ -98,27 +99,29 @@ struct BulkAddView: View {
             TextField("Paste a list, one note per line:\n\nكتاب – kitob\nبيت – uy", text: $text, axis: .vertical)
                 .lineLimit(5...12).focused($isTyping)
                 .autocorrectionDisabled().textInputAutocapitalization(.never)
-            HStack(spacing: 10) {
-                PasteButton(payloadType: String.self) { strings in Task { @MainActor in text = strings.joined(separator: "\n") } }
-                    .buttonBorderShape(.capsule).labelStyle(.titleAndIcon)
-                if VNDocumentCameraViewController.isSupported {
-                    Button("Scan", systemImage: "doc.viewfinder") { sheet = .camera }.buttonStyle(.bordered).buttonBorderShape(.capsule)
-                }
-                PhotosPicker(selection: $photo, matching: .images) { Label("Photo", systemImage: "photo") }.buttonStyle(.bordered).buttonBorderShape(.capsule)
-                if isReading { ProgressView() }
-            }
-            .font(.subheadline)
-            .lineLimit(1)
+            (textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))) { sources }
+                .font(.subheadline)
+                .lineLimit(1)
         } footer: { Text("A page from a textbook works too: tables and two-column lists are read as word and meaning.") }
+    }
+
+    @ViewBuilder private var sources: some View {
+        PasteButton(payloadType: String.self) { strings in Task { @MainActor in text = strings.joined(separator: "\n") } }
+            .buttonBorderShape(.capsule).labelStyle(.titleAndIcon)
+        if VNDocumentCameraViewController.isSupported {
+            Button("Scan", systemImage: "doc.viewfinder") { sheet = .camera }.buttonStyle(.bordered).buttonBorderShape(.capsule)
+        }
+        PhotosPicker(selection: $photo, matching: .images) { Label("Photo", systemImage: "photo") }.buttonStyle(.bordered).buttonBorderShape(.capsule)
+        if isReading { ProgressView() }
     }
 
     private var target: some View {
         Section {
-            Button { sheet = .deck } label: { LabeledContent("Deck", value: app.deck(deck)?.name ?? "Default") }.foregroundStyle(Color.primary)
+            ChoiceRow("Deck", value: app.deck(deck)?.name ?? "Default") { sheet = .deck }
             Picker("Note type", selection: $type) { ForEach(types, id: \.id) { Text($0.name).tag($0.id) } }
-            Button { sheet = .tags } label: { LabeledContent("Tags", value: tags.isEmpty ? "None" : tags.joined(separator: ", ")) }.foregroundStyle(Color.primary)
+            ChoiceRow("Tags", value: tags.isEmpty ? "None" : tags.joined(separator: ", ")) { sheet = .tags }
             Picker("Between the parts", selection: $separator) { ForEach(BulkText.Separator.allCases) { Text($0.title).tag($0) } }
-            Toggle("Swap \(fieldNames.first ?? "front") and \(fieldNames[safe: 1]?.lowercasedFirst ?? "back")", isOn: $isSwapped)
+            Toggle("Swap \(fieldNames.first?.lowercasedFirst ?? "front") and \(fieldNames[safe: 1]?.lowercasedFirst ?? "back")", isOn: $isSwapped)
         }
     }
 

@@ -16,16 +16,19 @@ struct SettingsView: View {
                 Section { NavigationLink { AccountView(isSheet: false) } label: { AccountLabel() } }
                 Section("Studying") {
                     Stepper(value: $settings.dailyGoal, in: 5...1000, step: 5) { LabeledContent("Daily goal", value: "\(settings.dailyGoal) answers") }
-                    NavigationLink("Answers and gestures") { GestureSettings() }
+                    if anki != nil { NavigationLink("Answers and gestures") { GestureSettings(anki: preferences) } }
                     NavigationLink("Card look") { CardLookSettings() }
                     NavigationLink("Sound and speech") { SoundSettings() }
-                    if anki != nil { NavigationLink("Day and order") { SchedulingSettings(anki: preferences) } }
+                    if anki != nil {
+                        NavigationLink("Day and card order") { SchedulingSettings(anki: preferences) }
+                        NavigationLink("Writing and search") { WritingSettings(anki: preferences) }
+                    }
                 }
                 Section("Reminders") {
                     Toggle("Remind me every day", isOn: Binding(get: { settings.remind }, set: { remind($0) }))
                     if settings.remind {
                         DatePicker("Time", selection: Binding(
-                            get: { Calendar.current.startOfDay(for: .now).addingTimeInterval(TimeInterval(settings.reminderMinutes * 60)) },
+                            get: { Calendar.current.date(bySettingHour: settings.reminderMinutes / 60, minute: settings.reminderMinutes % 60, second: 0, of: .now) ?? .now },
                             set: { settings.reminderMinutes = Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0) }), displayedComponents: .hourAndMinute)
                     }
                     Toggle("Show due cards on the app icon", isOn: Binding(get: { settings.badge }, set: { badge($0) }))
@@ -45,7 +48,7 @@ struct SettingsView: View {
                         Text("Dark").tag(Settings.Appearance.dark)
                     }
                     Toggle("Vibration", isOn: $settings.haptics)
-                    Toggle("Celebrate finished decks", isOn: $settings.celebrate)
+                    Toggle("Celebrate reaching my goal", isOn: $settings.celebrate)
                 }
                 Section { NavigationLink("About Yod") { AboutView() } }
             }
@@ -106,7 +109,7 @@ private struct AccountLabel: View {
         HStack(spacing: 14) {
             Image(systemName: app.sync.account == nil ? "person.crop.circle.badge.plus" : "person.crop.circle.fill").font(.system(size: 36)).foregroundStyle(Palette.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.sync.account?.username ?? "Sign in to AnkiWeb").font(.headline).lineLimit(1)
+                Text(app.sync.account?.username ?? "Sign in to AnkiWeb").font(.headline).lineLimit(2)
                 Text(status).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
             }
         }
@@ -126,11 +129,16 @@ private struct AccountLabel: View {
 // MARK: - Studying
 
 private struct GestureSettings: View {
+    @Binding var anki: Anki_Config_Preferences
     @Environment(AppModel.self) private var app
     var body: some View {
         @Bindable var settings = app.settings
         Form {
-            Picker("Answer buttons", selection: $settings.answerButtons) { ForEach(Settings.AnswerButtons.allCases) { Text($0.title).tag($0) } }
+            Section {
+                Picker("Answer buttons", selection: $settings.answerButtons) { ForEach(Settings.AnswerButtons.allCases) { Text($0.title).tag($0) } }
+                Toggle("Show the next date on each button", isOn: $anki.reviewing.showIntervalsOnButtons)
+                Toggle("Show how many cards are left", isOn: $anki.reviewing.showRemainingDueCounts)
+            }
             Section {
                 Toggle("Swipe to answer", isOn: $settings.swipeToGrade)
                 if settings.swipeToGrade {
@@ -170,23 +178,30 @@ private struct CardLookSettings: View {
                 Slider(value: $settings.cardScale, in: 0.6...2.4, step: 0.05) { Text("Size") } minimumValueLabel: { Text("A").font(.footnote) } maximumValueLabel: { Text("A").font(.title2) }
                 Toggle("Centre short cards", isOn: $settings.centerCards)
             }
+            Section { Toggle("Nicer look for plain cards", isOn: $settings.refineCards) } footer: {
+                Text("A new card in Anki is small black text on a white page. Where its author left it like that, Yod shows larger text and softer colours. Pages with a look of their own stay as they are, and nothing changes in Anki.")
+            }
         }
         .navigationTitle("Card look")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            let page = CardPage(engine: app.engine, media: app.files.media)
-            self.page = page
+            page = CardPage(engine: app.engine, media: app.files.media)
             setUp()
-            // One of your own cards says more than an example.
-            let card = try? await app.engine.perform { engine in
-                try engine.searchCards("deck:current", column: "cardDue").first.map { try CardRenderer.render(engine, card: engine.getCard(.init($0))) }
-            }
-            if let card = card ?? nil { page.showQuestion(card); page.showAnswer(CardRenderer.answerHTML(app.engine, card, typed: nil), of: card) }
+            await show()
         }
         .onChange(of: settings.cardScale) { setUp() }
         .onChange(of: settings.centerCards) { setUp() }
+        .onChange(of: settings.refineCards) { Task { setUp(); await show() } }
     }
-    private func setUp() { page?.configure(night: scheme == .dark, centered: app.settings.centerCards, scale: app.settings.cardScale, top: 0, bottom: 0) }
+    private func setUp() { page?.configure(night: scheme == .dark, settings: app.settings) }
+
+    /// One of your own cards says more than an example.
+    private func show() async {
+        let card = try? await app.engine.perform { engine in
+            try engine.searchCards("deck:current", column: "cardDue").first.map { try CardRenderer.render(engine, card: engine.getCard(.init($0))) }
+        }
+        if let page, let card = card ?? nil { page.showQuestion(card); page.showAnswer(CardRenderer.answerHTML(app.engine, card, typed: nil), of: card) }
+    }
 }
 
 private struct SoundSettings: View {
@@ -196,7 +211,7 @@ private struct SoundSettings: View {
         Form {
             Section { Toggle("Play sound in silent mode", isOn: $settings.playInSilentMode) }
             Section {
-                Toggle("Read cards without sound aloud", isOn: $settings.readAloud)
+                Toggle("Read aloud cards that have no sound", isOn: $settings.readAloud)
                 LabeledContent("Speed", value: settings.speechRate.formatted(.percent.precision(.fractionLength(0))))
                 Slider(value: $settings.speechRate, in: 0.5...1.3, step: 0.05) { Text("Speed") } minimumValueLabel: { Image(systemName: "tortoise") } maximumValueLabel: { Image(systemName: "hare") }
             } footer: { Text("Uses the iPhone's own voices and works offline. Better voices: the Settings app, Accessibility, Read & Speak, Voices.") }
@@ -222,15 +237,22 @@ private struct SchedulingSettings: View {
                     Text("After reviews").tag(Anki_Config_Preferences.Scheduling.NewReviewMix.reviewsFirst)
                     Text("Before reviews").tag(Anki_Config_Preferences.Scheduling.NewReviewMix.newFirst)
                 }
-                Toggle("Times on the answer buttons", isOn: $anki.reviewing.showIntervalsOnButtons)
-                Toggle("Remaining cards while studying", isOn: $anki.reviewing.showRemainingDueCounts)
             } footer: { Text("Each deck's options decide its own order when they say something else.") }
-            Section("Writing cards") {
-                Toggle("Paste without formatting", isOn: $anki.editing.pasteStripsFormatting)
-                Toggle("Ignore accents when searching", isOn: $anki.editing.ignoreAccentsInSearch)
-            }
         }
-        .navigationTitle("Day and order")
+        .navigationTitle("Day and card order")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct WritingSettings: View {
+    @Binding var anki: Anki_Config_Preferences
+
+    var body: some View {
+        Form {
+            Section { Toggle("Paste without formatting", isOn: $anki.editing.pasteStripsFormatting) }
+            Section { Toggle("Ignore accents when searching", isOn: $anki.editing.ignoreAccentsInSearch) } footer: { Text("Then “uber” also finds “über”.") }
+        }
+        .navigationTitle("Writing and search")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

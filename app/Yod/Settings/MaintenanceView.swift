@@ -12,23 +12,8 @@ struct BackupsView: View {
             Section {
                 Button { Task { await backUp() } } label: { HStack { Text("Back up now"); Spacer(); if isWorking { ProgressView() } } }.disabled(isWorking)
             } footer: { Text("Yod also makes one by itself after studying and before anything is replaced. They are in Files, On My iPhone, Yod, Backups. Pictures and sound are not in them.") }
-            Section(items.isEmpty ? "" : items.count == 1 ? "1 backup" : "\(items.count) backups") {
-                ForEach(items) { item in
-                    Button { restoring = item } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(item.date.formatted(date: .complete, time: .shortened)).foregroundStyle(Color.primary)
-                                Text(item.size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(Color.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "clock.arrow.circlepath")
-                        }
-                    }
-                    .swipeActions {
-                        Button("Delete", systemImage: "trash", role: .destructive) { app.backups.delete(item); items = app.backups.list() }.tint(.red)
-                        Button("Share", systemImage: "square.and.arrow.up") { Share.present(item.url) }
-                    }
-                }
+            ForEach(days, id: \.date) { day in
+                Section(Self.name(day.date)) { ForEach(day.items, content: row) }
             }
         }
         .navigationTitle("Backups")
@@ -37,6 +22,35 @@ struct BackupsView: View {
         .confirmationDialog(restoring.map { "Go back to \($0.date.formatted(date: .abbreviated, time: .shortened))?" } ?? "", isPresented: isSet($restoring), titleVisibility: .visible) {
             Button("Restore this backup", role: .destructive) { if let restoring { Task { await restore(restoring) } } }
         } message: { Text("Everything changed since then is undone. The present state is backed up first, so you can come back to it.") }
+    }
+
+    private var days: [(date: Date, items: [Backups.Item])] {
+        Dictionary(grouping: items) { Calendar.current.startOfDay(for: $0.date) }.map { ($0.key, $0.value) }.sorted { $0.date > $1.date }
+    }
+
+    private static func name(_ day: Date) -> String {
+        switch day.daysFromToday() {
+        case 0: "Today"
+        case -1: "Yesterday"
+        case -6 ..< -1: day.formatted(.dateTime.weekday(.wide))
+        default: day.dayText()
+        }
+    }
+
+    private func row(_ item: Backups.Item) -> some View {
+        Button { restoring = item } label: {
+            HStack(spacing: 10) {
+                Text(item.date, format: .dateTime.hour().minute()).foregroundStyle(Color.primary).monospacedDigit()
+                Spacer()
+                Text(item.size.formatted(.byteCount(style: .file))).font(.subheadline).foregroundStyle(Color.secondary)
+                Image(systemName: "clock.arrow.circlepath")
+            }
+        }
+        .accessibilityLabel("Backup from \(item.date.formatted(date: .abbreviated, time: .shortened))")
+        .swipeActions {
+            Button("Delete", systemImage: "trash", role: .destructive) { app.backups.delete(item); items = app.backups.list() }.tint(.red)
+            Button("Share", systemImage: "square.and.arrow.up") { Share.present(item.url) }
+        }
     }
 
     private func backUp() async {

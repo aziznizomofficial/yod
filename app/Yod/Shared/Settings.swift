@@ -12,7 +12,7 @@ final class Settings {
     enum AnswerButtons: String, CaseIterable, Identifiable {
         case four, two
         var id: Self { self }
-        var title: String { self == .four ? "Again, Hard, Good, Easy" : "Again and Good" }
+        var title: String { self == .four ? "All four" : "Again and Good" }
     }
 
     enum Gesture: String, CaseIterable, Identifiable {
@@ -45,6 +45,7 @@ final class Settings {
         celebrate = value("celebrate", true)
         cardScale = value("cardScale", 1.0)
         centerCards = value("centerCards", true)
+        refineCards = value("refineCards", true)
         keepAwake = value("keepAwake", true)
         answerButtons = choice("answerButtons", .four)
         swipeToGrade = value("swipeToGrade", true)
@@ -69,6 +70,7 @@ final class Settings {
     var celebrate: Bool { didSet { save(celebrate, "celebrate") } }
     var cardScale: Double { didSet { save(cardScale, "cardScale") } }
     var centerCards: Bool { didSet { save(centerCards, "centerCards") } }
+    var refineCards: Bool { didSet { save(refineCards, "refineCards") } }
     var keepAwake: Bool { didSet { save(keepAwake, "keepAwake") } }
     var answerButtons: AnswerButtons { didSet { save(answerButtons.rawValue, "answerButtons") } }
     var swipeToGrade: Bool { didSet { save(swipeToGrade, "swipeToGrade") } }

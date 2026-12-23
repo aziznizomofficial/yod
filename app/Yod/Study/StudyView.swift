@@ -7,7 +7,6 @@ struct StudyView: View {
     @State private var made = Once<StudyModel>()
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var height
@@ -20,6 +19,7 @@ struct StudyView: View {
     /// The note that the question on screen is about to delete.
     @State private var deleting: Int64?
     @State private var gradeFeedback = 0
+    @Namespace private var glass
 
     enum Sheet: Identifiable {
         case info(Int64), edit(Int64), due(Int64), options(Int64), customStudy(Int64)
@@ -59,6 +59,7 @@ struct StudyView: View {
             }
             .sensoryFeedback(trigger: gradeFeedback) { _, _ in app.settings.haptics ? .impact(weight: .light) : nil }
             .persistentSystemOverlays(.hidden)
+            .preferredColorScheme(barScheme) // the clock lies on the card too
             .background { keyboardShortcuts }
     }
 
@@ -86,18 +87,18 @@ struct StudyView: View {
 
     private struct Layout: Equatable { var top, bottom: Double; var night: Bool; var scale: Double; var centered: Bool }
     private var layout: Layout {
-        Layout(top: top, bottom: bottom, night: scheme == .dark, scale: app.settings.cardScale, centered: app.settings.centerCards)
+        Layout(top: top, bottom: bottom, night: app.isNight, scale: app.settings.cardScale, centered: app.settings.centerCards)
     }
 
     private func configure() {
-        model.page.configure(night: scheme == .dark, centered: app.settings.centerCards, scale: app.settings.cardScale,
-                             top: top, bottom: bottom)
+        model.page.configure(night: app.isNight, settings: app.settings, top: top, bottom: bottom)
     }
 
-    private var background: Color { model.phase == .finished ? Color(.systemGroupedBackground) : model.page.background ?? Color(.systemBackground) }
+    private var background: Color { model.phase == .finished ? .black : model.page.background ?? Color(.systemBackground) }
     /// Bars follow the card: a template may be light even when the phone is dark.
     private var barScheme: ColorScheme {
-        guard model.phase != .finished, model.page.background != nil else { return scheme }
+        if model.phase == .finished { return .dark }
+        guard model.page.background != nil else { return app.isNight ? .dark : .light }
         return model.page.backgroundIsDark ? .dark : .light
     }
 
@@ -175,6 +176,7 @@ struct StudyView: View {
             HStack(spacing: 8) {
                 ProgressView(value: model.progress)
                     .tint(Palette.accent)
+                    .accessibilityHidden(true) // the numbers above say it
                     .animation(.snappy, value: model.progress)
                 if model.item?.options.showTimer == true {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
@@ -186,6 +188,7 @@ struct StudyView: View {
             .padding(.horizontal, 6)
             if model.item?.flag != CardFlag.none || model.item?.isMarked == true { badges }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge) // like the bars of iOS, which keep their size
         .padding(.horizontal, 14)
         .padding(.top, height == .compact ? 10 : 0) // sideways there is no status bar to keep a distance
         .padding(.bottom, 6)
@@ -268,21 +271,25 @@ struct StudyView: View {
     private var bottomBar: some View {
         VStack(spacing: 10) {
             if model.audio.isRecording || model.audio.hasRecording { voiceBar }
-            if model.side == .question {
-                Button { model.reveal() } label: {
-                    Text("Show answer").font(.headline).frame(maxWidth: .infinity, minHeight: 34)
+            // One pane of glass, which parts into the answers.
+            GlassEffectContainer(spacing: 6) {
+                if model.side == .question {
+                    Button { model.reveal() } label: {
+                        Text("Show answer").font(.headline).foregroundStyle(Palette.accent)
+                            .frame(maxWidth: .infinity, minHeight: height == .compact ? 46 : 60)
+                            .contentShape(.rect(cornerRadius: 22))
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(.regular.tint(Palette.accent.opacity(0.14)).interactive(), in: .rect(cornerRadius: 22))
+                    .glassEffectID(Rating.good, in: glass)
+                } else {
+                    AnswerBar(intervals: model.item?.intervals ?? [], buttons: app.settings.answerButtons, glass: glass) {
+                        if model.grade($0) { gradeFeedback += 1 }
+                    }
                 }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .transition(.opacity)
-            } else {
-                AnswerBar(intervals: model.item?.intervals ?? [], buttons: app.settings.answerButtons) {
-                    if model.grade($0) { gradeFeedback += 1 }
-                }
-                .transition(.opacity)
             }
         }
-        .animation(.snappy(duration: 0.18), value: model.side)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.side)
         .padding(.horizontal, 14)
         .padding(.top, 6)
         .padding(.bottom, 6)
@@ -322,7 +329,11 @@ struct StudyView: View {
 
     // MARK: Sheets and keys
 
-    @ViewBuilder private func sheetView(_ sheet: Sheet) -> some View {
+    private func sheetView(_ sheet: Sheet) -> some View {
+        sheetContent(sheet).preferredColorScheme(app.isNight ? .dark : .light) // like the app, not like the card
+    }
+
+    @ViewBuilder private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .info(let id): CardInfoView(card: id)
         case .edit(let id): NoteEditorView(mode: .edit(note: id)) { Task { await model.reload(keepSide: true) } }
@@ -384,64 +395,82 @@ struct BarButton: ButtonStyle {
     }
 }
 
-/// New, learning and due left in this deck. The one the current card belongs to is underlined.
+/// New, learning and due left in this deck. The one the current card belongs to is underlined. A tap says what they mean.
 struct CountsPill: View {
     var counts: Counts
     var queue: Anki_Scheduler_QueuedCards.Queue
+    @State private var explains = false
 
-    var body: some View {
-        HStack(spacing: 14) {
-            number(counts.new, Palette.new, queue == .new, "new")
-            number(counts.learning, Palette.learning, queue == .learning, "learning")
-            number(counts.review, Palette.review, queue == .review, "to review")
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 44)
-        .glassEffect(.regular, in: .capsule)
-        .accessibilityElement(children: .combine)
+    private var parts: [(count: Int, color: Color, isCurrent: Bool, name: String)] {
+        [(counts.new, Palette.new, queue == .new, "new"), (counts.learning, Palette.learningText, queue == .learning, "still learning"),
+         (counts.review, Palette.review, queue == .review, "to review")]
     }
 
-    private func number(_ value: Int, _ color: Color, _ isCurrent: Bool, _ label: String) -> some View {
-        Text(value, format: .number)
-            .font(.subheadline.weight(.semibold).monospacedDigit())
-            .foregroundStyle(color)
-            .contentTransition(.numericText(value: Double(value)))
-            .animation(.snappy, value: value)
-            .overlay(alignment: .bottom) {
-                Capsule().fill(color).frame(height: 2).offset(y: 3).opacity(isCurrent ? 1 : 0)
+    var body: some View {
+        Button { explains = true } label: {
+            HStack(spacing: 14) {
+                ForEach(parts, id: \.name) { part in
+                    Text(part.count, format: .number)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(part.color)
+                        .contentTransition(.numericText(value: Double(part.count)))
+                        .animation(.snappy, value: part.count)
+                        .overlay(alignment: .bottom) {
+                            Capsule().fill(part.color).frame(height: 2).offset(y: 3).opacity(part.isCurrent ? 1 : 0)
+                        }
+                }
             }
-            .accessibilityLabel("\(value) \(label)")
+            .padding(.horizontal, 16)
+            .frame(height: 44)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .accessibilityLabel("Left today: " + parts.map { "\($0.count) \($0.name)" }.joined(separator: ", "))
+        .popover(isPresented: $explains) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Left in this deck today").font(.footnote).foregroundStyle(.secondary)
+                ForEach(parts, id: \.name) { part in
+                    HStack(spacing: 8) {
+                        Circle().fill(part.color).frame(width: 8, height: 8)
+                        Text("\(part.count) \(part.name)").monospacedDigit()
+                    }
+                }
+            }
+            .padding(18)
+            .presentationCompactAdaptation(.popover)
+        }
     }
 }
 
 struct AnswerBar: View {
     var intervals: [String]
     var buttons: Settings.AnswerButtons
+    var glass: Namespace.ID
     var grade: (Rating) -> Void
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        GlassEffectContainer(spacing: 6) {
-            HStack(spacing: 6) {
-                ForEach(buttons == .four ? Rating.buttons : [.again, .good], id: \.self) { rating in
-                    Button { grade(rating) } label: {
-                        VStack(spacing: 1) {
-                            Text(intervals[safe: rating.rawValue] ?? "")
-                                .font(.caption2.weight(.medium).monospacedDigit())
-                                .foregroundStyle(.secondary)
-                            Text(rating.title)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(rating.color)
+        HStack(spacing: 6) {
+            ForEach(buttons == .four ? Rating.buttons : [.again, .good], id: \.self) { rating in
+                Button { grade(rating) } label: {
+                    VStack(spacing: 1) {
+                        Text(rating.title).font(.body.weight(.bold)).foregroundStyle(rating.textColor)
+                        if let interval = intervals[safe: rating.rawValue], !interval.isEmpty {
+                            Text(interval).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(.primary.opacity(0.7))
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .contentShape(.rect(cornerRadius: 20))
                     }
-                    .buttonStyle(.plain)
-                    .glassEffect(.regular.tint(rating.color.opacity(0.14)).interactive(), in: .rect(cornerRadius: 20))
-                    .accessibilityLabel("\(rating.title), next in \(intervals[safe: rating.rawValue] ?? "")")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, minHeight: height == .compact ? 46 : 60)
+                    .contentShape(.rect(cornerRadius: 22))
                 }
+                .buttonStyle(.plain)
+                // Good is right most of the time, so it stands out a little.
+                .glassEffect(.regular.tint(rating.color.opacity(rating == .good ? 0.26 : 0.14)).interactive(), in: .rect(cornerRadius: 22))
+                .glassEffectID(rating, in: glass)
+                .accessibilityLabel("\(rating.title), next in \(intervals[safe: rating.rawValue] ?? "")")
             }
         }
     }

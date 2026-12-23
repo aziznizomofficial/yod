@@ -111,14 +111,15 @@ struct StudyWidgetView: View {
         HStack(spacing: 7) {
             ForEach(Grade.allCases, id: \.self) { grade in
                 let color = [Palette.again, Palette.hard, Palette.good, Palette.easy][grade.index]
+                let text = [Palette.againText, Palette.hardText, Palette.goodText, Palette.easyText][grade.index]
                 Button(intent: GradeCardIntent(card: card.id, deck: card.deck, grade: grade)) {
                     VStack(spacing: 0) {
-                        Text(grade.title).font(.footnote.weight(.semibold))
-                        if card.intervals.indices.contains(grade.index) { Text(card.intervals[grade.index]).font(.caption2).opacity(0.8) }
+                        Text(grade.title).font(.footnote.weight(.bold)).foregroundStyle(text)
+                        if card.intervals.indices.contains(grade.index) { Text(card.intervals[grade.index]).font(.caption2.weight(.medium)).foregroundStyle(.primary.opacity(0.7)) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity).padding(.vertical, isLarge ? 7 : 4)
-                    .foregroundStyle(color).background(color.opacity(0.14), in: .rect(cornerRadius: 12))
+                    .background(color.opacity(grade == .good ? 0.26 : 0.14), in: .rect(cornerRadius: 12))
                 }
                 .buttonStyle(.plain)
             }

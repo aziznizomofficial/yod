@@ -20,6 +20,11 @@ nonisolated struct Catalog: Codable, Sendable, Equatable {
         var files: [File]
 
         var publisher: String { String(id.split(separator: "/").first ?? "") }
+        /// Nil when the size of a file is not known.
+        var cards: Int? {
+            let known = files.compactMap(\.cards)
+            return known.count == files.count ? known.reduce(0, +) : nil
+        }
         func matches(_ words: [String]) -> Bool {
             let text = "\(title) \(about) \(category) \(languages.joined(separator: " ")) \(id) \(files.map(\.title).joined(separator: " "))"
             return words.allSatisfy { text.localizedStandardContains($0) }
@@ -98,37 +103,53 @@ final class Downloads {
     static let shared = Downloads()
     /// How far each one is, 0 to 1. Zero while the size is unknown. A series goes by the address of its page.
     private(set) var progress: [URL: Double] = [:]
-    @ObservationIgnored private var tasks: [URL: Task<[URL], any Error>] = [:]
+    @ObservationIgnored private var tasks: [URL: Task<AppModel.ImportRequest, any Error>] = [:]
 
     func cancel(_ url: URL) { tasks[url]?.cancel() }
 
     /// Fetch a deck and open it in the import screen.
     func get(_ url: URL, title: String?, into app: AppModel) async {
-        await run(for: url, title: title, app) { [weak self] in [try await Self.download(url) { self?.progress[url] = $0 }] }
+        await run(for: url, app) { [weak self] in .init(files: [try await Self.download(url) { self?.progress[url] = $0 }], title: title) }
     }
 
-    /// Fetch all files of a series, a few at a time, and open them together.
+    /// Fetch all files of a series, a few at a time, and open them together. The ones that are no longer there are left out.
     func getAll(of entry: Catalog.Entry, into app: AppModel) async {
         let urls = entry.files.map(\.url), id = entry.source
-        await run(for: id, title: entry.title, app) { [weak self] in
-            try await withThrowingTaskGroup(of: (Int, URL).self) { group in
-                var files: [Int: URL] = [:], waiting = Array(urls.enumerated().reversed())
+        await run(for: id, app) { [weak self] in
+            try await withThrowingTaskGroup(of: (Int, URL?).self) { group in
+                var files = [URL?](repeating: nil, count: urls.count), done = 0, waiting = Array(urls.enumerated().reversed())
                 func start() {
                     guard let (n, url) = waiting.popLast() else { return }
-                    group.addTask { (n, try await Self.download(url) { _ in }) }
+                    group.addTask {
+                        // One hiccup among a hundred files should not end the whole series.
+                        var retries = 2
+                        while true {
+                            do {
+                                return (n, try await Self.download(url) { _ in })
+                            } catch is GoneError {
+                                return (n, nil)
+                            } catch where retries > 0 {
+                                retries -= 1
+                                try await Task.sleep(for: .seconds(1))
+                            }
+                        }
+                    }
                 }
                 for _ in 0..<6 { start() }
                 while let (n, file) = try await group.next() {
                     files[n] = file
-                    self?.progress[id] = Double(files.count) / Double(urls.count)
+                    done += 1
+                    self?.progress[id] = Double(done) / Double(urls.count)
                     start()
                 }
-                return urls.indices.compactMap { files[$0] }
+                let found = files.compactMap(\.self)
+                guard !found.isEmpty else { throw GoneError() }
+                return .init(files: found, title: entry.title, missing: urls.count - found.count)
             }
         }
     }
 
-    private func run(for id: URL, title: String?, _ app: AppModel, _ work: @escaping @MainActor () async throws -> [URL]) async {
+    private func run(for id: URL, _ app: AppModel, _ work: @escaping @MainActor () async throws -> AppModel.ImportRequest) async {
         guard tasks[id] == nil else { return }
         progress[id] = 0
         let task = Task { try await work() }
@@ -138,7 +159,7 @@ final class Downloads {
             progress[id] = nil
         }
         do {
-            app.importing = .init(files: try await task.value, title: title)
+            app.importing = try await task.value
         } catch {
             if (error as? URLError)?.code != .cancelled, !(error is CancellationError) { app.show(error) }
         }
@@ -148,7 +169,7 @@ final class Downloads {
         let watcher = Watcher(report)
         let (file, response) = try await URLSession.shared.download(from: url, delegate: watcher)
         if let status = (response as? HTTPURLResponse)?.statusCode, status >= 400 {
-            throw PlainError("The server answered with error \(status).")
+            throw [404, 410].contains(status) ? GoneError() : PlainError("The server answered with error \(status).") as any Error
         }
         let suggested = response.suggestedFilename ?? url.lastPathComponent
         return try name(file, like: suggested)
@@ -206,6 +227,10 @@ final class Downloads {
             }
         }
     }
+}
+
+nonisolated struct GoneError: LocalizedError {
+    var errorDescription: String? { "This file is no longer there." }
 }
 
 /// A problem in our own words.

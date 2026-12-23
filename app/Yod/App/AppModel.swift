@@ -22,6 +22,9 @@ final class AppModel {
     private(set) var changes = 0
     var toast: Toast?
 
+    /// Whether the app is dark, whatever a single screen on top of it looks like.
+    var isNight = false
+
     // Where the person is
     var tab = Tab.study
     var study: StudyRequest?
@@ -34,7 +37,13 @@ final class AppModel {
     struct StudyRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64 }
     struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var like: Anki_Notes_Note? }
     /// Several files are the parts of one series.
-    struct ImportRequest: Identifiable, Equatable { var id = UUID(); var files: [URL]; var title: String? }
+    struct ImportRequest: Identifiable, Equatable {
+        var id = UUID()
+        var files: [URL]
+        var title: String?
+        /// How many files of a series are no longer there.
+        var missing = 0
+    }
 
     private var openTask: Task<Void, Never>?
 

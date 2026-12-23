@@ -20,9 +20,9 @@ struct WelcomeView: View {
                     }
                     .padding(.top, 48)
                     VStack(alignment: .leading, spacing: 24) {
-                        point("brain.head.profile", "Remembers when you would forget", "Every card returns just before it slips away. The timing is Anki's own, with FSRS.")
+                        point("brain.head.profile", "Shows each card just before you forget it", "The timing comes from Anki itself, which millions of people learn with.")
                         point("arrow.triangle.2.circlepath", "One collection everywhere", "Syncs with AnkiWeb, so Anki on your computer and other phones stays in step.")
-                        point("square.and.arrow.down.on.square", "Thousands of ready decks", "Languages, medicine, geography, code. Look inside before you add one.")
+                        point("square.and.arrow.down.on.square", "Thousands of ready-made decks", "Languages, medicine, geography, code. Look inside before you add one.")
                     }
                 }
                 .padding(.horizontal, 28)
@@ -30,7 +30,7 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaBar(edge: .bottom) {
                 VStack(spacing: 0) {
                     if app.sync.account == nil {
                         BigButton(cards > 0 ? "Sign in to keep syncing" : "Bring my cards from AnkiWeb") { signsIn = true }

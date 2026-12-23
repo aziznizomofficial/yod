@@ -6,18 +6,31 @@ Yod runs Anki's own engine on the phone, compiled into the app. Scheduling, FSRS
 
 *Yod* comes from Uzbek *yod olmoq*, “to learn by heart”.
 
+<p align="center">
+  <img src="docs/screens/home.png" width="24%" alt="The start screen with today's goal, the streak and the decks">
+  <img src="docs/screens/answer.png" width="24%" alt="An Arabic card with its answer and the four buttons">
+  <img src="docs/screens/goal.png" width="24%" alt="The daily goal is reached, under a night sky with one star for each card learned">
+  <img src="docs/screens/stats.png" width="24%" alt="Statistics with the night sky and a year of study days">
+  <img src="docs/screens/discover.png" width="24%" alt="Ready-made decks, sorted by subject">
+  <img src="docs/screens/inside.png" width="24%" alt="A look at the cards of a deck before adding it">
+  <img src="docs/screens/lookup.png" width="24%" alt="Looking up a word while writing a note">
+  <img src="docs/screens/dark.png" width="24%" alt="The start screen in dark mode">
+</p>
+
 > Yod is an independent project. It is not made, supported or endorsed by Ankitects, the makers of [Anki](https://apps.ankiweb.net). Their official iPhone app is AnkiMobile; buying it pays for the development of Anki itself.
 
 ## What it does
 
 **Study**
 - Tap to see the answer, then answer with buttons or a swipe. Undo anything.
+- Every card you learn becomes a star in your own night sky. It dims when the card is due and shines again once you review it.
 - All card types: cloze, image occlusion, typed answers, MathJax, audio, video, custom HTML, CSS and scripts.
+- Cards that still have Anki's plain standard page get a calmer one, if you like. Pages with a look of their own stay exactly as their author made them.
 - Read aloud in the card's language, record your own voice and compare, write on the card with a finger or Pencil, auto advance.
 - Study from the Home Screen: the widget shows a card, turns it over and takes your answer.
 
 **Find cards**
-- Discover lists open-licensed decks from GitHub and Zenodo. Look at real cards from a deck before you add it.
+- Discover lists open-licensed decks from GitHub and Zenodo. Look at real cards before you add a deck, and get a whole series at once, such as all 114 surahs of the Quran.
 - Browse AnkiWeb's shared decks inside the app; a downloaded deck goes straight into your collection.
 - Open `.apkg`, `.colpkg`, `.csv` and `.txt` files, or any link to one.
 
@@ -37,7 +50,7 @@ Yod runs Anki's own engine on the phone, compiled into the app. Scheduling, FSRS
 
 ## Put it on your iPhone
 
-Yod is not in the App Store. You need a Mac with Xcode 26, an iPhone with iOS 26 and an Apple ID; a free one is enough, but then iOS asks for a fresh build every seven days.
+Yod is not in the App Store. You need a Mac with Xcode 26, an iPhone with iOS 26 and an Apple ID; a free one is enough, but then iOS asks for a fresh build every seven days. The installer offers to do that by itself whenever the iPhone is near your Mac, and Yod reminds you the day before. Your cards stay when you install again.
 
 ```sh
 brew install xcodegen protobuf && curl https://sh.rustup.rs -sSf | sh

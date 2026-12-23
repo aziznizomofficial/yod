@@ -32,6 +32,7 @@ final class CardPage: NSObject {
     private struct Setup: Encodable, Equatable, Sendable {
         var night = false
         var centered = true
+        var refined = true
         var top = 0.0
         var bottom = 0.0
     }
@@ -83,10 +84,11 @@ final class CardPage: NSObject {
         return owner?.presentedViewController != nil
     }
 
-    func configure(night: Bool, centered: Bool, scale: Double, top: Double, bottom: Double) {
+    func configure(night: Bool, settings: Settings, scale: Double? = nil, top: Double = 0, bottom: Double = 0) {
+        let scale = scale ?? settings.cardScale
         if webView.pageZoom != scale { webView.pageZoom = scale }
         // Page zoom scales CSS pixels too, so undo it for the space under the bars.
-        let new = Setup(night: night, centered: centered, top: top / scale, bottom: bottom / scale)
+        let new = Setup(night: night, centered: settings.centerCards, refined: settings.refineCards, top: top / scale, bottom: bottom / scale)
         webView.scrollView.verticalScrollIndicatorInsets = UIEdgeInsets(top: top, left: 0, bottom: bottom, right: 0)
         guard new != setup else { return }
         setup = new

@@ -44,6 +44,12 @@ final class YodUITests: XCTestCase {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
     }
 
+    /// Scroll down until it can be tapped, which at a large text size may take a while.
+    private func scroll(to element: XCUIElement) {
+        // At the very edge of the screen a tap belongs to iOS.
+        for _ in 0..<8 where !(element.exists && element.isHittable && element.frame.maxY < app.frame.maxY - 40) { app.swipeUp(velocity: .slow) }
+    }
+
     private func wait(_ element: XCUIElement, _ seconds: Double = 20, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssert(element.waitForExistence(timeout: seconds), "missing: \(element)", file: file, line: line)
     }
@@ -200,6 +206,13 @@ final class YodUITests: XCTestCase {
         wait(show)
         sleep(1)
         shot("question")
+        button("Left today").tap()
+        wait(app.staticTexts["Left in this deck today"])
+        sleep(1)
+        shot("counts")
+        app.webViews.firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.8)).tap() // closes it
+        XCTAssert(app.staticTexts["Left in this deck today"].waitForNonExistence(timeout: 5))
+        wait(show)
         show.tap()
         wait(button("Good, next in"))
         sleep(1)
@@ -234,6 +247,66 @@ final class YodUITests: XCTestCase {
         wait(app.navigationBars["Study"])
     }
 
+    /// Cards may hold links, hints, sounds and a field to type into, and a collection may bring its own scheduling script.
+    func testSpecialCards() {
+        launch("-special")
+        let deck = app.staticTexts["Special cards"].firstMatch, show = app.buttons["Show answer"], easy = button("Easy, next in"), page = app.webViews.firstMatch
+        scroll(to: deck)
+        deck.tap()
+        wait(show)
+
+        // A hint is a link that stays on the page.
+        wait(page.links["Hint"])
+        sleep(1)
+        page.links["Hint"].tap()
+        wait(page.staticTexts["It has seven letters"])
+        XCTAssertFalse(easy.exists, "tapping a hint turned the card over")
+        shot("hint")
+        show.tap()
+        wait(easy)
+        XCTAssertEqual(easy.label, "Easy, next in 20d", "the scheduling script was not asked")
+
+        // A sound plays by itself, and again from its button.
+        func sound() -> XCTDarwinNotificationExpectation { XCTDarwinNotificationExpectation(notificationName: "yod.sound") }
+        let first = sound()
+        button("Good, next in").tap()
+        wait(for: [first], timeout: 10)
+        sleep(2)
+        let again = sound()
+        shot("sound")
+        page.links.firstMatch.tap()
+        wait(for: [again], timeout: 10)
+        XCTAssertFalse(easy.exists, "the play button turned the card over")
+
+        // Going on by itself waits while something lies on top of the card.
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Auto advance"].tap()
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Info"].tap()
+        wait(app.navigationBars.firstMatch)
+        sleep(6)
+        app.navigationBars.buttons.firstMatch.tap()
+        wait(show, 2)
+        wait(easy, 10)
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Stop auto advance"].tap()
+
+        // Return in the field shows the answer, with what was typed compared to it. Last comes a link that leads to a web page.
+        // (In the simulator that page cannot be closed again, in no app.)
+        easy.tap()
+        wait(show)
+        page.textFields.firstMatch.tap()
+        app.typeText("Pariss\n")
+        wait(easy)
+        sleep(1)
+        shot("typed")
+        wait(page.links["A page about it"])
+        page.links["A page about it"].tap()
+        wait(app.otherElements["TopBrowserBar"])
+        sleep(2)
+        shot("link-open")
+    }
+
     func testFinishingADeck() {
         launch()
         app.staticTexts["Mathematics"].firstMatch.tap()
@@ -251,6 +324,28 @@ final class YodUITests: XCTestCase {
         XCTAssertFalse(show.exists)
     }
 
+    /// The answer that reaches the daily goal is celebrated, and the way on is where the thumb already is.
+    func testReachingTheGoal() {
+        launch("-goal")
+        app.staticTexts["Mathematics"].firstMatch.tap()
+        let show = app.buttons["Show answer"], easy = button("Easy, next in")
+        wait(show)
+        let place = show.frame
+        for _ in 0..<12 where show.waitForExistence(timeout: 3) {
+            show.tap()
+            wait(easy)
+            easy.tap()
+        }
+        wait(app.staticTexts["Goal reached"])
+        shot("goal-1")
+        sleep(3)
+        shot("goal-2")
+        let next = button("Next: ")
+        XCTAssert(next.frame.contains(CGPoint(x: place.midX, y: place.midY)), "the button for the next deck is somewhere else")
+        next.tap()
+        wait(show)
+    }
+
     // MARK: Notes
 
     func testAddingANote() {
@@ -265,6 +360,18 @@ final class YodUITests: XCTestCase {
         let back = field("Back")
         back.tap()
         app.typeText("dog")
+        app.buttons["Format"].tap()
+        wait(app.buttons["Underline"])
+        shot("editor-format")
+        app.buttons["Bold"].tap()
+        app.typeText("!")
+        app.buttons["More tools"].tap()
+        app.buttons["Edit this field as HTML"].tap()
+        sleep(1)
+        shot("editor-html")
+        XCTAssert(app.webViews.textViews.matching(NSPredicate(format: "value == %@", "dog<b>!</b>")).firstMatch.waitForExistence(timeout: 5))
+        app.buttons["More tools"].tap()
+        app.buttons["Back to normal editing"].tap()
         app.navigationBars["New note"].buttons["Add"].tap()
         sleep(2)
         shot("editor-added")
@@ -287,6 +394,7 @@ final class YodUITests: XCTestCase {
         sleep(1)
         shot("many-list")
         // What is left out or changed by hand stays that way when the text is read again.
+        scroll(to: app.buttons["Included"].firstMatch)
         app.buttons["Included"].firstMatch.tap()
         wait(button("Add 2"))
         app.cells.containing(.textField, identifier: nil).element(boundBy: 0).swipeUp()
@@ -342,12 +450,14 @@ final class YodUITests: XCTestCase {
         picture.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap() // the photo picker belongs to the system
         wait(app.navigationBars["Hide parts of a picture"])
         sleep(4)
-        let page = app.webViews.firstMatch
-        let corner = page.coordinate(withNormalizedOffset: .init(dx: 0.35, dy: 0.4))
-        corner.press(forDuration: 0.1, thenDragTo: page.coordinate(withNormalizedOffset: .init(dx: 0.6, dy: 0.5)))
+        let save = app.navigationBars["Hide parts of a picture"].buttons["Save"]
+        save.tap()
+        wait(app.staticTexts["First draw a box over each part to hide."])
+        app.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.55))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: .init(dx: 0.6, dy: 0.7)))
         sleep(1)
         shot("occlusion-drawn")
-        app.navigationBars["Hide parts of a picture"].buttons["Save"].tap()
+        save.tap()
         wait(app.staticTexts["Note added"])
         sleep(1)
         shot("occlusion-saved")
@@ -386,6 +496,7 @@ final class YodUITests: XCTestCase {
         shot("import-done")
         app.buttons["Done"].tap()
         wait(app.navigationBars["Study"])
+        scroll(to: app.staticTexts["Rivers"])
         wait(app.staticTexts["Rivers"])
     }
 
@@ -454,7 +565,7 @@ final class YodUITests: XCTestCase {
         app.buttons["Done"].tap()
         app.tabBars.buttons["Study"].tap()
         let deck = app.staticTexts["Quran memorisation by surah"].firstMatch
-        for _ in 0..<4 where !deck.isHittable { app.swipeUp(velocity: .slow) }
+        scroll(to: deck)
         wait(deck)
         sleep(1)
         shot("series-home")
@@ -521,7 +632,7 @@ final class YodUITests: XCTestCase {
     private func openBackups() {
         app.buttons["Settings"].tap()
         wait(app.navigationBars["Settings"])
-        for _ in 0..<4 where !app.buttons["Backups"].isHittable { app.swipeUp(velocity: .slow) }
+        scroll(to: app.buttons["Backups"])
         app.buttons["Backups"].tap()
         wait(app.navigationBars["Backups"])
     }
@@ -530,7 +641,7 @@ final class YodUITests: XCTestCase {
         launch()
         app.buttons["Settings"].tap()
         wait(app.navigationBars["Settings"])
-        for _ in 0..<4 where !app.buttons["Note types"].isHittable { app.swipeUp(velocity: .slow) }
+        scroll(to: app.buttons["Note types"])
         app.buttons["Note types"].tap()
         button("Word").tap()
         wait(app.navigationBars["Word"])
@@ -556,10 +667,11 @@ final class YodUITests: XCTestCase {
 
     func testLookingAhead() {
         launch()
+        scroll(to: app.staticTexts["Spanish travel"].firstMatch)
         app.staticTexts["Spanish travel"].firstMatch.press(forDuration: 1.1)
         app.buttons["Options"].firstMatch.tap()
         let look = app.buttons["Look ahead"]
-        for _ in 0..<5 where !look.isHittable { app.swipeUp(velocity: .slow) }
+        scroll(to: look)
         wait(look)
         look.tap()
         wait(app.navigationBars["Look ahead"])
@@ -611,9 +723,9 @@ final class YodUITests: XCTestCase {
         app.buttons["Settings"].tap()
         wait(app.navigationBars["Settings"])
         shot("settings")
-        for row in ["Answers and gestures", "Card look", "Sound and speech", "Day and order", "Note types", "Tags", "Backups", "Check and clean", "About Yod"] {
+        for row in ["Answers and gestures", "Card look", "Sound and speech", "Day and card order", "Writing and search", "Note types", "Tags", "Backups", "Check and clean", "About Yod"] {
             let button = app.buttons[row]
-            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: .slow) }
+            scroll(to: button)
             wait(button)
             button.tap()
             wait(app.navigationBars[row])
@@ -627,6 +739,7 @@ final class YodUITests: XCTestCase {
     func testDeckActions() {
         launch()
         let deck = app.staticTexts["Spanish travel"].firstMatch
+        scroll(to: deck)
         for (action, title) in [("Options", nil), ("Study more", "Study more"), ("Export", "Export")] as [(String, String?)] {
             deck.press(forDuration: 1.1)
             wait(app.buttons[action])
@@ -802,6 +915,55 @@ final class YodUITests: XCTestCase {
         button("Start").tap()
         sleep(1)
         shot("empty")
+    }
+
+    /// Apple's own check of labels, contrast and text sizes, on every main screen.
+    func testAccessibility() throws {
+        launch()
+        var found: [String] = []
+        func check(_ screen: String) throws {
+            sleep(1)
+            // Left out: touch sizes, because it takes the bars of a chart for buttons, and text without an element, which it
+            // sees under the edge of a bar.
+            try app.performAccessibilityAudit(for: [.contrast, .dynamicType, .sufficientElementDescription, .textClipped]) { issue in
+                found.append("\(screen): \(issue.compactDescription), \(issue.element?.label ?? "?") \(issue.element?.frame ?? .zero)")
+                return true
+            }
+        }
+        try check("Study")
+        button("Continue").tap()
+        wait(app.buttons["Show answer"])
+        try check("Question")
+        app.buttons["Show answer"].tap()
+        try check("Answer")
+        app.buttons["Close"].firstMatch.tap()
+        wait(app.navigationBars["Study"])
+        app.buttons["Add note"].tap()
+        wait(app.navigationBars["New note"])
+        try check("New note")
+        app.navigationBars["New note"].buttons.firstMatch.tap()
+        for tab in ["Discover", "Stats"] {
+            app.tabBars.buttons[tab].tap()
+            sleep(2)
+            try check(tab)
+            if tab == "Stats" { for n in 2...5 { app.swipeUp(); try check("Stats \(n)") } }
+        }
+        launch()
+        app.buttons["Settings"].tap()
+        wait(app.navigationBars["Settings"])
+        try check("Settings")
+        for row in ["Answers and gestures", "Card look", "Sound and speech"] {
+            app.buttons[row].tap()
+            wait(app.navigationBars[row])
+            try check(row)
+            app.navigationBars[row].buttons.firstMatch.tap()
+            wait(app.navigationBars["Settings"])
+        }
+        app.navigationBars["Settings"].buttons["Done"].tap()
+        app.tabBars.buttons["Browse"].tap()
+        sleep(2)
+        try check("Browse")
+        XCTAssertEqual(found, [])
     }
 
     func testDark() {

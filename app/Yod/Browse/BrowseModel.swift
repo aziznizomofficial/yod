@@ -27,7 +27,7 @@ final class BrowseModel {
             case .studied(let days): days == 1 ? "Studied today" : "Studied in \(days) days"
             case .forgotten(let days): days == 1 ? "Forgotten today" : "Forgotten in \(days) days"
             case .marked: "Marked"
-            case .leech: "Leeches"
+            case .leech: "Cards I keep forgetting"
             }
         }
 
@@ -82,6 +82,10 @@ final class BrowseModel {
     var showsNotes: Bool { didSet { UserDefaults.standard.set(showsNotes, forKey: "browseNotes") } }
 
     private(set) var ids: [Int64] = []
+    /// What the list is the answer to. `query` may be ahead of it for a moment.
+    private(set) var shown: Query?
+    /// Whether the ids in the list are those of notes.
+    var listsNotes: Bool { shown?.notes ?? showsNotes }
     private(set) var error: String?
     private(set) var isLoaded = false
     var selection: Set<Int64> = []
@@ -108,18 +112,20 @@ final class BrowseModel {
         let kinds = filters.map(\.kind)
         do {
             let found = try await app.engine.perform { engine in
-                try engine.prepareBrowser(notes: query.notes)
                 var parts = try kinds.map { kind in try engine.searchText { Filter.fill(&$0, with: kind) } }
                 let typed = query.text.trimmingCharacters(in: .whitespaces)
                 if !typed.isEmpty { parts.append(parts.isEmpty ? typed : "(\(typed))") }
                 let search = parts.joined(separator: " ")
-                return query.notes
+                let found = query.notes
                     ? try engine.searchNotes(search, column: query.sort.rawValue, reverse: query.reversed)
                     : try engine.searchCards(search, column: query.sort.rawValue, reverse: query.reversed)
+                try engine.prepareBrowser(notes: query.notes) // last, because after a search that fails the old list stays
+                return found
             }
             guard mine == generation else { return }
             rows = [:]
             ids = found
+            shown = query
             error = nil
             selection.formIntersection(found)
         } catch {
@@ -132,9 +138,9 @@ final class BrowseModel {
 
     func row(_ id: Int64) async -> BrowserItem? {
         if let row = rows[id] { return row }
-        let isNote = showsNotes
-        let row = try? await app.engine.perform { try $0.browserItem(id, isNote: isNote) }
-        if let row { rows[id] = row }
+        guard let list = shown, let row = try? await app.engine.perform({ try $0.browserItem(id, isNote: list.notes, sort: list.sort) }) else { return nil }
+        guard shown == list else { return nil } // a new list is there, and asks for its rows itself
+        rows[id] = row
         return row
     }
 
@@ -147,7 +153,7 @@ final class BrowseModel {
     private struct Targets: Sendable { var cards: [Int64]; var notes: [Int64] }
 
     private func act(_ message: @escaping (Int) -> String, _ work: @escaping @Sendable (Engine, [Int64], [Int64]) throws -> Void) async {
-        let chosen = Array(selection), notesMode = showsNotes
+        let chosen = Array(selection), notesMode = listsNotes
         let done = await app.change(message(chosen.count)) { engine in
             let cards = notesMode ? try engine.cardIDs(ofNotes: chosen) : chosen
             let notes = notesMode ? chosen : try engine.noteIDs(ofCards: chosen)
@@ -156,7 +162,7 @@ final class BrowseModel {
         if done { selection = [] }
     }
 
-    private var noun: (Int) -> String { showsNotes ? { $0 == 1 ? "1 note" : "\($0) notes" } : { $0 == 1 ? "1 card" : "\($0) cards" } }
+    private var noun: (Int) -> String { listsNotes ? { $0 == 1 ? "1 note" : "\($0) notes" } : { $0 == 1 ? "1 card" : "\($0) cards" } }
 
     func move(to deck: Int64, name: String) async {
         await act({ [noun] in "\(noun($0)) moved to \(name)" }) { engine, cards, _ in
@@ -196,7 +202,7 @@ final class BrowseModel {
     func delete() async { await act({ [noun] in "\(noun($0)) deleted" }) { engine, _, notes in try engine.remove(notes: notes) } }
 
     func replace(_ find: String, with replacement: String, matchCase: Bool, regex: Bool) async {
-        let chosen = Array(selection), notesMode = showsNotes
+        let chosen = Array(selection), notesMode = listsNotes
         await app.apply { engine in
             var count = 0
             let canUndo = try engine.asOneStep("Find and replace") { engine in

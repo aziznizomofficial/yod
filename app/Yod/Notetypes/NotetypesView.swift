@@ -267,7 +267,7 @@ private struct TemplateEditor: View {
         }
         .task {
             let page = CardPage(engine: app.engine, media: app.files.media)
-            page.configure(night: scheme == .dark, centered: true, scale: 1, top: 0, bottom: 0)
+            page.configure(night: scheme == .dark, settings: app.settings, scale: 1)
             self.page = page
             let id = type.id, blank = type.fields.map { "(\($0.name))" }, cloze = type.config.kind == .cloze
             sample = try? await app.engine.perform { engine in

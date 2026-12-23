@@ -1,6 +1,28 @@
 import SwiftUI
 import YodCore
 
+/// A row that opens something to choose from: its value looks like it can be changed.
+struct ChoiceRow: View {
+    var title: String
+    var value: String
+    var action: () -> Void
+
+    init(_ title: String, value: String, action: @escaping () -> Void) {
+        self.title = title
+        self.value = value
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                LabeledContent { Text(value).foregroundStyle(Palette.accent) } label: { Text(title).foregroundStyle(Color.primary) }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 struct DeckPicker: View {
     var title: String
     var selected: Int64?

@@ -102,7 +102,11 @@ final class AudioPlayer: NSObject {
         guard !Task.isCancelled else { return false }
         player = new
         new?.delegate = self
-        return new?.play() ?? false
+        guard new?.play() == true else { return false }
+        #if DEBUG
+        Demo.heard()
+        #endif
+        return true
     }
 
     private func showVideo(_ url: URL) {

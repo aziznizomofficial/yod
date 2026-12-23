@@ -32,7 +32,7 @@ struct CardInfoView: View {
 
     private func memory(_ stats: Anki_Stats_CardStatsResponse) -> some View {
         Section("Memory") {
-            HStack {
+            FigureRow {
                 Figure(value: Double(stats.fsrsRetrievability).formatted(.percent.precision(.fractionLength(0))), label: "chance to recall now", color: Palette.accent)
                 Figure(value: Self.days(Double(stats.memoryState.stability)), label: "stability")
                 Figure(value: (Double(stats.memoryState.difficulty - 1) / 9).formatted(.percent.precision(.fractionLength(0))), label: "difficulty")
@@ -119,8 +119,8 @@ struct CardInfoView: View {
 
     private func about(_ stats: Anki_Stats_CardStatsResponse) -> some View {
         Section("About") {
-            row("Deck", stats.deck)
-            if stats.hasOriginalDeck { row("Home deck", stats.originalDeck) }
+            row("Deck", stats.deck.replacing("::", with: " › "))
+            if stats.hasOriginalDeck { row("Home deck", stats.originalDeck.replacing("::", with: " › ")) }
             row("Options", stats.preset)
             row("Note type", stats.notetype)
             row("Card type", stats.cardType)

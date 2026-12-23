@@ -4,9 +4,11 @@ import YodCore
 
 struct StatsView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var deck: Int64?
     @State private var period = StatsReport.Period.month
     @State private var report: StatsReport?
+    @State private var sky: Sky?
 
     private struct Query: Equatable { var deck: Int64?; var period: StatsReport.Period; var changes: Int }
 
@@ -15,7 +17,7 @@ struct StatsView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     filters
-                    today
+                    learned
                     if let report { charts(report) } else { ProgressView().padding(60) }
                 }
                 .padding(.horizontal, 16)
@@ -24,6 +26,7 @@ struct StatsView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color(.systemGroupedBackground))
+            .scrollEdgeEffectStyle(.hard, for: .top) // charts would show through the title
             .navigationTitle("Stats")
         }
         .task(id: Query(deck: deck, period: period, changes: app.changes)) { await load() }
@@ -32,16 +35,18 @@ struct StatsView: View {
     private func load() async {
         let name = deck.flatMap(app.deck)?.fullName, period = period
         do {
-            let new = try await app.engine.perform { engine in
-                try engine.stats(search: name.map { name in try engine.searchText { $0.deck = name } } ?? "", period: period)
+            let (new, stars) = try await app.engine.perform { engine in
+                let search = try name.map { name in try engine.searchText { $0.deck = name } } ?? ""
+                return (try engine.stats(search: search, period: period), try engine.sky(search: search))
             }
-            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.25)) { report = new } }
+            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.25)) { (report, sky) = (new, stars) } }
         } catch { app.show(error) }
     }
 
     /// One row of filters for everything below it.
     private var filters: some View {
-        HStack(spacing: 10) {
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             Menu {
                 Picker("Deck", selection: $deck) {
                     Text("All decks").tag(Int64?.none)
@@ -49,22 +54,31 @@ struct StatsView: View {
                 }
             } label: {
                 Label(deck.flatMap(app.deck)?.name ?? "All decks", systemImage: "rectangle.stack").lineLimit(1).font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 14).frame(height: 34).background(Color(.secondarySystemGroupedBackground), in: .capsule)
+                    .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 34).background(Color(.secondarySystemGroupedBackground), in: .capsule)
             }
             Picker("Period", selection: $period) { ForEach(StatsReport.Period.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented)
         }
     }
 
-    private var today: some View {
-        HStack(spacing: 0) {
-            Figure(value: app.activity.answered.formatted(), label: "answers today")
-            Divider().frame(height: 34)
-            Figure(value: app.activity.answered == 0 ? "–" : (Double(app.activity.correct) / Double(app.activity.answered)).formatted(.percent.precision(.fractionLength(0))), label: "right")
-            Divider().frame(height: 34)
-            Figure(value: app.activity.streak.formatted(), label: app.activity.longestStreak > app.activity.streak ? "day streak, best \(app.activity.longestStreak)" : "day streak")
+    /// What all the studying has come to: a star for every card learned.
+    private var learned: some View {
+        ZStack(alignment: .bottomLeading) {
+            Color(hex: 0x0B0914)
+            if let sky {
+                SkyView(sky: sky).transition(.opacity)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(sky.stars.count, format: .number).font(.system(size: 54, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                        .contentTransition(.numericText(value: Double(sky.stars.count))).minimumScaleFactor(0.5).lineLimit(1)
+                    Text(sky.stars.isEmpty ? "Every card you learn becomes a star here." : sky.stars.count == 1 ? "card learned" : "cards learned, each one a star")
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                    if sky.new > 0 { Text("\(sky.new) more since this morning").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.lilac).padding(.top, 2) }
+                }
+                .background { RoundedRectangle(cornerRadius: 30).fill(Color(hex: 0x0B0914).opacity(0.94)).padding(-18).blur(radius: 12) } // no star behind the words
+                .padding(20)
+            }
         }
-        .padding(.vertical, 16)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22))
+        .frame(height: 236)
+        .clipShape(.rect(cornerRadius: 22))
     }
 
     @ViewBuilder private func charts(_ report: StatsReport) -> some View {
@@ -357,18 +371,22 @@ private struct CardStates: View {
 
 private struct RetentionTable: View {
     var rows: [StatsReport.Retention]
+    @Environment(\.dynamicTypeSize) private var textSize
+
     var body: some View {
-        Grid(alignment: .trailing, horizontalSpacing: 14, verticalSpacing: 9) {
+        let hasRoom = !textSize.isAccessibilitySize
+        Grid(alignment: .trailing, horizontalSpacing: hasRoom ? 14 : 8, verticalSpacing: 9) {
             GridRow {
                 Text("").gridColumnAlignment(.leading)
-                Text("Young"); Text("Mature"); Text("All"); Text("Reviews")
+                Text("Young"); Text("Mature"); Text("All")
+                if hasRoom { Text("Reviews") }
             }
             .font(.caption).foregroundStyle(.secondary)
             ForEach(rows) { row in
                 GridRow {
                     Text(row.title).foregroundStyle(row.all.total == 0 ? .secondary : .primary)
                     share(row.young); share(row.mature); share(row.all).bold()
-                    Text(row.all.total, format: .number).foregroundStyle(.secondary)
+                    if hasRoom { Text(row.all.total, format: .number).foregroundStyle(.secondary) }
                 }
             }
         }
@@ -434,6 +452,7 @@ private struct AnswerShares: View {
 private struct HoursChart: View {
     var hours: [StatsReport.Hour]
     @State private var touched: Double?
+    @Environment(\.dynamicTypeSize) private var textSize
     private var picked: StatsReport.Hour? { touched.flatMap { hour in hours.first { $0.hour == Int(hour.rounded()) } } }
 
     var body: some View {
@@ -445,6 +464,8 @@ private struct HoursChart: View {
                               yStart: .value("Reviews", 0), yEnd: .value("Reviews", hour.total))
                 .foregroundStyle(Palette.accent).cornerRadius(3)
                 .opacity(picked == nil || picked == hour ? 1 : 0.35)
+                .accessibilityLabel("\(hour.hour):00")
+                .accessibilityValue(hour.total == 1 ? "1 review" : "\(hour.total) reviews")
             }
             .chartXScale(domain: -0.5...23.5)
             .chartXSelection(value: $touched)
@@ -454,14 +475,17 @@ private struct HoursChart: View {
             Chart(used.filter { $0.total >= 5 }) { hour in
                 LineMark(x: .value("Hour", Double(hour.hour)), y: .value("Remembered", Double(hour.correct) / Double(hour.total)))
                     .foregroundStyle(Palette.accent).lineStyle(.init(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .accessibilityHidden(true)
                 PointMark(x: .value("Hour", Double(hour.hour)), y: .value("Remembered", Double(hour.correct) / Double(hour.total)))
                     .foregroundStyle(Palette.accent).symbolSize(28)
+                    .accessibilityLabel("\(hour.hour):00")
+                    .accessibilityValue("\((Double(hour.correct) / Double(hour.total)).formatted(.percent.precision(.fractionLength(0)))) remembered")
             }
             .chartXScale(domain: -0.5...23.5)
             .chartYScale(domain: 0...1)
             .chartXSelection(value: $touched)
-            .chartXAxis { AxisMarks(values: [0.0, 6, 12, 18, 23]) { value in AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == 4 ? .topTrailing : .top) { if let hour = value.as(Double.self) { Text(String(format: "%02d:00", Int(hour))) } } } }
-            .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent()) } }
+            .chartXAxis { AxisMarks(values: textSize.isAccessibilitySize ? [6.0, 18] : [0.0, 6, 12, 18, 23]) { value in AxisValueLabel(anchor: value.as(Double.self) == 0 ? .topLeading : value.as(Double.self) == 23 ? .topTrailing : .top) { if let hour = value.as(Double.self) { Text(String(format: "%02d:00", Int(hour))) } } } }
+            .chartYAxis { AxisMarks(values: textSize.isAccessibilitySize ? [0, 0.8] : [0, 0.5, 1]) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent()) } }
             .frame(height: 96)
         }
     }

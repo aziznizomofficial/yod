@@ -50,7 +50,7 @@ private struct BrowseList: View {
         .listStyle(.plain)
         .environment(\.editMode, $editMode)
         .overlay { empty }
-        .searchable(text: $model.text, prompt: "Search words, deck:…, tag:…, is:due")
+        .searchable(text: $model.text, prompt: "Search cards")
         .searchSuggestions { suggestions }
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
@@ -117,9 +117,10 @@ private struct BrowseList: View {
 
     @ViewBuilder private var suggestions: some View {
         if model.text.isEmpty, model.filters.isEmpty {
-            ForEach([BrowseModel.Filter(kind: .state(.due)), .init(kind: .added(7)), .init(kind: .forgotten(7)), .init(kind: .marked), .init(kind: .leech), .init(kind: .state(.suspended))]) { filter in
+            ForEach([BrowseModel.Filter(kind: .state(.due)), .init(kind: .state(.new)), .init(kind: .added(7)), .init(kind: .forgotten(7)), .init(kind: .marked), .init(kind: .leech)]) { filter in
                 Button { model.filters = [filter] } label: { Label(filter.title, systemImage: filter.symbol) }
             }
+            Button { sheet = .filters } label: { Label("Decks, tags and more", systemImage: "line.3.horizontal.decrease") }
         }
     }
 
@@ -148,7 +149,7 @@ private struct BrowseList: View {
             }
         }
         ToolbarItem(placement: .subtitle) {
-            Text(editMode == .active ? "\(model.selection.count) selected" : model.isLoaded ? "\(model.ids.count.formatted()) \(model.showsNotes ? "notes" : "cards")" : " ")
+            Text(editMode == .active ? "\(model.selection.count) selected" : model.isLoaded ? "\(model.ids.count.formatted()) \(model.listsNotes ? "notes" : "cards")" : " ")
         }
     }
 
@@ -175,7 +176,7 @@ private struct BrowseList: View {
     }
 
     private func changeType() async {
-        let chosen = Array(model.selection), notesMode = model.showsNotes
+        let chosen = Array(model.selection), notesMode = model.listsNotes
         do {
             let (notes, type) = try await app.engine.perform { engine in
                 let notes = notesMode ? chosen : try engine.noteIDs(ofCards: chosen)
@@ -188,7 +189,7 @@ private struct BrowseList: View {
     }
 
     private func export() async {
-        let chosen = Array(model.selection), notesMode = model.showsNotes
+        let chosen = Array(model.selection), notesMode = model.listsNotes
         do {
             sheet = .export(notes: notesMode ? chosen : try await app.engine.perform { try $0.noteIDs(ofCards: chosen) })
         } catch { app.show(error) }
@@ -206,14 +207,14 @@ private struct BrowseList: View {
     private func toggle(_ id: Int64) { if model.selection.remove(id) == nil { model.selection.insert(id) } }
 
     private func open(_ id: Int64) {
-        guard !model.showsNotes else { return sheet = .edit(id) }
+        guard !model.listsNotes else { return sheet = .edit(id) }
         Task {
             do { sheet = .edit(try await app.engine.perform { try $0.getCard(.init(id)).noteID }) } catch { app.show(error) }
         }
     }
 
     private func info(_ id: Int64) {
-        guard model.showsNotes else { return sheet = .info(id) }
+        guard model.listsNotes else { return sheet = .info(id) }
         Task {
             if let card = try? await app.engine.perform({ try $0.cardIDs(ofNotes: [id]).first }) { sheet = .info(card) }
         }
@@ -240,34 +241,41 @@ private struct BrowseList: View {
 private struct BrowseRow: View {
     var model: BrowseModel
     var id: Int64
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var row: BrowserItem?
 
     var body: some View {
+        let deck = row?.deck.components(separatedBy: " › ").last
         VStack(alignment: .leading, spacing: 3) {
-            Text(row?.question.nonEmpty ?? " ")
-                .font(row?.questionIsRTL == true ? .title3 : .body)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: row?.questionIsRTL == true ? .trailing : .leading)
-            Text(row?.answer.nonEmpty ?? " ")
-                .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: row?.answerIsRTL == true ? .trailing : .leading)
-            HStack {
-                Text(row?.deck ?? " ").lineLimit(1)
-                Spacer()
-                Text(row?.due ?? "").monospacedDigit()
+            if textSize.isAccessibilitySize { // no room for two things side by side
+                Text(row?.question.nonEmpty ?? " ").font(.body.weight(.medium)).lineLimit(2)
+                Text(row?.answer.nonEmpty ?? " ").font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                Text([row?.detail, deck].compactMap(\.self).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            } else {
+                line(row?.question, .body.weight(.medium), .primary, row?.detail)
+                line(row?.answer, .subheadline, .secondary, deck)
             }
-            .font(.caption).foregroundStyle(.tertiary)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
         // Flags and marks sit in the margin, so the words line up with the title.
         .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4).padding(.vertical, 3).offset(x: -11) }
         .opacity(row?.color == .suspended ? 0.5 : 1)
-        .task(id: Key(id: id, changes: model.app.changes)) { row = await model.row(id) }
+        .task(id: Key(id: id, list: model.shown)) { if let new = await model.row(id) { row = new } }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
-    private struct Key: Hashable { var id: Int64; var changes: Int }
+    /// The words, and at the end of the line something smaller about the card.
+    private func line(_ text: String?, _ font: Font, _ color: HierarchicalShapeStyle, _ detail: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(text?.nonEmpty ?? " ").font(font).foregroundStyle(color).lineLimit(1)
+            Spacer(minLength: 0)
+            Text(detail ?? "").font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                .frame(maxWidth: 150, alignment: .trailing).fixedSize(horizontal: true, vertical: false)
+        }
+    }
+
+    private struct Key: Equatable { var id: Int64; var list: BrowseModel.Query? }
 
     private var color: Color {
         switch row?.color {

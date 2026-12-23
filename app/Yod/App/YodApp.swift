@@ -27,6 +27,7 @@ struct YodApp: App {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         @Bindable var model = model
@@ -40,7 +41,7 @@ struct RootView: View {
                 } description: {
                     Text(message)
                 } actions: {
-                    Button("Try again") { Task { await model.retryOpen() } }.buttonStyle(.glassProminent)
+                    Button("Try again") { Task { await model.retryOpen() } }.prominent()
                     Text("Backups are in Files › On My iPhone › Yod › Backups.").font(.footnote).foregroundStyle(.secondary)
                 }
             case .ready:
@@ -52,6 +53,7 @@ struct RootView: View {
         .sheet(item: $model.adding) { NoteEditorView(mode: .add(deck: $0.deck, like: $0.like)) }
         .sheet(item: $model.importing) { ImportView(request: $0) }
         .background(ToastWindow.Anchor(model: model))
+        .onChange(of: scheme, initial: true) { model.isNight = scheme == .dark }
         .task { await model.open() }
     }
 }

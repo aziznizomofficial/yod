@@ -1,0 +1,45 @@
+/* Anki's page for hiding parts of a picture, laid out for a phone: large tools in rows above a picture as wide as the
+   screen. On the desktop Anki sets fonts and colours from outside, so they are here too. The page loads its own styles
+   later, which is why every rule starts at the root and so weighs more. */
+html, body, button, input, textarea { font-family: -apple-system, system-ui, sans-serif; }
+html { -webkit-text-size-adjust: 100%; }
+input, textarea, select { font-size: 16px !important; } /* iOS zooms into smaller ones */
+:root {
+    --canvas: #fff; --bar: #f2f2f7; --chosen: #fff; --button-primary-bg: #7a45ec;
+    --button-primary-gradient-start: #7a45ec; --button-primary-gradient-end: #7a45ec; --border-focus: #7a45ec;
+}
+:root.night-mode {
+    --canvas: #1c1c1e; --bar: #2c2c2e; --chosen: #636366; --button-primary-bg: #a882ff;
+    --button-primary-gradient-start: #7c4dff; --button-primary-gradient-end: #7c4dff; --border-focus: #a882ff;
+}
+:root .image-occlusion { padding: 0 !important; background: var(--canvas); }
+
+/* The two pages as one switch */
+:root .image-occlusion .tab-buttons { width: 220px; margin: 4px auto 12px; padding: 2px; border-radius: 99px; background: var(--bar); }
+:root .image-occlusion .tab-buttons .tab-item {
+    flex: 1; max-width: none; height: 32px; margin: 0; border: 0; border-radius: 99px !important; background: none; box-shadow: none;
+    color: var(--fg); font-size: 14px; font-weight: 500;
+}
+:root .image-occlusion .tab-buttons .active { background: var(--chosen); color: var(--fg); box-shadow: 0 1px 4px rgb(0 0 0 / 14%); font-weight: 600; }
+
+/* Tools for drawing, then everything else, then the picture */
+:root .image-occlusion .mask-editor { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+:root .image-occlusion .tool-bar-container {
+    grid-area: 1 / 1; display: flex; justify-content: space-between; width: auto; margin: 0 12px; padding: 3px;
+    border: 0; border-radius: 16px; background: var(--bar);
+}
+:root .image-occlusion .top-toolbar-wrapper { grid-area: 2 / 1; margin: 6px 0 8px; }
+:root .image-occlusion .editor-main { grid-area: 3 / 1; }
+:root .image-occlusion .top-tool-bar-container { gap: 8px; padding: 0 12px; overflow: auto hidden; scrollbar-width: none; }
+:root .image-occlusion :is(.undo-redo-button, .tool-button-container) { margin: 0; }
+:root .image-occlusion .icon-button {
+    flex: none; min-width: 0; width: 44px !important; height: 44px !important; margin: 0; padding: 10px !important; border: 0 !important;
+    background: none !important; box-shadow: none !important; color: var(--fg) !important;
+}
+:root .image-occlusion .tool-bar-container .icon-button { flex: 1; max-width: 64px; border-radius: 13px !important; }
+:root .image-occlusion .tool-bar-container .active-tool { background: var(--button-primary-gradient-start) !important; color: #fff !important; }
+:root .image-occlusion .icon-button svg { scale: 1.2; }
+:root .image-occlusion .icon-button:active { opacity: .5; }
+:root .image-occlusion .icon-button:disabled { opacity: .3; }
+:root .image-occlusion .dropdown-content { top: 46px; padding: 4px; border-radius: 16px; background: var(--bar); box-shadow: 0 6px 24px rgb(0 0 0 / 22%); }
+:root .image-occlusion .upper-canvas { border: 0; }

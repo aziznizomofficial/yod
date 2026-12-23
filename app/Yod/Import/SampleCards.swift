@@ -41,7 +41,7 @@ struct SampleCards: View {
         .task {
             guard page == nil else { return }
             let page = CardPage(engine: sample.engine, media: sample.files.media)
-            page.configure(night: scheme == .dark, centered: app.settings.centerCards, scale: app.settings.cardScale * 0.9, top: 8, bottom: 8)
+            page.configure(night: scheme == .dark, settings: app.settings, scale: app.settings.cardScale * 0.9, top: 8, bottom: 8)
             page.onTap = { _ in flip() }
             page.onPlay = { side, i in
                 guard let sound = (side == .question ? card?.questionSounds : card?.answerSounds)?[safe: i] else { return }
@@ -52,7 +52,7 @@ struct SampleCards: View {
             await show()
         }
         .onChange(of: scheme) {
-            page?.configure(night: scheme == .dark, centered: app.settings.centerCards, scale: app.settings.cardScale * 0.9, top: 8, bottom: 8)
+            page?.configure(night: scheme == .dark, settings: app.settings, scale: app.settings.cardScale * 0.9, top: 8, bottom: 8)
             Task { await show() }
         }
         .onDisappear { player?.end() }

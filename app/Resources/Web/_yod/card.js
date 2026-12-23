@@ -43,10 +43,38 @@
         yod("shown", { side, serial, background: parse(color) });
     }
 
+    /** What Anki gives a new note type: small Arial on white. Cards that never changed it get a calmer page, if you like. */
+    const PLAIN = /\.card\s*\{\s*font-family:\s*arial;\s*font-size:\s*20px;\s*(?:line-height:\s*1\.5;\s*)?text-align:\s*center;\s*color:\s*black;\s*background-color:\s*white;\s*\}/;
+    const CALM = `
+        .card { font-family: YodArabic, -apple-system, sans-serif; font-size: 24px; line-height: 1.5; text-align: center; color: #1c1c1e; background-color: #fbfaf7; }
+        .card.nightMode { color: #f2f2f7; background-color: #17161c; }
+        hr#answer { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 24px 14%; }`;
+    let refines = false;
+    function refine(html) {
+        if (!refines || !PLAIN.test(html)) return html;
+        return html.replace(PLAIN, CALM)
+            .replace(/(\.cloze\s*\{\s*font-weight:\s*bold;\s*color:)\s*blue;/, "$1 #7a45ec;")
+            .replace(/(\.nightMode\s+\.cloze\s*\{\s*color:)\s*lightblue;/, "$1 #b69bff;");
+    }
+
+    /** Where the text begins: a distance from the top, or null for the middle. If question and answer need the room, they
+     *  begin further up. This happens in the same moment as the text changes, so no frame shows one without the other, and
+     *  again when a picture or a formula has changed its height. */
+    let above = null;
+    function fit() {
+        const { body } = document;
+        root.classList.toggle("answered", above !== null);
+        if (above === null) return;
+        const { paddingTop, paddingBottom } = getComputedStyle(body), borders = body.offsetHeight - body.clientHeight;
+        const room = innerHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - borders - document.getElementById("qa").offsetHeight;
+        root.style.setProperty("--yod-above", `${Math.max(0, Math.min(above, room))}px`);
+    }
+    const text = new MutationObserver(fit), height = new ResizeObserver(fit);
+
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const place = () => (scrollY > 0 ? null : document.getElementById("qa").getBoundingClientRect().top);
 
-    /** A centred card makes room for its answer. Let the question glide there, and the answer fade in below it. */
+    /** The answer fades in below the question. If a long one needs the room, the question glides up. */
     function glide(before) {
         const now = place();
         if (calm.matches || before === null || now === null) return;
@@ -67,7 +95,10 @@
     }
 
     window.yodCard = {
-        setup({ night, centered, top, bottom }) {
+        setup({ night, centered, refined, top, bottom }) {
+            text.observe(document.getElementById("qa"), { childList: true });
+            height.observe(document.getElementById("qa"));
+            refines = refined;
             theme(night);
             document.body.classList.toggle("nightMode", night);
             document.body.classList.toggle("night_mode", night);
@@ -77,15 +108,18 @@
             root.style.setProperty("--yod-bottom", `${bottom}px`);
         },
         question(html, answer, bodyClass, serial) {
-            _showQuestion(html, answer, bodyClass);
+            above = null;
+            _showQuestion(refine(html), refine(answer), bodyClass);
             _queueAction(() => shown("question", serial, true));
         },
         answer(html, bodyClass, serial) {
-            const before = place();
-            _showAnswer(html, bodyClass);
+            // A back that repeats the front leaves it where it was. Any other back is a page of its own.
+            const before = place(), repeats = /<hr[^>]*\bid\s*=\s*["']?answer\b/i.test(html);
+            above = repeats ? Math.max(0, (before ?? 0) - parseFloat(getComputedStyle(document.body).paddingTop)) : null;
+            _showAnswer(refine(html), bodyClass);
             _queueAction(() => {
-                glide(before);
-                shown("answer", serial, false);
+                if (repeats) glide(before);
+                shown("answer", serial, !repeats);
             });
         },
         typed: () => getTypedAnswer(),

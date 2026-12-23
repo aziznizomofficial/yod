@@ -53,7 +53,7 @@ private struct OptionsForm: View {
             learningSection
             Section {
                 NavigationLink { OrderForm(config: $model.config, fsrs: model.fsrs) } label: { Label("Order of cards", systemImage: "arrow.up.arrow.down") }
-                NavigationLink { SiblingsForm(config: $model.config) } label: { Label("Related cards and leeches", systemImage: "square.on.square.dashed") }
+                NavigationLink { SiblingsForm(config: $model.config) } label: { Label("Related and difficult cards", systemImage: "square.on.square.dashed") }
                 NavigationLink { TimingForm(config: $model.config) } label: { Label("Sound, timer, auto advance", systemImage: "timer") }
                 NavigationLink { EasyDaysForm(config: $model.config) } label: { Label("Easy days", systemImage: "calendar.day.timeline.left") }
                 NavigationLink { AdvancedForm(model: model) } label: { Label("Advanced", systemImage: "gearshape.2") }
@@ -277,9 +277,9 @@ private struct SiblingsForm: View {
                     Text("Tag and pause the card").tag(DeckConfig.Config.LeechAction.suspend)
                     Text("Only tag the note").tag(DeckConfig.Config.LeechAction.tagOnly)
                 }
-            } header: { Text("Leeches") } footer: { Text("A leech keeps slipping away. Rewriting it helps more than repeating it.") }
+            } header: { Text("Cards I keep forgetting") } footer: { Text("They get the tag “leech”. Writing such a card in another way helps more than repeating it.") }
         }
-        .navigationTitle("Related cards and leeches")
+        .navigationTitle("Related and difficult cards")
     }
 }
 
@@ -416,7 +416,7 @@ struct NumberRow: View {
             Text(title)
             Spacer(minLength: 8)
             TextField(title, value: Binding(get: { value }, set: { value = min(range.upperBound, max(range.lowerBound, $0)) }), format: .number.grouping(.never))
-                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 70)
+                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 70).foregroundStyle(Palette.accent)
             if let unit { Text(unit).foregroundStyle(.secondary) }
         }
         .accessibilityElement(children: .combine)
@@ -433,7 +433,7 @@ struct DecimalRow: View {
     var body: some View {
         LabeledContent(title) {
             TextField(title, value: Binding(get: { Double(value) }, set: { value = Float(max(0, $0)) }), format: .number.precision(.fractionLength(0...2)))
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(maxWidth: 90).foregroundStyle(Palette.accent)
         }
     }
 }
@@ -452,7 +452,7 @@ private struct OptionalNumberRow: View {
             Toggle(isOn: Binding(get: { value != nil }, set: { value = $0 ? fallback : nil })) { Text(title) }.fixedSize(horizontal: false, vertical: true)
             if let current = value {
                 TextField(title, value: Binding(get: { current }, set: { value = min(9999, $0) }), format: .number.grouping(.never))
-                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 64)
+                    .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 64).foregroundStyle(Palette.accent)
             }
         }
     }
@@ -471,7 +471,7 @@ private struct StepsRow: View {
         LabeledContent(title) {
             TextField("None", text: $text)
                 .multilineTextAlignment(.trailing).autocorrectionDisabled().textInputAutocapitalization(.never)
-                .foregroundStyle(Steps.minutes(text) == nil ? .red : .primary)
+                .foregroundStyle(Steps.minutes(text) == nil ? Color.red : Palette.accent)
                 .focused($isFocused)
         }
         .onAppear { text = Steps.text(minutes) }

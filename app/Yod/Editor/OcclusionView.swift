@@ -12,7 +12,7 @@ struct OcclusionPicker: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            PhotosPicker(selection: $item, matching: .images) { Label("Choose a picture", systemImage: "photo") }.buttonStyle(.glassProminent)
+            PhotosPicker(selection: $item, matching: .images) { Label("Choose a picture", systemImage: "photo") }.prominent()
             Button("Take a photo", systemImage: "camera") { usesCamera = true }.buttonStyle(.glass)
         }
         .onChange(of: item) { _, new in
@@ -53,7 +53,7 @@ struct OcclusionView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save", systemImage: "checkmark") { Task { await page?.webView.evaluate("anki.imageOcclusion.save()") } }
+                        Button("Save", systemImage: "checkmark") { Task { await save() } }
                     }
                 }
         }
@@ -80,6 +80,16 @@ struct OcclusionView: View {
                 }
             }
             self.page = page
+        }
+    }
+
+    /// Without a box the page would do nothing, and not say so.
+    private func save() async {
+        let hidesSomething = "canvas.getObjects().some((shape) => shape.type !== 'i-text' && shape.fill !== 'transparent' && shape.width >= 5 && shape.height >= 5)"
+        if (try? await page?.webView.evaluateJavaScript(hidesSomething)) as? Bool == true {
+            await page?.webView.evaluate("anki.imageOcclusion.save()")
+        } else {
+            app.toast = Toast(text: "First draw a box over each part to hide.", symbol: "hand.draw.fill")
         }
     }
 }

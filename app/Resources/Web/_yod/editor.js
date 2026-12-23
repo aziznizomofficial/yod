@@ -31,7 +31,6 @@
         const el = text("section", "field");
         const head = text("div", "head");
         const box = { el, source: false, html: text("textarea", "html"), text: text("div", "text"), warning: text("div", "warning") };
-        const html = button("&lt;/&gt;", "Edit HTML", () => toggleSource(i));
         const pin = button(PIN, "Keep this text for the next note", () => {
             box.pinned = !box.pinned;
             pin.classList.toggle("on", box.pinned);
@@ -39,8 +38,7 @@
         });
         box.pinned = field.sticky;
         pin.classList.toggle("on", field.sticky);
-        box.htmlButton = html;
-        head.append(text("span", "name", field.name), html);
+        head.append(text("span", "name", field.name));
         if (field.canPin) head.append(pin);
 
         box.text.contentEditable = field.plain ? "plaintext-only" : "true";
@@ -75,7 +73,6 @@
         const value = read(i);
         box.source = !box.source;
         box.el.classList.toggle("source", box.source);
-        box.htmlButton.classList.toggle("on", box.source);
         if (box.source) box.html.value = value;
         else box.text.innerHTML = value;
         (box.source ? box.html : box.text).focus();
@@ -158,6 +155,8 @@
             }
         },
         blur() { document.activeElement?.blur(); },
+        /** Switch the field with the caret between its look and its HTML. */
+        source() { if (boxes.length) toggleSource(Math.max(0, current)); },
         /** The selected words, or everything in the field, as plain text. */
         text() {
             const selected = String(getSelection()).trim();
@@ -248,7 +247,8 @@
     let lastFormats = "";
     document.addEventListener("selectionchange", () => {
         if (current < 0 || boxes[current].source) return;
-        const on = ["bold", "italic", "underline", "insertUnorderedList"].filter((name) => document.queryCommandState(name));
+        const on = ["bold", "italic", "underline", "strikeThrough", "superscript", "subscript", "insertUnorderedList", "insertOrderedList"]
+            .filter((name) => document.queryCommandState(name));
         if (on.join() === lastFormats) return;
         lastFormats = on.join();
         yod("formats", on);
