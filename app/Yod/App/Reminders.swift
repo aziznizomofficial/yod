@@ -1,6 +1,7 @@
 import UserNotifications
 
-/// One friendly notification a day, planned a week ahead, and none on a day that is already done.
+/// One friendly notification a day, planned a week ahead, and none on a day that is already done. And a word in time when
+/// this copy of the app is about to expire.
 enum Reminders {
     static func requestPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -9,6 +10,13 @@ enum Reminders {
     static func schedule(from snapshot: Snapshot, settings: Settings) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: (0..<7).map { "daily-\($0)" })
+        if let end = Signature.expires, end.timeIntervalSinceNow > 86_400 {
+            let content = UNMutableNotificationContent()
+            content.title = "Yod needs a fresh copy by tomorrow"
+            content.body = "Connect this iPhone to your Mac and run deploy/install.sh again. Your cards stay."
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: end.timeIntervalSinceNow - 86_400, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: "renew", content: content, trigger: trigger))
+        }
         guard settings.remind else { return }
         let calendar = Calendar.current
         for offset in 0..<7 {

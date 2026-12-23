@@ -81,6 +81,7 @@ extension AppModel {
             let counted = try await engine.perform { try $0.answer(card: card, in: deck, rating, milliseconds: time) }
             if counted { UserDefaults.standard.set(deck, forKey: "lastDeck") }
             await refresh()
+            await publish() // before iOS puts the app back to sleep
             await session?.rejoin()
             guard counted, settings.autoSync, session == nil else { return }
             sync.syncSoon(after: .seconds(8), media: false)

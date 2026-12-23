@@ -30,6 +30,7 @@ struct AddCardIntent: AppIntent {
             try engine.addNote(fields, type: engine.plainNotetype(), deck: home)
         }
         await AppModel.shared.refresh()
+        await AppModel.shared.publish() // before iOS puts the app back to sleep
         if AppModel.shared.settings.autoSync { AppModel.shared.sync.syncSoon(after: .seconds(3)) }
         return .result(dialog: "Added \(front).")
     }

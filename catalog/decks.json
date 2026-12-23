@@ -16507,6 +16507,130 @@
      "url": "https://github.com/zeru-ha/LimbusCompany-Anki-deck/releases/download/v1.2-en/Limbus_Company_Anki_EN.apkg"
     }
    ]
+  },
+  {
+   "id": "zenodo/18319154",
+   "title": "Scottish Gaelic phrases",
+   "about": "1,080 phrases from Wiktionary with their English meanings, in both directions.",
+   "category": "Languages",
+   "languages": [
+    "Scottish Gaelic"
+   ],
+   "license": "CC-BY-4.0",
+   "stars": 0,
+   "updated": "2026-01-20",
+   "version": "1",
+   "source": "https://zenodo.org/records/18319154",
+   "files": [
+    {
+     "title": "Gaelic phrases",
+     "size": 442586,
+     "url": "https://zenodo.org/records/18319154/files/gaelic-phrases-from-wiktionary.apkg?download=1",
+     "notes": 1080,
+     "cards": 2160,
+     "sample": [
+      [
+       "\"A rìbhinn maiseach Sgitheanach\"",
+       "\"O fair maiden from Skye\""
+      ],
+      [
+       "Bha Seumas ag obair.",
+       "James was working."
+      ],
+      [
+       "Dèan seo air mo shon.",
+       "Do this for me/for my sake."
+      ],
+      [
+       "seachdnar de bhalaich",
+       "seven boys"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zenodo/24420184",
+   "title": "Moroccan civil service exams",
+   "about": "1,575 real exam questions in Arabic and French, each with the answer and why it is right.",
+   "category": "Exams & school",
+   "languages": [
+    "Arabic",
+    "French"
+   ],
+   "license": "CC-BY-4.0",
+   "stars": 0,
+   "updated": "2026-11-21",
+   "version": null,
+   "source": "https://zenodo.org/records/24420184",
+   "files": [
+    {
+     "title": "All 1,575 questions",
+     "size": 3207386,
+     "url": "https://zenodo.org/records/24420184/files/concours-maroc-qcm-wadifa-info.apkg?download=1",
+     "notes": 1575,
+     "cards": 1575,
+     "sample": [
+      [
+       "\"... بل تناولها عدد من علماء الاجتماع...\"، تُبنى هذه الجملة للمجهول كما يأتي:A. بل تُناوِلَتْ...B. بل تُنُووِلَتْ...C. بل تُنِيلَتْ...D.…",
+       "✔ B. بل تُنُووِلَتْ...«تناول» على وزن تفاعل؛ في المجهول يضم الأول والثاني وتقلب الألف واوا ويكسر ما قبل الآخر: تُنُووِلَ، ومع تاء التأنيث:…"
+      ],
+      [
+       "Le Statut Général de la Fonction Publique, qui régit le personnel de l'Etat, est promulgué, par :A. Le Dahir n°1.57.008 du 4 chaabane 1378…",
+       "✔ D. Toutes les réponses sont faussesLe statut a été promulgué par le Dahir n° 1-58-008 du 24 février 1958 ; chaque option erre sur la…"
+      ],
+      [
+       "Vous dirigez une entreprise d'événementiel chargée d'organiser le festival des arts populaires (dans un mois ; agenda des 2 prochaines…",
+       "✔ B. Tâche importante et non urgenteImportant mais à planifier plus tard (réponse proposée, le corrigé officiel n'étant pas…"
+      ],
+      [
+       "صدر \"الميثاق الوطني للبيئة والتنمية المستدامة\" بتاريخA. 12 يوليوز 2010B. 12 ماي 2003C. 6 مارس 2014D. 09 يونيو 2015E. جميع الاختيارات…",
+       "✔ C. 6 مارس 2014القانون الإطار 99.12 بمثابة الميثاق الوطني للبيئة والتنمية المستدامة صدر بظهير 6 مارس 2014.Wadifa Info – Modèle : Épreuve…"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zenodo/22264562",
+   "title": "Mathematics of reinforcement learning",
+   "about": "681 cards that build intuition for probability, Markov chains and optimisation, chapter by chapter.",
+   "category": "Maths & science",
+   "languages": [
+    "English"
+   ],
+   "license": "CC-BY-NC-4.0",
+   "stars": 0,
+   "updated": "2026-09-03",
+   "version": "1.0.0",
+   "source": "https://zenodo.org/records/22264562",
+   "files": [
+    {
+     "title": "Complete deck",
+     "size": 414202,
+     "url": "https://zenodo.org/records/22264562/files/Mathematical_Foundations_for_Reinforcement_Learning_Learning-First_Intuition_Anki_Card_Deck_v1.0.0.apkg?download=1",
+     "notes": 681,
+     "cards": 681,
+     "sample": [
+      [
+       "Part I · Chapter 2 · Chapter Orientation MFRL-LF-I-C02-001 · Core CONCEPT The One Big Idea Conceptual core Probability begins with…",
+       "Recall aloud Reconstruct the chapter's chain from possible worlds to an induced law.Why must legal events be specified before…"
+      ],
+      [
+       "Part I · Chapter 6 · 6.2 The Algebra of Conditioning MFRL-LF-I-C06-020 · Core CONCEPT Conditional Centering Conceptual core For \\(X\\in…",
+       "Recall aloud How is a conditionally centered residual constructed?What is its defining conditional property?What stronger properties do…"
+      ],
+      [
+       "Part II · Chapter 10 · Stochastic Recursions and Stepsizes MFRL-LF-II-C10-003 · Core CONCEPT Mean Drift: The Direction on Average…",
+       "Recall aloud How is the mean drift interpreted?What does a root of \\(h\\) represent?What supplies the drift in a Q-learning update? Open…"
+      ],
+      [
+       "Part III · Chapter 14 · Posterior Expectations as Martingales MFRL-LF-III-C14-016 · Core CONCEPT Bayesian Martingale Calibration Boundary…",
+       "Recall aloud Explain Bayesian Martingale Calibration Boundary in your own words.Interpret its central intuition or mathematical…"
+      ]
+     ]
+    }
+   ]
   }
  ]
 }

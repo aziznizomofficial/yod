@@ -12,7 +12,7 @@ cp -R $out/derived/Build/Products/Release-iphoneos/Yod.app $out/Payload/
 # A signature without an identity. It only carries the entitlements, so the signing tool knows about the shared folder.
 id=$(plutil -extract CFBundleIdentifier raw $out/Payload/Yod.app/Info.plist)
 for bundle in $out/Payload/Yod.app/PlugIns/*.appex $out/Payload/Yod.app; do
-  sed "s/\$(YOD_BUNDLE_ID)/$id/" ${${bundle:t:r}/Yod.app/Yod}/${bundle:t:r}.entitlements > $out/entitlements.plist
+  sed "s/\$(YOD_BUNDLE_ID)/$id/" ${bundle:t:r}/${bundle:t:r}.entitlements > $out/entitlements.plist
   codesign --force --sign - --entitlements $out/entitlements.plist $bundle
 done
 (cd $out && zip -qry -9 Yod.ipa Payload && rm -rf Payload entitlements.plist)

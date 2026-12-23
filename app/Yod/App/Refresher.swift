@@ -17,6 +17,7 @@ enum Refresher {
         await model.open()
         if model.settings.autoSync { await model.sync.sync(quiet: true, media: false) }
         await model.refresh()
+        await model.publish()
         await Reminders.schedule(from: model.snapshot, settings: model.settings)
     }
 

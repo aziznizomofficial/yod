@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build catalog/decks.json: ready-to-import Anki decks (.apkg) published on GitHub under a licence.
+"""Build catalog/decks.json: ready-to-import Anki decks (.apkg) published on GitHub or Zenodo under a licence.
 
     python3 catalog/build.py            needs the GitHub CLI (`gh`) signed in, or GH_TOKEN set
 
@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -74,7 +75,7 @@ def gh(*args, retries=4):
 
 def find_repos() -> set[str]:
     old = HERE / "decks.json"  # decks found before are looked at again, whatever the searches return this time
-    names = {d["id"] for d in json.loads(old.read_text())["decks"]} if old.exists() else set()
+    names = {d["id"] for d in json.loads(old.read_text())["decks"] if "zenodo.org" not in d["source"]} if old.exists() else set()
     for query in SEARCHES:
         for page in range(1, 6):
             r = gh("-X", "GET", "search/repositories", "-f", f"q={query}", "-f", "sort=stars",
@@ -187,10 +188,35 @@ def entry(repo: dict) -> dict | None:
     }
 
 
+def zenodo() -> list[dict]:
+    """Decks that researchers published on zenodo.org. Each has a licence and an address that will not change."""
+    request = urllib.request.Request("https://zenodo.org/api/records?q=files.entries.key:*.apkg&size=25", headers={"User-Agent": "deck-catalogue"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as reply:
+            records = json.load(reply)["hits"]["hits"]
+    except (OSError, ValueError, KeyError) as problem:
+        print("zenodo:", problem, file=sys.stderr)
+        return []
+    decks = []
+    for record in records:
+        about, page = record["metadata"], f"https://zenodo.org/records/{record['id']}"
+        text = re.sub(r"<[^>]+>|\s+", " ", f"{about['title']} {about.get('description', '')}")
+        files = [{"title": pretty(f["key"]), "size": f["size"], "url": f"{page}/files/{quote(f['key'])}?download=1"}
+                 for f in record.get("files", []) if f["key"].lower().endswith(".apkg") and not TEST_FILE.search(f["key"])]
+        if files and about.get("access_right") == "open" and about.get("license"):
+            decks.append({
+                "id": f"zenodo/{record['id']}", "title": about["title"][:80], "about": text[len(about["title"]):].strip()[:240],
+                "category": match(CATEGORIES, text, "Other"), "languages": [label for label, rx in LANGS if re.search(rx, text, re.I)][:3],
+                "license": about["license"]["id"].upper(), "stars": 0, "updated": about["publication_date"], "version": about.get("version"),
+                "source": page, "files": files,
+            })
+    return decks
+
+
 def main():
     repos = details(sorted(find_repos()))
     with ThreadPoolExecutor(6) as pool:
-        decks = [e for e in pool.map(entry, repos) if e]
+        decks = [e for e in pool.map(entry, repos) if e] + zenodo()
     decks.sort(key=lambda d: (-d["stars"], d["id"].lower()))
     out = {"updated": date.today().isoformat(), "decks": decks}
     old = HERE / "decks.json"

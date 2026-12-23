@@ -21,6 +21,7 @@ struct HomeView: View {
                 Section { TodayCard() }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                if let end = Signature.expires, end.timeIntervalSinceNow < 36 * 3600 { Section { RenewRow(end: end) } }
                 if app.sync.isBusy || app.sync.mediaStatus != nil || failure != nil { Section { SyncRow() } }
                 decks
             }
@@ -323,5 +324,19 @@ struct SyncRow: View {
             Spacer()
             Button("Stop") { Task { await app.sync.cancel() } }.font(.subheadline)
         }
+    }
+}
+
+/// The last day of a copy signed with a free Apple ID.
+private struct RenewRow: View {
+    var end: Date
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Yod opens until \(end.formatted(.dateTime.weekday(.wide).hour().minute()))").font(.subheadline.weight(.semibold))
+                Text("A free Apple ID signs an app for seven days. Connect this iPhone to your Mac and run deploy/install.sh again. Your cards stay.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        } icon: { Image(systemName: "clock.badge.exclamationmark").foregroundStyle(.orange) }
     }
 }

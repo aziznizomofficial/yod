@@ -76,9 +76,11 @@ final class AppModel {
         DeckSample.removeLeftovers()
         let task = Task {
             do {
-                Transfer.adoptIfFirstRun(into: files)
                 let files = files
-                try await engine.perform { try $0.open(files) }
+                try await engine.perform { engine in
+                    try engine.open(files)
+                    _ = try Transfer.adoptIfEmpty(engine, files)
+                }
                 #if DEBUG
                 if Demo.isOn { try await engine.perform { try Demo.fill($0) } }
                 #endif
@@ -124,7 +126,7 @@ final class AppModel {
             decks = try await engine.perform { try $0.decks() }
             changes += 1
             activity = try await engine.perform { try $0.activity() }
-            await publish()
+            publishSoon()
         } catch {
             show(error)
         }
@@ -217,6 +219,10 @@ final class AppModel {
     func becameActive() async {
         await open()
         guard phase == .ready, study == nil else { return }
+        do {
+            let files = files
+            if Transfer.isReady, try await engine.perform({ try Transfer.adoptIfEmpty($0, files) }) { settings.welcomed = false } // shows what arrived
+        } catch { show(error) }
         await refresh()
         await collectSharedNotes()
         if settings.autoSync { await sync.sync(quiet: true, media: settings.syncMedia) }
@@ -229,6 +235,22 @@ final class AppModel {
         if settings.autoSync { await sync.sync(quiet: true, media: false) }
         Refresher.schedule()
     }
+
+    /// Widgets, badge and reminders hear about changes a moment later and only once, so they never hold up a screen.
+    private func publishSoon() {
+        isStale = true
+        guard publishing == nil else { return }
+        publishing = Task {
+            while isStale {
+                try? await Task.sleep(for: .milliseconds(500))
+                isStale = false
+                await publish()
+            }
+            publishing = nil
+        }
+    }
+    @ObservationIgnored private var publishing: Task<Void, Never>?
+    @ObservationIgnored private var isStale = false
 
     var snapshot = Snapshot()
     /// The session on screen, if there is one.

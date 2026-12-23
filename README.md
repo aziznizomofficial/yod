@@ -17,7 +17,7 @@ Yod runs Anki's own engine on the phone, compiled into the app. Scheduling, FSRS
 - Study from the Home Screen: the widget shows a card, turns it over and takes your answer.
 
 **Find cards**
-- Discover lists open-licensed decks from GitHub. Look at real cards from a deck before you add it.
+- Discover lists open-licensed decks from GitHub and Zenodo. Look at real cards from a deck before you add it.
 - Browse AnkiWeb's shared decks inside the app; a downloaded deck goes straight into your collection.
 - Open `.apkg`, `.colpkg`, `.csv` and `.txt` files, or any link to one.
 
@@ -56,7 +56,7 @@ Your cards, reviews and settings stay on your phone. There are no accounts, no a
 | When | With whom |
 | --- | --- |
 | You turn on sync | AnkiWeb, or the server you enter |
-| You open Discover or get a deck | GitHub, AnkiWeb, or the link you gave |
+| You open Discover or get a deck | GitHub, Zenodo, AnkiWeb, or the link you gave |
 | You look up a word | Wiktionary, Wikimedia and Tatoeba |
 | A card you study contains a web address | that address |
 

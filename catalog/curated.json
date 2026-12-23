@@ -3385,6 +3385,40 @@
    "hsk-3-0-levels-1-to-3-xue-chinese.apkg": "Levels 1-3 vocabulary"
   }
  },
+ "zenodo/18319154": {
+  "title": "Scottish Gaelic phrases",
+  "about": "1,080 phrases from Wiktionary with their English meanings, in both directions.",
+  "category": "Languages",
+  "languages": [
+   "Scottish Gaelic"
+  ],
+  "files": {
+   "gaelic-phrases-from-wiktionary.apkg?download=1": "Gaelic phrases"
+  }
+ },
+ "zenodo/22264562": {
+  "title": "Mathematics of reinforcement learning",
+  "about": "681 cards that build intuition for probability, Markov chains and optimisation, chapter by chapter.",
+  "category": "Maths & science",
+  "languages": [
+   "English"
+  ],
+  "files": {
+   "Mathematical_Foundations_for_Reinforcement_Learning_Learning-First_Intuition_Anki_Card_Deck_v1.0.0.apkg?download=1": "Complete deck"
+  }
+ },
+ "zenodo/24420184": {
+  "title": "Moroccan civil service exams",
+  "about": "1,575 real exam questions in Arabic and French, each with the answer and why it is right.",
+  "category": "Exams & school",
+  "languages": [
+   "Arabic",
+   "French"
+  ],
+  "files": {
+   "concours-maroc-qcm-wadifa-info.apkg?download=1": "All 1,575 questions"
+  }
+ },
  "zeru-ha/LimbusCompany-Anki-deck": {
   "title": "Korean through Limbus Company",
   "about": "Korean from the game's story text, with English translations.",

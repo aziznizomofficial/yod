@@ -98,7 +98,7 @@ struct DiscoverView: View {
         }
         if !store.decks.isEmpty {
             Section {} footer: {
-                Text("\(store.decks.count) open decks from GitHub, each under the licence its author chose. Checked \(store.updated).")
+                Text("\(store.decks.count) open decks from GitHub and Zenodo, each under the licence its author chose. Checked \(store.updated).")
             }
         }
     }

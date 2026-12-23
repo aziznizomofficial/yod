@@ -259,6 +259,11 @@ private struct AboutView: View {
                 Text("Yod runs Anki's own open-source engine, so scheduling, search and sync work exactly as they do in Anki. It is an independent app: not made, endorsed or supported by Anki's makers.")
                 Text("Free software under the GNU AGPL, version 3 or later. The source code of this exact app is public.")
             }
+            if let end = Signature.expires {
+                Section {
+                    LabeledContent("This copy opens until", value: end.formatted(date: .abbreviated, time: .shortened))
+                } footer: { Text("It was signed with a free Apple ID, which lasts seven days. Install it again before then. Your cards stay.") }
+            }
             Section {
                 Link("Source code", destination: Self.home)
                 Link("Report a problem", destination: Self.home.appending(path: "issues"))
