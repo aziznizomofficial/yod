@@ -1,0 +1,186 @@
+import Foundation
+import Observation
+
+/// Ready-made decks from open repositories. `catalog/build.py` collects them; every entry names its licence and source.
+nonisolated struct Catalog: Codable, Sendable, Equatable {
+    var updated: String
+    var decks: [Entry]
+
+    struct Entry: Codable, Sendable, Hashable, Identifiable {
+        var id: String
+        var title: String
+        var about: String
+        var category: String
+        var languages: [String]
+        var license: String
+        var stars: Int
+        var updated: String
+        var version: String?
+        var source: URL
+        var files: [File]
+
+        var size: Int64 { files.first?.size ?? 0 }
+        var publisher: String { String(id.split(separator: "/").first ?? "") }
+        func matches(_ words: [String]) -> Bool {
+            let text = "\(title) \(about) \(category) \(languages.joined(separator: " ")) \(id) \(files.prefix(12).map(\.title).joined(separator: " "))"
+            return words.allSatisfy { text.localizedStandardContains($0) }
+        }
+    }
+
+    struct File: Codable, Sendable, Hashable, Identifiable {
+        var title: String
+        var size: Int64
+        var url: URL
+        var notes: Int?
+        var cards: Int?
+        /// Fronts and backs of a few cards as plain text.
+        var sample: [[String]]?
+        var id: URL { url }
+    }
+}
+
+@Observable
+final class CatalogStore {
+    static let shared = CatalogStore()
+    private(set) var decks: [Catalog.Entry] = []
+    private(set) var updated = ""
+
+    nonisolated private static let address = URL(string: "https://raw.githubusercontent.com/aziznizomofficial/yod/main/catalog/decks.json")!
+    nonisolated private static let saved = URL.cachesDirectory.appending(path: "decks.json")
+    @ObservationIgnored private var isLoaded = false
+
+    /// The newest copy on this phone at once, then a fresh one if the last look was a day ago.
+    func load() async {
+        guard !isLoaded else { return }
+        isLoaded = true
+        if let catalog = await Self.read() { show(catalog) }
+        let last = UserDefaults.standard.object(forKey: "catalogChecked") as? Date ?? .distantPast
+        guard last.timeIntervalSinceNow < -86_400 else { return }
+        if let catalog = await Self.fetch(), catalog.updated >= updated { show(catalog) }
+    }
+
+    private func show(_ catalog: Catalog) {
+        decks = catalog.decks
+        updated = catalog.updated
+    }
+
+    var categories: [(name: String, decks: [Catalog.Entry])] {
+        Dictionary(grouping: decks, by: \.category).map { ($0.key, $0.value) }
+            .sorted { ($0.name == "Other" ? 1 : 0, -$0.decks.count) < ($1.name == "Other" ? 1 : 0, -$1.decks.count) }
+    }
+
+    @concurrent private static func read() async -> Catalog? {
+        let copies = [saved, Bundle.main.url(forResource: "decks", withExtension: "json")].compactMap { url in
+            url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Catalog.self, from: $0) }
+        }
+        return copies.max { $0.updated < $1.updated }
+    }
+
+    @concurrent private static func fetch() async -> Catalog? {
+        guard let (data, response) = try? await URLSession.shared.data(from: address), (response as? HTTPURLResponse)?.statusCode == 200,
+              let catalog = try? JSONDecoder().decode(Catalog.self, from: data), !catalog.decks.isEmpty else { return nil }
+        UserDefaults.standard.set(Date.now, forKey: "catalogChecked")
+        try? data.write(to: saved, options: .atomic)
+        return catalog
+    }
+}
+
+/// Deck files on their way to the phone.
+@Observable
+final class Downloads {
+    static let shared = Downloads()
+    /// How far each one is, 0 to 1. Zero while the size is unknown.
+    private(set) var progress: [URL: Double] = [:]
+    @ObservationIgnored private var tasks: [URL: Task<URL, any Error>] = [:]
+
+    func isLoading(_ url: URL) -> Bool { progress[url] != nil }
+    func cancel(_ url: URL) { tasks[url]?.cancel() }
+
+    /// Fetch a deck and open it in the import screen.
+    func get(_ url: URL, title: String?, into app: AppModel) async {
+        guard tasks[url] == nil else { return }
+        progress[url] = 0
+        let task = Task { try await Self.download(url) { [weak self] in self?.progress[url] = $0 } }
+        tasks[url] = task
+        defer {
+            tasks[url] = nil
+            progress[url] = nil
+        }
+        do {
+            let file = try await task.value
+            app.importing = .init(url: file, title: title)
+        } catch {
+            if (error as? URLError)?.code != .cancelled, !(error is CancellationError) { app.show(error) }
+        }
+    }
+
+    private static func download(_ url: URL, report: @escaping @MainActor (Double) -> Void) async throws -> URL {
+        let watcher = Watcher(report)
+        let (file, response) = try await URLSession.shared.download(from: url, delegate: watcher)
+        if let status = (response as? HTTPURLResponse)?.statusCode, status >= 400 {
+            throw PlainError("The server answered with error \(status).")
+        }
+        let suggested = response.suggestedFilename ?? url.lastPathComponent
+        return try name(file, like: suggested)
+    }
+
+    /// The import screen goes by the file's name, so give the download its real one. Servers do not always say:
+    /// a zip archive that is not called .colpkg is a deck.
+    nonisolated static func name(_ file: URL, like suggested: String) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "Download-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var name = suggested.replacing("/", with: "-")
+        let handle = try FileHandle(forReadingFrom: file)
+        let start = try handle.read(upToCount: 4) ?? Data()
+        try handle.close()
+        if !["apkg", "colpkg", "csv", "tsv", "txt"].contains(URL(filePath: name).pathExtension.lowercased()) {
+            guard start == Data([0x50, 0x4B, 0x03, 0x04]) else { throw PlainError("This link does not lead to a deck file.") }
+            name += ".apkg"
+        } else if name.lowercased().hasSuffix("pkg"), start != Data([0x50, 0x4B, 0x03, 0x04]) {
+            throw PlainError("This link leads to a web page, not to a deck file.")
+        }
+        let target = folder.appending(path: name)
+        try FileManager.default.moveItem(at: file, to: target)
+        return target
+    }
+
+    /// Links people copy from the address bar often lead to a page about the file. Turn the common ones into the file.
+    nonisolated static func direct(_ text: String) -> URL? {
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.contains("://") { text = "https://" + text }
+        guard var parts = URLComponents(string: text), parts.scheme == "https" || parts.scheme == "http", let host = parts.host else { return nil }
+        parts.scheme = "https"
+        if host == "github.com" { parts.path = parts.path.replacing("/blob/", with: "/raw/") }
+        if host.hasSuffix("dropbox.com") {
+            parts.queryItems = (parts.queryItems ?? []).filter { $0.name != "dl" } + [URLQueryItem(name: "dl", value: "1")]
+        }
+        if host == "drive.google.com", let id = parts.path.firstMatch(of: #/\/d\/([\w-]+)/#)?.1 {
+            return URL(string: "https://drive.usercontent.google.com/download?id=\(id)&export=download&confirm=t")
+        }
+        return parts.url
+    }
+
+    @MainActor private final class Watcher: NSObject, URLSessionTaskDelegate {
+        private let report: @MainActor (Double) -> Void
+        private var observation: NSKeyValueObservation?
+        init(_ report: @escaping @MainActor (Double) -> Void) { self.report = report }
+
+        nonisolated func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+            Task { await watch(task.progress) }
+        }
+
+        private func watch(_ progress: Progress) {
+            observation = progress.observe(\.fractionCompleted) { [report] progress, _ in
+                let value = progress.fractionCompleted
+                Task { @MainActor in report(value) }
+            }
+        }
+    }
+}
+
+/// A problem in our own words.
+nonisolated struct PlainError: LocalizedError {
+    var text: String
+    init(_ text: String) { self.text = text }
+    var errorDescription: String? { text }
+}

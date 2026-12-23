@@ -1,0 +1,31 @@
+[package]
+name = "yod_engine"
+version = "1.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "C interface to Anki's Rust engine for the Yod iOS app"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+name = "yod_engine"
+
+[dependencies]
+anki = { path = "../vendor/anki/rslib", features = ["native-tls"] }
+anki_proto = { path = "../vendor/anki/rslib/proto" }
+prost = "0.14"
+
+[dev-dependencies]
+tempfile = "3"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = "debuginfo"
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = 0

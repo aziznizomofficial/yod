@@ -1,0 +1,109 @@
+import SwiftUI
+import YodCore
+
+struct DeckPicker: View {
+    var title: String
+    var selected: Int64?
+    var choose: (DeckNode) -> Void
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    init(title: String, selected: Int64? = nil, choose: @escaping (DeckNode) -> Void) {
+        self.title = title
+        self.selected = selected
+        self.choose = choose
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                let decks = app.allDecks.filter { !$0.isFiltered && (search.isEmpty || $0.fullName.localizedStandardContains(search)) }
+                ForEach(decks) { deck in
+                    Button { choose(deck); dismiss() } label: {
+                        HStack {
+                            Text(deck.fullName.replacing("::", with: " › ")).foregroundStyle(.primary)
+                            Spacer()
+                            if deck.id == selected { Image(systemName: "checkmark").foregroundStyle(.tint).bold() }
+                        }
+                    }
+                }
+                let new = search.trimmingCharacters(in: .whitespaces)
+                if !new.isEmpty, !decks.contains(where: { $0.fullName.caseInsensitiveCompare(new) == .orderedSame }) {
+                    Button { create(new) } label: { Label("Create “\(new)”", systemImage: "plus") }
+                }
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find or create a deck")
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func create(_ name: String) {
+        Task {
+            guard await app.change(nil, { _ = try $0.deck(named: name) }) else { return }
+            if let deck = app.allDecks.first(where: { $0.fullName.caseInsensitiveCompare(name) == .orderedSame }) { choose(deck); dismiss() }
+        }
+    }
+}
+
+struct TagPicker: View {
+    var title: String
+    @State var selected: [String]
+    var save: ([String]) -> Void
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var all: [String] = []
+    @State private var search = ""
+
+    init(title: String, selected: [String], save: @escaping ([String]) -> Void) {
+        self.title = title
+        _selected = State(initialValue: selected)
+        self.save = save
+    }
+
+    /// Anki separates tags with spaces, so a space inside a new tag becomes an underscore.
+    private var typed: String { search.trimmingCharacters(in: .whitespaces).replacing(" ", with: "_") }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !selected.isEmpty {
+                    Section("Chosen") {
+                        ForEach(selected, id: \.self) { tag in
+                            Button { selected.removeAll { $0 == tag } } label: {
+                                HStack { Text(tag).foregroundStyle(.primary); Spacer(); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                }
+                Section(all.isEmpty ? "" : "Tags") {
+                    if !typed.isEmpty, !all.contains(typed), !selected.contains(typed) {
+                        Button { add(typed) } label: { Label("Create “\(typed)”", systemImage: "plus") }
+                    }
+                    ForEach(all.filter { !selected.contains($0) && (search.isEmpty || $0.localizedStandardContains(typed)) }, id: \.self) { tag in
+                        Button(tag) { add(tag) }.foregroundStyle(.primary)
+                    }
+                }
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find or create a tag")
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .onSubmit(of: .search) { if !typed.isEmpty { add(typed) } }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark") { save(selected); dismiss() } }
+            }
+        }
+        .task { all = (try? await app.engine.perform { try $0.allTags().vals }) ?? [] }
+    }
+
+    private func add(_ tag: String) {
+        if !selected.contains(tag) { selected.append(tag) }
+        search = ""
+    }
+}

@@ -1,0 +1,327 @@
+import SwiftUI
+import YodCore
+
+struct HomeView: View {
+    @Environment(AppModel.self) private var app
+    @State private var sheet: Sheet?
+    @State private var renaming: DeckNode?
+    @State private var deleting: DeckNode?
+    @State private var creating: NewDeck?
+    @State private var name = ""
+
+    enum Sheet: Identifiable {
+        case settings, options(Int64), customStudy(Int64), filtered(Int64), export(Int64?), account
+        var id: String { "\(self)" }
+    }
+    struct NewDeck: Identifiable { var id = UUID(); var parent: String? }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section { TodayCard() }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                if app.sync.isBusy || app.sync.mediaStatus != nil || failure != nil { Section { SyncRow() } }
+                decks
+            }
+            .listSectionSpacing(16)
+            .navigationTitle("Study")
+            .toolbar { toolbar }
+            .refreshable { app.sync.account == nil ? await app.refresh() : await app.sync.sync(media: app.settings.syncMedia) }
+        }
+        .sheet(item: $sheet, content: sheetView)
+        .alert("Rename deck", isPresented: isSet($renaming)) {
+            TextField("Name", text: $name)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { rename() }
+        } message: { Text("Use :: to put a deck inside another, like Arabic::Book 1.") }
+        .alert(creating?.parent.map { "New deck in \($0)" } ?? "New deck", isPresented: isSet($creating)) {
+            TextField("Name", text: $name)
+            Button("Cancel", role: .cancel) {}
+            Button("Create") { create() }
+        }
+        .confirmationDialog(deleting.map { "Delete “\($0.name)” with its \($0.cards) cards?" } ?? "", isPresented: isSet($deleting), titleVisibility: .visible) {
+            Button("Delete deck", role: .destructive) { if let deleting { delete(deleting) } }
+        }
+    }
+
+    private var failure: String? { if case .failed(let text) = app.sync.state { text } else { nil } }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Settings", systemImage: "gearshape") { sheet = .settings }
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Menu("More", systemImage: "ellipsis") {
+                if app.sync.account != nil {
+                    Button("Sync now", systemImage: "arrow.triangle.2.circlepath") { Task { await app.sync.sync(media: app.settings.syncMedia) } }
+                } else {
+                    Button("Sign in to sync", systemImage: "person.crop.circle") { sheet = .account }
+                }
+                Button("New deck", systemImage: "folder.badge.plus") { start(creating: nil) }
+                Button("New filtered deck", systemImage: "line.3.horizontal.decrease.circle") { sheet = .filtered(0) }
+                Button("Undo last change", systemImage: "arrow.uturn.backward") { Task { await app.undo() } }
+                Button("Export…", systemImage: "square.and.arrow.up") { sheet = .export(nil) }
+            }
+            Button("Add note", systemImage: "plus") { app.adding = .init(deck: nil) }
+        }
+    }
+
+    // MARK: Decks
+
+    @ViewBuilder private var decks: some View {
+        if app.allDecks.allSatisfy({ $0.cards == 0 }) {
+            Section {
+                ContentUnavailableView {
+                    Label("No cards yet", systemImage: "rectangle.stack.badge.plus")
+                } description: {
+                    Text("Bring your collection over from AnkiWeb, get a ready-made deck, or write your first card.")
+                } actions: {
+                    if app.sync.account == nil { Button("Sign in to AnkiWeb") { sheet = .account }.buttonStyle(.glassProminent) }
+                    Button("Find a deck") { app.tab = .discover }.buttonStyle(.glass)
+                }
+            }
+            .listRowBackground(Color.clear)
+        }
+        Section {
+            ForEach(app.decks.flatMap { $0.visible() }, id: \.deck.id) { row in
+                Button { Task { await app.startStudying(row.deck.id) } } label: { DeckRow(deck: row.deck, depth: row.depth) }
+                    .buttonStyle(.plain)
+                    .contextMenu { menu(row.deck) }
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button("Add", systemImage: "plus") { app.adding = .init(deck: row.deck.id) }.tint(Palette.accent)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Delete", systemImage: "trash", role: .destructive) { deleting = row.deck }.tint(.red)
+                        if !row.deck.isFiltered { Button("Options", systemImage: "slider.horizontal.3") { sheet = .options(row.deck.id) }.tint(.gray) }
+                    }
+            }
+        } header: {
+            if !app.decks.isEmpty { Text("Decks") }
+        }
+    }
+
+    @ViewBuilder private func menu(_ deck: DeckNode) -> some View {
+        Button("Add note", systemImage: "plus") { app.adding = .init(deck: deck.id) }
+        Button("Browse cards", systemImage: "magnifyingglass") { browse(deck) }
+        if deck.isFiltered {
+            Button("Rebuild", systemImage: "arrow.clockwise") { Task { await app.change("Deck rebuilt") { try $0.rebuildFilteredDeck(.init(deck.id)) } } }
+            Button("Send cards home", systemImage: "tray.and.arrow.up") { Task { await app.change("Cards went home") { try $0.emptyFilteredDeck(.init(deck.id)) } } }
+            Button("Edit filter", systemImage: "line.3.horizontal.decrease.circle") { sheet = .filtered(deck.id) }
+        } else {
+            Button("Study more", systemImage: "plus.square.on.square") { sheet = .customStudy(deck.id) }
+            Button("Options", systemImage: "slider.horizontal.3") { sheet = .options(deck.id) }
+            Button("New deck inside", systemImage: "folder.badge.plus") { start(creating: deck.fullName) }
+        }
+        Button("Rename or move", systemImage: "pencil") { name = deck.fullName; renaming = deck }
+        Button("Export", systemImage: "square.and.arrow.up") { sheet = .export(deck.id) }
+        Divider()
+        Button("Delete", systemImage: "trash", role: .destructive) { deleting = deck }
+    }
+
+    @ViewBuilder private func sheetView(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .settings: SettingsView()
+        case .options(let id): DeckOptionsView(deck: id)
+        case .customStudy(let id): CustomStudyView(deck: id) { deck in Task { await app.startStudying(deck) } }
+        case .filtered(let id): FilteredDeckView(deck: id)
+        case .export(let id): ExportView(deck: id)
+        case .account: NavigationStack { AccountView(isSheet: true) }
+        }
+    }
+
+    // MARK: Actions
+
+    private func browse(_ deck: DeckNode) {
+        app.browseRequest = .deck(deck.fullName)
+        app.tab = .browse
+    }
+
+    private func start(creating parent: String?) {
+        name = ""
+        creating = NewDeck(parent: parent)
+    }
+
+    private func create() {
+        let clean = name.trimmingCharacters(in: .whitespaces)
+        guard !clean.isEmpty else { return }
+        let full = creating?.parent.map { "\($0)::\(clean)" } ?? clean
+        Task { await app.change("Deck created") { _ = try $0.deck(named: full) } }
+    }
+
+    private func rename() {
+        guard let deck = renaming, !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        var request = Anki_Decks_RenameDeckRequest()
+        request.deckID = deck.id
+        request.newName = name
+        Task { await app.change("Deck renamed") { [request] in try $0.renameDeck(request) } }
+    }
+
+    private func delete(_ deck: DeckNode) {
+        var request = Anki_Decks_DeckIds()
+        request.dids = [deck.id]
+        Task { await app.change("Deck deleted", symbol: "trash.fill") { [request] in try $0.removeDecks(request) } }
+    }
+}
+
+/// Lets an alert or dialog follow an optional value.
+func isSet<T>(_ value: Binding<T?>) -> Binding<Bool> {
+    Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
+}
+
+struct DeckRow: View {
+    var deck: DeckNode
+    var depth: Int
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if !deck.children.isEmpty {
+                Button {
+                    Task { await app.toggleCollapsed(deck) }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.bold()).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(deck.isCollapsed ? 0 : 90))
+                        .frame(width: 28, height: 36).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(deck.isCollapsed ? "Show decks inside" : "Hide decks inside")
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(deck.name).font(.body.weight(depth == 0 ? .semibold : .regular)).lineLimit(2)
+                    .foregroundStyle(deck.isFiltered ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.primary))
+                if deck.counts.total == 0 {
+                    Text(deck.cards == 0 ? "Empty" : "Done for today").font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    HStack(spacing: 10) {
+                        count(deck.counts.new, "new", Palette.new)
+                        count(deck.counts.learning, "learning", Palette.learning)
+                        count(deck.counts.review, "due", Palette.review)
+                    }
+                    .font(.footnote.monospacedDigit())
+                }
+            }
+            Spacer(minLength: 8)
+            if deck.counts.total == 0, deck.cards > 0 {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.review).accessibilityHidden(true)
+            } else if deck.counts.total > 0 {
+                Text(deck.counts.total, format: .number)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Palette.accent)
+                    .padding(.horizontal, 11).padding(.vertical, 5)
+                    .background(Palette.accent.opacity(0.13), in: .capsule)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.leading, Double(depth) * 18)
+        .padding(.vertical, 5)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Starts studying")
+    }
+
+    @ViewBuilder private func count(_ value: Int, _ label: String, _ color: Color) -> some View {
+        if value > 0 {
+            HStack(spacing: 4) {
+                Circle().fill(color).frame(width: 6, height: 6)
+                Text("\(value) \(label)").foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Today at a glance: the goal ring, the week, and the button that continues where you left off.
+struct TodayCard: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack(spacing: 20) {
+                GoalRing(value: app.activity.answered, goal: app.settings.dailyGoal, lineWidth: 11).frame(width: 112, height: 112)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "flame.fill").foregroundStyle(app.activity.streak > 0 ? Palette.streak : .secondary)
+                        Text(app.activity.streak == 1 ? "1 day" : "\(app.activity.streak) days").font(.headline).contentTransition(.numericText())
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Streak: \(app.activity.streak) days")
+                    WeekStrip(week: app.activity.week, goal: app.settings.dailyGoal)
+                    if app.activity.answered > 0 {
+                        Text("\(minutes) today, \(accuracy) remembered").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if let deck = app.suggestedDeck {
+                Button { Task { await app.startStudying(deck.id) } } label: {
+                    HStack {
+                        Image(systemName: "play.fill")
+                        Text("Continue \(deck.name)").lineLimit(1)
+                        Spacer()
+                        Text(deck.counts.total, format: .number).monospacedDigit().opacity(0.85)
+                    }
+                    .font(.headline)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.glassProminent)
+                .controlSize(.large)
+            }
+        }
+        .padding(18)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 26))
+    }
+
+    private var minutes: String {
+        Duration.seconds(app.activity.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 1))
+    }
+    private var accuracy: String {
+        (Double(app.activity.correct) / Double(max(1, app.activity.answered))).formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+struct WeekStrip: View {
+    var week: [Int]
+    var goal: Int
+
+    var body: some View {
+        HStack(spacing: 7) {
+            ForEach(Array(week.enumerated()), id: \.offset) { i, answers in
+                let day = Calendar.current.date(byAdding: .day, value: i - 6, to: .now) ?? .now
+                VStack(spacing: 4) {
+                    Text(day, format: .dateTime.weekday(.narrow)).font(.caption2.weight(i == 6 ? .bold : .regular))
+                        .foregroundStyle(i == 6 ? .primary : .secondary)
+                    Circle()
+                        .fill(answers == 0 ? AnyShapeStyle(.quaternary) : AnyShapeStyle(Palette.accent.opacity(0.35 + 0.65 * min(1, Double(answers) / Double(max(1, goal))))))
+                        .frame(width: 13, height: 13)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Studied on \(week.filter { $0 > 0 }.count) of the last 7 days")
+    }
+}
+
+struct SyncRow: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        switch app.sync.state {
+        case .syncing(let text): progress(text)
+        case .failed(let text):
+            Label { Text(text).font(.subheadline) } icon: { Image(systemName: "exclamationmark.icloud").foregroundStyle(.orange) }
+        default:
+            if let media = app.sync.mediaStatus { progress(media.isEmpty ? "Syncing media…" : "Media: \(media)") }
+        }
+    }
+
+    private func progress(_ text: String) -> some View {
+        HStack(spacing: 12) {
+            ProgressView()
+            Text(text).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+            Spacer()
+            Button("Stop") { Task { await app.sync.cancel() } }.font(.subheadline)
+        }
+    }
+}

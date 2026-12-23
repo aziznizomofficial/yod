@@ -1,0 +1,23 @@
+name: Refresh the deck catalogue
+on:
+  schedule: [{ cron: "17 4 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install anki
+      - run: python3 catalog/build.py
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: python3 catalog/look_inside.py
+      - run: |
+          git diff --quiet catalog && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the deck catalogue" catalog
+          git push

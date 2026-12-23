@@ -1,0 +1,1 @@
+import{a0 as i,s as l,g as t,I as o}from"./BWIvkHVA.mjs";function f(a){var r=o(0);return function(){return arguments.length===1?(l(r,t(r)+1),arguments[0]):(t(r),a())}}function v(a,r){var s;var e=(s=a.$$events)==null?void 0:s[r.type],n=i(e)?e.slice():e==null?[]:[e];for(var u of n)u.call(this,r)}export{v as b,f as r};

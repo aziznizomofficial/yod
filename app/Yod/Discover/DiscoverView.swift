@@ -1,0 +1,273 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import YodCore
+
+/// Decks other people made and share: an open catalogue, AnkiWeb, a link, or a file.
+struct DiscoverView: View {
+    @Environment(AppModel.self) private var app
+    @State private var store = CatalogStore.shared
+    @State private var search = ""
+    @State private var web: AnkiWebRequest?
+    @State private var picksFile = false
+    @State private var asksLink = false
+    @State private var link = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if words.isEmpty { front } else { results }
+            }
+            .listSectionSpacing(18)
+            .navigationTitle("Discover")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Languages, medicine, coding…")
+            .onSubmit(of: .search) { if hits.isEmpty { openAnkiWeb(search) } }
+            .navigationDestination(for: Catalog.Entry.self) { DeckPage(entry: $0) }
+            .navigationDestination(for: String.self) { name in
+                List(store.decks.filter { $0.category == name }) { EntryRow(entry: $0) }.navigationTitle(name)
+            }
+            .toolbar {
+                Menu("Open", systemImage: "plus") {
+                    Button("Open a file", systemImage: "folder") { picksFile = true }
+                    Button("Open a link", systemImage: "link") { link = ""; asksLink = true }
+                }
+            }
+        }
+        .task { await store.load() }
+        .fullScreenCover(item: $web) { AnkiWebView(address: $0.url) }
+        .fileImporter(isPresented: $picksFile, allowedContentTypes: Self.fileTypes) { result in
+            switch result {
+            case .success(let url): app.importing = .init(url: url)
+            case .failure(let error): app.show(error)
+            }
+        }
+        .alert("Open a link", isPresented: $asksLink) {
+            TextField("https://…", text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button("Cancel", role: .cancel) {}
+            Button("Get") {
+                guard let url = Downloads.direct(link) else { return app.show(PlainError("That is not a web address.")) }
+                app.toast = Toast(text: "Getting the deck…", symbol: "arrow.down.circle.fill")
+                Task { await Downloads.shared.get(url, title: nil, into: app) }
+            }
+        } message: { Text("A link to an .apkg, .colpkg or .csv file. GitHub, Dropbox and Google Drive links work too.") }
+    }
+
+    static let fileTypes: [UTType] = ["apkg", "colpkg", "csv", "tsv", "txt"].compactMap { UTType(filenameExtension: $0) }
+
+    private var words: [String] { search.split(separator: " ").map(String.init) }
+    private var hits: [Catalog.Entry] { store.decks.filter { $0.matches(words) } }
+
+    private func openAnkiWeb(_ text: String) { web = AnkiWebRequest(search: text) }
+
+    // MARK: Front page
+
+    @ViewBuilder private var front: some View {
+        Section {
+            Button { openAnkiWeb("") } label: {
+                HStack(spacing: 14) {
+                    Tile(symbol: "globe", size: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("AnkiWeb shared decks").font(.headline)
+                        Text("Thousands of decks from learners everywhere").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+                .padding(.vertical, 4)
+            }
+            .buttonStyle(.plain)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(subjects, id: \.self) { subject in
+                        Button(subject) { openAnkiWeb(subject) }
+                            .buttonStyle(.bordered).buttonBorderShape(.capsule).font(.subheadline.weight(.medium)).tint(Palette.accent)
+                            .accessibilityHint("Searches AnkiWeb")
+                    }
+                }
+                .padding(.horizontal, 20).padding(.bottom, 12)
+            }
+            .scrollIndicators(.hidden)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden, edges: .top)
+        }
+        ForEach(shelves, id: \.name) { shelf in
+            Section {
+                ForEach(shelf.decks.prefix(3)) { EntryRow(entry: $0) }
+                if shelf.decks.count > 3 { NavigationLink(value: shelf.name) { Text("All \(shelf.decks.count) decks").foregroundStyle(Palette.accent) } }
+            } header: { Text(shelf.name) }
+        }
+        if !store.decks.isEmpty {
+            Section {} footer: {
+                Text("\(store.decks.count) open decks from GitHub, each under the licence its author chose. Checked \(store.updated).")
+            }
+        }
+    }
+
+    /// Languages that the names of your own decks mention.
+    private var known: [String] {
+        let mine = app.allDecks.map(\.fullName).joined(separator: " ")
+        return Set(store.decks.flatMap(\.languages)).filter { mine.localizedStandardContains($0) }.sorted()
+    }
+
+    /// Ideas for AnkiWeb: what you learn already, then what most people look for.
+    private var subjects: [String] {
+        let popular = ["English", "Spanish", "Arabic", "Quran", "French", "German", "Japanese", "Anatomy", "Medicine", "Geography", "Capitals", "Chemistry", "History"]
+        return known + popular.filter { !known.contains($0) }
+    }
+
+    /// Subjects you already study come first.
+    private var shelves: [(name: String, decks: [Catalog.Entry])] {
+        let known = known
+        func fits(_ shelf: (name: String, decks: [Catalog.Entry])) -> Bool {
+            known.contains { shelf.name.localizedStandardContains($0) }
+        }
+        let all = store.categories
+        return all.filter(fits) + all.filter { !fits($0) }
+    }
+
+    // MARK: Search
+
+    @ViewBuilder private var results: some View {
+        Section {
+            Button { openAnkiWeb(search) } label: { Label("Search AnkiWeb for “\(search)”", systemImage: "globe") }
+        }
+        let hits = hits
+        Section(hits.isEmpty ? "" : "\(hits.count) open decks") { ForEach(hits) { EntryRow(entry: $0) } }
+    }
+}
+
+struct Tile: View {
+    var symbol: String
+    var size = 44.0
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.27).fill(Palette.accent.opacity(0.13)).frame(width: size, height: size)
+            .overlay {
+                if symbol.count == 1 { Text(symbol).font(.system(size: size * 0.48, weight: .semibold)) } else { Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)) }
+            }
+            .foregroundStyle(Palette.accent)
+            .accessibilityHidden(true)
+    }
+
+    static func symbol(for category: String) -> String {
+        switch category {
+        case "Arabic & Islam": "ع"
+        case "Japanese": "あ"
+        case "Chinese": "文"
+        case "English": "A"
+        case "Languages": "character.bubble.fill"
+        case "Medicine": "stethoscope"
+        case "Geography": "globe.europe.africa.fill"
+        case "Programming": "chevron.left.forwardslash.chevron.right"
+        case "Maths & science": "function"
+        case "Exams & school": "graduationcap.fill"
+        case "History & culture": "building.columns.fill"
+        default: "square.stack.fill"
+        }
+    }
+}
+
+private struct EntryRow: View {
+    var entry: Catalog.Entry
+    var body: some View {
+        NavigationLink(value: entry) {
+            HStack(spacing: 12) {
+                Tile(symbol: Tile.symbol(for: entry.category))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.title).font(.body.weight(.medium)).lineLimit(1)
+                    if !entry.about.isEmpty { Text(entry.about).font(.footnote).foregroundStyle(.secondary).lineLimit(2) }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - One deck
+
+private struct DeckPage: View {
+    var entry: Catalog.Entry
+    @State private var showsAll = false
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 14) {
+                        Tile(symbol: Tile.symbol(for: entry.category), size: 64)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(entry.title).font(.title2.bold())
+                            Text("by \(entry.publisher)").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    if !entry.about.isEmpty { Text(entry.about) }
+                    HStack(spacing: 14) {
+                        if entry.stars > 0 { Label(entry.stars.formatted(), systemImage: "star").accessibilityLabel("\(entry.stars) stars") }
+                        Label(entry.license, systemImage: "doc.text")
+                        Label(entry.updated, systemImage: "clock")
+                    }
+                    .font(.footnote).foregroundStyle(.secondary).labelIconToTitleSpacing(4)
+                }
+                .padding(.vertical, 6)
+            }
+            Section(entry.files.count == 1 ? "Deck" : "\(entry.files.count) decks") {
+                ForEach(showsAll ? entry.files : Array(entry.files.prefix(12))) { FileRow(file: $0) }
+                if entry.files.count > 12, !showsAll { Button("Show all") { withAnimation { showsAll = true } } }
+            }
+            if let sample = entry.files.lazy.compactMap(\.sample).first(where: { !$0.isEmpty }) {
+                Section("From the deck") {
+                    ForEach(sample, id: \.self) { sides in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(sides.first ?? "").font(.body.weight(.medium))
+                            if sides.count > 1 { Text(sides[1]).font(.subheadline).foregroundStyle(.secondary) }
+                        }
+                        .lineLimit(3)
+                    }
+                }
+            }
+            Section {
+                Link(destination: entry.source) { Label("Source and licence", systemImage: "arrow.up.right.square") }
+                ShareLink(item: entry.source) { Label("Share", systemImage: "square.and.arrow.up") }
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .environment(\.openURL, OpenURLAction { Browser.open($0); return .handled })
+    }
+}
+
+private struct FileRow: View {
+    var file: Catalog.File
+    @Environment(AppModel.self) private var app
+    @State private var downloads = Downloads.shared
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(file.title)
+                Text(details).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let progress = downloads.progress[file.url] {
+                Button { downloads.cancel(file.url) } label: {
+                    ZStack {
+                        Circle().stroke(.quaternary, lineWidth: 3)
+                        Circle().trim(from: 0, to: max(0.03, progress)).stroke(Palette.accent, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                        RoundedRectangle(cornerRadius: 2).fill(Palette.accent).frame(width: 9, height: 9)
+                    }
+                    .frame(width: 30, height: 30)
+                    .animation(.linear(duration: 0.2), value: progress)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Stop the download").accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
+            } else {
+                Button("Get") { Task { await downloads.get(file.url, title: file.title, into: app) } }
+                    .font(.subheadline.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule).tint(Palette.accent)
+            }
+        }
+    }
+
+    private var details: String {
+        var parts = [file.size.formatted(.byteCount(style: .file))]
+        if let cards = file.cards { parts.insert("\(cards.formatted()) cards", at: 0) }
+        return parts.joined(separator: ", ")
+    }
+}

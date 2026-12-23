@@ -1,0 +1,127 @@
+import PhotosUI
+import SwiftUI
+import WebKit
+import YodCore
+
+/// Lets the person choose the picture for an image occlusion note.
+struct OcclusionPicker: View {
+    var choose: (String) -> Void
+    @Environment(AppModel.self) private var app
+    @State private var item: PhotosPickerItem?
+    @State private var usesCamera = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            PhotosPicker(selection: $item, matching: .images) { Label("Choose a picture", systemImage: "photo") }.buttonStyle(.glassProminent)
+            Button("Take a photo", systemImage: "camera") { usesCamera = true }.buttonStyle(.glass)
+        }
+        .onChange(of: item) { _, new in
+            guard let new else { return }
+            item = nil
+            Task { if let data = try? await new.loadTransferable(type: Data.self) { prepare(data) } }
+        }
+        .sheet(isPresented: $usesCamera) { CameraPicker { prepare($0) }.ignoresSafeArea() }
+    }
+
+    /// Anki's page reads the picture from a path, so it goes into a temporary file first.
+    private func prepare(_ data: Data) {
+        guard let image = MediaMaker.image(data, longestSide: 2200) else { return }
+        let url = URL.temporaryDirectory.appending(path: image.name)
+        do {
+            try image.data.write(to: url)
+            choose(url.path(percentEncoded: false))
+        } catch { app.show(error) }
+    }
+}
+
+/// Anki's own image occlusion editor, running on this phone.
+struct OcclusionView: View {
+    enum Mode: Hashable { case add(path: String), edit(note: Int64) }
+    var mode: Mode
+    var deck: Int64
+    var onSaved: () -> Void
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @State private var page: AnkiPage?
+
+    var body: some View {
+        NavigationStack {
+            Group { if let page { PageView(page: page).ignoresSafeArea(edges: .bottom) } else { ProgressView() } }
+                .navigationTitle("Hide parts of a picture")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save", systemImage: "checkmark") { Task { await page?.webView.evaluate("anki.imageOcclusion.save()") } }
+                    }
+                }
+        }
+        .interactiveDismissDisabled() // dragging a box must never close the sheet
+        .task {
+            let deck = deck
+            do {
+                try await app.engine.perform { engine in
+                    try engine.addImageOcclusionNotetype()
+                    // The page adds to the current deck.
+                    try engine.setCurrentDeck(.init(deck))
+                }
+            } catch { return app.show(error) }
+            let target = switch mode {
+            case .add(let path): path.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? path
+            case .edit(let id): String(id)
+            }
+            let page = AnkiPage(engine: app.engine, media: app.files.media, path: "/image-occlusion/\(target)", night: scheme == .dark)
+            page.onCall = { method in
+                guard ["addImageOcclusionNote", "updateImageOcclusionNote"].contains(method) else { return }
+                Task {
+                    await app.refresh()
+                    app.toast = Toast(text: method.hasPrefix("add") ? "Note added" : "Note saved", canUndo: true)
+                    onSaved()
+                    dismiss()
+                }
+            }
+            self.page = page
+        }
+    }
+}
+
+/// One of the pages that ship with Anki, allowed to call the engine because its code is Anki's, not a card's.
+@Observable
+final class AnkiPage: NSObject, WKNavigationDelegate {
+    @ObservationIgnored let webView: WKWebView
+    @ObservationIgnored var onCall: (String) -> Void = { _ in }
+
+    init(engine: Engine, media: URL, path: String, night: Bool) {
+        let config = WKWebViewConfiguration()
+        let site = LocalSite(engine: engine, media: media, allowsEngine: true)
+        config.setURLSchemeHandler(site, forURLScheme: LocalSite.scheme)
+        webView = WKWebView(frame: .zero, configuration: config)
+        super.init()
+        site.onEngineCall = { [weak self] in self?.onCall($0) }
+        webView.navigationDelegate = self
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        #if DEBUG
+        webView.isInspectable = true
+        #endif
+        webView.load(URLRequest(url: LocalSite.url(path + (night ? "#night" : ""))))
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = action.request.url else { return .cancel }
+        if url.scheme == LocalSite.scheme { return .allow }
+        if action.navigationType == .linkActivated { Browser.open(url) }
+        return .cancel
+    }
+}
+
+struct PageView: UIViewRepresentable {
+    let page: AnkiPage
+    func makeUIView(context: Context) -> WKWebView { page.webView }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+extension WKWebView {
+    func evaluate(_ script: String) async { _ = try? await evaluateJavaScript(script) }
+}

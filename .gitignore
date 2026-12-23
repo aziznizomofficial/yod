@@ -1,0 +1,21 @@
+# Somebody's own cards never belong in here
+/private/
+
+# Built from vendor/anki by tools/build-engine.sh (or taken from a release)
+/app/Packages/YodCore/YodEngine.xcframework/
+/engine/target/
+
+# Written by XcodeGen from app/project.yml
+/app/*.xcodeproj/
+/app/*/Info.plist
+/app/*/*.entitlements
+/app/check.yml
+/app/*/Check.plist
+
+.build/
+.swiftpm/
+build/
+DerivedData/
+xcuserdata/
+__pycache__/
+.DS_Store

@@ -1,0 +1,98 @@
+import Foundation
+import Testing
+@testable import YodCore
+
+@Suite struct TransferTests {
+    private func file(_ name: String) -> URL {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "yod-out-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appending(path: name)
+    }
+
+    @Test func aDeckTravelsWithMediaAndCanBeLookedAtFirst() throws {
+        let from = try Sandbox()
+        let picture = try from.engine.addMedia(Data([1, 2, 3]), name: "dot.png")
+        try from.add("Basic", ["one", "<img src=\"\(picture)\">"], deck: "Trip::A")
+        try from.add("Basic", ["two", "2"], deck: "Trip::B")
+        var options = ExportOptions()
+        options.deck = try from.engine.deck(named: "Trip")
+        let out = file("trip.apkg")
+        #expect(try from.engine.export(options, to: out, collection: from.files) == 2)
+
+        let sample = try DeckSample(out, kind: .package)
+        #expect(sample.notes == 2 && sample.cards.count == 2 && sample.media == 1 && sample.studied == 0)
+        #expect(sample.decks.map(\.name) == ["Trip"])
+
+        let to = try Sandbox()
+        #expect(try to.engine.searchNotes("").isEmpty)
+        let result = try to.engine.importPackage(out, options: to.engine.getImportAnkiPackagePresets())
+        #expect(result.added.count == 2 && result.updated.isEmpty && result.same == 0)
+        #expect(try result.deck == to.engine.deck(named: "Trip"))
+        #expect(FileManager.default.fileExists(atPath: to.files.media.appending(path: picture).path()))
+        let again = try to.engine.importPackage(out, options: to.engine.getImportAnkiPackagePresets())
+        #expect(again.added.isEmpty && again.same == 2)
+    }
+
+    @Test func aWholeCollectionReplacesAnother() throws {
+        let from = try Sandbox()
+        try from.add("Basic", ["kept", "1"])
+        var options = ExportOptions()
+        options.format = .collection
+        let out = file("all.colpkg")
+        #expect(try from.engine.export(options, to: out, collection: from.files) == 1)
+        #expect(try from.engine.searchNotes("").count == 1, "the collection is open again after the export")
+
+        let sample = try DeckSample(out, kind: .collection)
+        #expect(sample.notes == 1)
+
+        let to = try Sandbox()
+        try to.add("Basic", ["old", "1"])
+        try to.add("Basic", ["older", "1"])
+        try to.engine.close()
+        try to.engine.replaceCollection(to.files, with: out)
+        try to.engine.open(to.files)
+        #expect(try to.engine.searchNotes("").count == 1 && to.engine.searchNotes("kept").count == 1)
+    }
+
+    @Test func abrokenFileChangesNothing() throws {
+        let bad = file("bad.colpkg")
+        try Data("not a zip".utf8).write(to: bad)
+        #expect(throws: (any Error).self) { try DeckSample(bad, kind: .collection) }
+        let box = try Sandbox()
+        try box.add("Basic", ["safe", "1"])
+        try box.engine.close()
+        #expect(throws: (any Error).self) { try box.engine.replaceCollection(box.files, with: bad) }
+        try box.engine.open(box.files)
+        #expect(try box.engine.searchNotes("safe").count == 1)
+    }
+
+    @Test func textBecomesNotes() throws {
+        let box = try Sandbox()
+        let table = file("words.csv")
+        try Data("kitob,book,noun\nqalam,\"pen, pencil\",noun\n,empty,x\n".utf8).write(to: table)
+        var request = Anki_ImportExport_CsvMetadataRequest()
+        request.path = table.path(percentEncoded: false)
+        request.notetypeID = try box.engine.getNotetypeIdByName(.init("Basic")).ntid
+        var metadata = try box.engine.getCsvMetadata(request)
+        #expect(metadata.delimiter == .comma && metadata.columnLabels.count == 3 && metadata.preview.count == 3)
+        metadata.globalNotetype.fieldColumns = [1, 2]
+        metadata.tagsColumn = 3
+        metadata.deckID = try box.engine.deck(named: "Words")
+        let result = try box.engine.importText(table, metadata)
+        #expect(result.added.count == 2 && result.skipped["the first field is empty"] == 1)
+        #expect(try box.engine.searchNotes("deck:Words tag:noun").count == 2)
+        #expect(try box.engine.searchNotes("\"back:pen, pencil\"").count == 1)
+        #expect(try result.deck == box.engine.deck(named: "Words"))
+
+        // The same table again: notes are found by their first field and brought up to date.
+        try Data("kitob,a book,noun\n".utf8).write(to: table)
+        let second = try box.engine.importText(table, metadata)
+        #expect(second.added.isEmpty && second.updated.count == 1)
+
+        var options = ExportOptions()
+        options.format = .notes
+        let out = file("notes.txt")
+        #expect(try box.engine.export(options, to: out, collection: box.files) == 2)
+        #expect(try String(contentsOf: out, encoding: .utf8).contains("a book"))
+    }
+}

@@ -1,0 +1,44 @@
+/* Around the card only: how the card itself looks belongs to its own template. */
+:root { --yod-top: 0px; --yod-bottom: 0px; color-scheme: light; }
+:root.nightMode { color-scheme: dark; --canvas: #000; --fg: #f2f2f7; }
+html, body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+    margin: 0;
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: calc(var(--yod-top) + 16px) 20px calc(var(--yod-bottom) + 20px) !important;
+    background-attachment: scroll;
+    overflow-wrap: anywhere;
+}
+/* Short cards sit in the middle; long ones start at the top. */
+html.centered body { display: flex; flex-direction: column; }
+html.centered #qa { margin-block: auto; }
+#qa { width: 100%; }
+#_flag, #_mark { display: none !important; } /* the app shows both in its own bar */
+#answer { scroll-margin-top: calc(var(--yod-top) + 8px); }
+img { height: auto; border-radius: 10px; -webkit-user-drag: none; }
+#typeans {
+    font-size: 20px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    color: inherit;
+    outline: none;
+}
+input#typeans:focus { border-color: #8e5cf5; box-shadow: 0 0 0 3px rgb(142 92 245 / 25%); }
+code#typeans { display: block; border: 0; background: none; font-family: inherit; }
+.typeGood, .typeBad, .typeMissed { border-radius: 4px; padding: 0 1px; }
+.nightMode .typeGood { background: #1f7a3a; color: #fff; }
+.nightMode .typeBad { background: #a5312b; color: #fff; }
+.nightMode .typeMissed { background: #4a4a4f; color: #fff; }
+.replay-button svg { width: 44px; height: 44px; }
+.replay-button svg circle { fill: color-mix(in srgb, currentColor 10%, transparent) !important; stroke: none !important; }
+.replay-button svg path { fill: #8e5cf5 !important; transform: scale(.72); transform-origin: 50% 50%; }
+.replay-button { color: inherit; transition: transform .15s; }
+.replay-button:active { transform: scale(.9); }
+.replay-button.playing svg circle { fill: rgb(142 92 245 / 25%) !important; }
+@media (prefers-reduced-motion: no-preference) {
+    #qa.enter { animation: enter .2s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes enter { from { transform: translateY(8px); opacity: .2; } }
+}

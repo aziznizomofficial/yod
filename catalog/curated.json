@@ -1,0 +1,3424 @@
+{
+ "0x0501/Apora-Scriptable": {
+  "skip": true
+ },
+ "0x416c616e/anki_decks": {
+  "title": "Maths and computer science courses",
+  "about": "College cards on databases, calculus, trigonometry and other computing courses.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "CS315.apkg": "CS315 databases",
+   "math%20chapter%204.apkg": "Maths, chapter 4",
+   "Math%20final%20stuff.apkg": "Maths final topics",
+   "Math125%20chapter%207.apkg": "MATH125 chapter 7",
+   "MATH125%20post-spring%20break.apkg": "MATH125 after spring break",
+   "MATH125.apkg": "MATH125",
+   "math150%20quiz%207-3-2018.apkg": "MATH150 quiz, 3 July",
+   "math150%20quiz3%206-18-2018.apkg": "MATH150 quiz 3",
+   "MATH150%20summer.apkg": "MATH150 summer",
+   "MATH150.apkg": "MATH150",
+   "trig%20functions.apkg": "Trigonometric functions",
+   "zzOld%20decks__CS201.apkg": "CS201 (older set)",
+   "zzOld%20decks__CS234.apkg": "CS234 (older set)"
+  }
+ },
+ "0xzerolight/inceput": {
+  "title": "Core Romanian vocabulary",
+  "about": "The basic words of modern Romanian for beginners.",
+  "category": "Languages",
+  "languages": [
+   "Romanian"
+  ],
+  "files": {
+   "inceput.apkg": "Început core words"
+  }
+ },
+ "1nsp1r3rnzt/Anki-Quick-Word-Adder": {
+  "skip": true
+ },
+ "5mdld/anki-english-mwld-decks": {
+  "title": "English words with definitions",
+  "about": "Frequent English words with learner's dictionary definitions, examples and audio.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "eggrolls-FREQ60K-MWLD-v1.apkg": "60,000 frequent words"
+  }
+ },
+ "5mdld/anki-jlpt-decks": {
+  "title": "JLPT N1–N5 vocabulary",
+  "about": "Ten thousand Japanese words with audio and example sentences, explained in Chinese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "eggrolls-JLPT10k-v4.apkg": "JLPT 10,000 words"
+  }
+ },
+ "adrian-pusty/anki_deck__IntelliJ_IDEA_Windows_and_Linux_keymap": {
+  "title": "IntelliJ IDEA keys: Windows, Linux",
+  "about": "The full set of IntelliJ IDEA keyboard shortcuts for Windows and Linux.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "IntelliJ%20IDEA%20Windows%20%26%20Linux%20keymap.apkg": "Windows and Linux keymap"
+  }
+ },
+ "AdrieanKhisbe/spacemacs-anki-deck": {
+  "title": "Spacemacs key bindings",
+  "about": "Keyboard shortcuts of the Spacemacs editor and what each one does.",
+  "category": "Programming",
+  "languages": []
+ },
+ "aeamaea/APL_Anki_Decks": {
+  "title": "APL symbols and key bindings",
+  "about": "The glyphs of the APL programming language and how to type them in Dyalog.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "APL_Glyphs_Dyalog_KeyBindings.apkg": "Glyphs and Dyalog keys"
+  }
+ },
+ "akaBryanYT/NeetCodeAnki": {
+  "title": "NeetCode 150 problems",
+  "about": "Coding interview problems with topics, difficulty and discussion of solutions.",
+  "category": "Programming",
+  "languages": []
+ },
+ "akcantonese/anki-cantonese-flashcards": {
+  "title": "Basic Cantonese phrases",
+  "about": "Everyday Cantonese phrases with characters and romanisation.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "Basic_Cantonese_Phrases.apkg": "Everyday phrases"
+  }
+ },
+ "Akraetik/netplus-ai-study-kit": {
+  "title": "CompTIA Network+ (N10-009)",
+  "about": "Networking facts and drills on ports, cabling, the OSI model and exam steps.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "netplus-n10-009-core.apkg": "Core cards",
+   "netplus-n10-009-rapid-recall.apkg": "Rapid recall",
+   "netplus-quick-cabling.apkg": "Quick: cabling",
+   "netplus-quick-errors.apkg": "Quick: errors",
+   "netplus-quick-osi.apkg": "Quick: OSI model",
+   "netplus-quick-ports.apkg": "Quick: ports",
+   "netplus-quick-tools.apkg": "Quick: tools"
+  }
+ },
+ "AlexBocken/kanji": {
+  "title": "Kanji with Heisig's method",
+  "about": "Kanji and vocabulary learned through Heisig's method, explained in German.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "German"
+  ],
+  "files": {
+   "Kanji.apkg": "Kanji in German"
+  }
+ },
+ "Alexuspo/Vupanska": {
+  "title": "Modern art history",
+  "about": "Czech notes on art history, including abstract art, Bauhaus and cubism.",
+  "category": "History & culture",
+  "languages": [
+   "Czech"
+  ],
+  "files": {
+   "abstraktni_umeni.apkg": "Abstract art",
+   "kubismus.apkg": "Cubism"
+  }
+ },
+ "allanlopesprado/itil4-foundation": {
+  "title": "ITIL 4 Foundation syllabus",
+  "about": "ITIL 4 Foundation concepts and practical scenarios in English and Brazilian Portuguese.",
+  "category": "Programming",
+  "languages": [
+   "Portuguese"
+  ],
+  "files": {
+   "itil4-foundation-en.apkg": "English edition",
+   "itil4-foundation-pt-br.apkg": "Portuguese (Brazil) edition"
+  }
+ },
+ "allister-grange/terraform-associate-guide-003": {
+  "title": "Terraform Associate certification",
+  "about": "Questions and answers for studying towards the Terraform Associate (003) certificate.",
+  "category": "Programming",
+  "languages": []
+ },
+ "alphatra/ankiforge": {
+  "title": "C++ and engineering exam in Polish",
+  "about": "726 questions for the ISSP exam on programming and engineering topics, in Polish.",
+  "category": "Exams & school",
+  "languages": [
+   "Polish"
+  ],
+  "files": {
+   "ISSP-2026.apkg": "ISSP exam 2026"
+  }
+ },
+ "alyssabedard/mpv2anki": {
+  "skip": true
+ },
+ "amandeep-r/gurmukhi-script-anki": {
+  "title": "Gurmukhi script for Punjabi",
+  "about": "Punjabi consonants and vowels with audio, tongue position and sample words.",
+  "category": "Languages",
+  "languages": [
+   "Punjabi"
+  ],
+  "files": {
+   "Punjabi.Gurmukhi.Script.with.Audio.apkg": "Letters with audio"
+  }
+ },
+ "amanongithub7/hsk1-anki-decks": {
+  "title": "HSK 1 exam preparation",
+  "about": "Mandarin words and sentences with pinyin and English for the HSK 1 exam.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "hsk1-anki-deck-en.apkg": "HSK 1 words and sentences"
+  }
+ },
+ "amitpant7/Learning_German": {
+  "title": "German words A1 to B1",
+  "about": "German vocabulary for the course levels A1, A2 and B1.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "German_A1_Vocab.apkg": "A1 vocabulary",
+   "German_A2_Vocab.apkg": "A2 vocabulary",
+   "German_B1_Vocab.apkg": "B1 vocabulary"
+  }
+ },
+ "AndreBBM/Anki-Notes-Creator": {
+  "skip": true
+ },
+ "AndreDenofrioAPI4COM/idiomas-com-ia": {
+  "skip": true
+ },
+ "andresangelini/niponismo": {
+  "title": "Japanese grammar in Spanish",
+  "about": "Japanese study cards for Spanish speakers, with sentence patterns and readings.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Spanish"
+  ]
+ },
+ "Andrew-Ka/AnkiDecksRepo": {
+  "title": "Molecular biology and epidemiology",
+  "about": "Lecture cards on molecular biology, epidemiology, evidence medicine and the MCAT.",
+  "category": "Medicine",
+  "languages": [],
+  "files": {
+   "Molecular.apkg": "Molecular biology",
+   "Molecular__Unit%203__Lecture%206.apkg": "Molecular biology: unit 3, lecture 6",
+   "Molecular_Full_Deck.apkg": "Molecular biology: full course",
+   "UNT%20MSMS%20Deck__Fall%2025__Princ%20of%20Epid%20%26%20Evi%20Med%205260%20end.apkg": "Epidemiology, fall 2025",
+   "UNT%20MSMS%20Deck__Princ%20of%20Epid%20%26%20Evi%20Med%205260.apkg": "Epidemiology and evidence medicine",
+   "UNT%20MSMS%20Deck__Princ%20of%20Epid%20%26%20Evi%20Med%205260__M7.apkg": "Epidemiology: module 7",
+   "VeryPersonalizedMCATDeck.apkg": "Personal MCAT collection"
+  }
+ },
+ "andylee1890/AnkiShare": {
+  "title": "College English vocabulary",
+  "about": "English vocabulary for the CET-4 and CET-6 college exams.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "College-English-CET-4-and-CET-6-Vocabulary.apkg": "CET-4 and CET-6 words"
+  }
+ },
+ "anki-decks/anki-deck-for-duolingo-chinese": {
+  "title": "Duolingo Chinese course words",
+  "about": "Words from the Duolingo Chinese course with pinyin and English meanings.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "Chinese%20Duolingo%20for%20English%20speakers.apkg": "All course words",
+   "Duolingo_Section_1_2.apkg": "Section 1, part 2"
+  }
+ },
+ "Ankiwordbank/free-anki-decks": {
+  "title": "French, German, Spanish and Portuguese",
+  "about": "Starter words and verbs with audio and example sentences, recalled from English.",
+  "category": "Languages",
+  "languages": [
+   "French",
+   "German",
+   "Spanish",
+   "Portuguese"
+  ],
+  "files": {
+   "french-top-1000-first-100.apkg": "French: first 100 words",
+   "german-verbs-50.apkg": "German: 50 verbs",
+   "portuguese-verbs-50.apkg": "Portuguese: 50 verbs",
+   "spanish-top-1000-first-100.apkg": "Spanish: first 100 words",
+   "spanish-verbs-50.apkg": "Spanish: 50 verbs"
+  }
+ },
+ "anselmwang/learn_chinese": {
+  "title": "Chinese character literacy",
+  "about": "Chinese words and characters, each shown with example sentences.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "%E4%B8%AD%E6%96%87%E8%AF%86%E5%AD%97.apkg": "Character recognition"
+  }
+ },
+ "AnubisNekhet/AnkiDecks": {
+  "skip": true
+ },
+ "application-security-projects/owasp-application-security-verification-standard-anki-deck": {
+  "title": "OWASP application security standard",
+  "about": "Questions on the requirements of the OWASP Application Security Verification Standard.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "OWASP.ASVS.4.0.1.apkg": "ASVS 4.0.1"
+  }
+ },
+ "asbarron/quizzes-and-flashcards": {
+  "title": "OpenClaw AI agent ecosystem",
+  "about": "Questions on setting up and safely running OpenClaw AI agents.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "claw-ai-agent-ecosystem.apkg": "OpenClaw agents"
+  }
+ },
+ "avalidurl/greek-alphabet-anki": {
+  "title": "The Greek alphabet",
+  "about": "All 24 letters with Modern Greek audio, old and new sounds and lookalike traps.",
+  "category": "Languages",
+  "languages": [
+   "Greek"
+  ]
+ },
+ "AxelDlv00/ChineseIsEasy": {
+  "title": "Chinese tones, words and idioms",
+  "about": "Mandarin cards for tone pairs, dictionary words and four-character idioms.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "ChineseIsEasy_ChineseIsEasy_TonePairs.apkg": "Tone pairs",
+   "ChineseIsEasy_ChineseIsEasy_Dictionary.apkg": "Dictionary",
+   "ChineseIsEasy_ChineseIsEasy_Chengyu.apkg": "Chengyu idioms"
+  }
+ },
+ "aycibatuhan/tusopen": {
+  "title": "Turkish medical specialty exam",
+  "about": "Turkish study cards for TUS, the entrance exam for medical specialty training.",
+  "category": "Medicine",
+  "languages": [
+   "Turkish"
+  ],
+  "files": {
+   "tusopen.apkg": "TUS study cards"
+  }
+ },
+ "AzmatHabibullah/AnkiRussian": {
+  "title": "Russian words by frequency",
+  "about": "Russian words with English meanings and examples, ordered by how common they are.",
+  "category": "Languages",
+  "languages": [
+   "Russian"
+  ],
+  "files": {
+   "output.apkg": "Sample card",
+   "Russian%20to%20English%20top%2040.apkg": "Top 40 words",
+   "Russian%20to%20English%20top%204906%20archive.apkg": "Top 4,906 words (archive)",
+   "Russian%20to%20English%20top%204906.apkg": "Top 4,906 words",
+   "Russian%20to%20English%20top%20499.apkg": "Top 499 words",
+   "Russian%20to%20English%20top%2050.apkg": "Top 50 words",
+   "Russian%20to%20English%20top%20750.apkg": "Top 750 words",
+   "Russian%20to%20English.apkg": "Extra words"
+  }
+ },
+ "bakamonotachi/anki-decks": {
+  "title": "Japanese N5 adjectives",
+  "about": "Beginner Japanese adjectives with meanings in English or Polish.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Polish"
+  ],
+  "files": {
+   "n5-adjectives-pl.apkg": "N5 adjectives (Polish)",
+   "n5-adjectives.apkg": "N5 adjectives (English)"
+  }
+ },
+ "batestguy/swirl-r-library-anki": {
+  "title": "R and statistics with swirl",
+  "about": "Questions from the swirl courses on R programming, data analysis and statistics.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Swirl_R_Library_Complete.apkg": "All swirl courses"
+  }
+ },
+ "bee-san/hawaiian_anki": {
+  "title": "Hawaiian beginner vocabulary",
+  "about": "About 1,500 Hawaiian words for beginners, each shown in an example sentence.",
+  "category": "Languages",
+  "languages": [
+   "Hawaiian"
+  ],
+  "files": {
+   "hawaiian-from-zero-1.5k-v1.0.0.apkg": "Full set of 1,500 words",
+   "hawaiian-from-zero-pilot-30-v1.0.0.apkg": "Starter set of 30 words"
+  }
+ },
+ "bee-san/thai_vocab_anki": {
+  "title": "Thai beginner vocabulary",
+  "about": "About 1,500 Thai words for beginners, in sentences with romanisation.",
+  "category": "Languages",
+  "languages": [
+   "Thai"
+  ],
+  "files": {
+   "Thai_From_Zero_1.5K.apkg": "Full set of 1,500 words",
+   "Thai_From_Zero_1.5K_Pilot.apkg": "Starter set of 30 words"
+  }
+ },
+ "bennycondueb/My-Anki-Flashcards": {
+  "title": "Engineering maths, physics and computing",
+  "about": "University cards on analysis, algebra, physics, chemistry, electronics and computing.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "E.M.%20%26%20Circuit%20Exam%20Preparation%20Specific.apkg": "Electromagnetism exam preparation"
+  }
+ },
+ "bikenik/alfred-ldoce": {
+  "skip": true
+ },
+ "bmaupin/flashcard-sets": {
+  "title": "Arabic words and programming",
+  "about": "Arabic vocabulary from two textbooks, plus programming and DevOps questions.",
+  "category": "Arabic & Islam",
+  "languages": [
+   "Arabic"
+  ],
+  "files": {
+   "Ahlan_wa_Sahlan_second_edition.apkg": "Ahlan wa Sahlan, 2nd edition",
+   "Mastering.Arabic.1.apkg": "Mastering Arabic 1",
+   "Programming.-.basic.apkg": "Programming basics",
+   "Programming.-.general.apkg": "General programming"
+  }
+ },
+ "bonorca/the-only-french-deck": {
+  "title": "French vocabulary and verbs",
+  "about": "French words for Chinese speakers with pronunciation, examples and verb forms.",
+  "category": "Languages",
+  "languages": [
+   "French",
+   "Chinese"
+  ],
+  "files": {
+   "the-only-french-deck-008.apkg": "French for Chinese speakers"
+  }
+ },
+ "Boringcodebase/IELTS-Academic": {
+  "title": "IELTS Academic writing practice",
+  "about": "Essay questions and quick recall drills for the IELTS Academic writing tasks.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "ielts_band85_mcqs_theme.apkg": "Multiple-choice questions",
+   "ielts_task1_active_recall_sprint.apkg": "Writing Task 1 recall",
+   "Sam%20and%20Ash.apkg": "Sam and Ash"
+  }
+ },
+ "Born2Root/ro_de_vocab_anki": {
+  "title": "Romanian for German speakers",
+  "about": "Romanian sentences and verb conjugations practised from German.",
+  "category": "Languages",
+  "languages": [
+   "Romanian",
+   "German"
+  ],
+  "files": {
+   "saetze.apkg": "Sentences",
+   "verben.apkg": "Verbs"
+  }
+ },
+ "bulldo-gs/sheets-custom-function-classroom": {
+  "skip": true
+ },
+ "Caesarcph/wordfront-courses": {
+  "title": "French, English, Spanish, German A1-B1",
+  "about": "Course word lists with example sentences, with meanings in several languages.",
+  "category": "Languages",
+  "languages": [
+   "French",
+   "Spanish",
+   "German",
+   "Chinese"
+  ],
+  "files": {
+   "wordfront-fr-zh-CN.apkg": "French words, Chinese meanings",
+   "wordfront-de-de.apkg": "German words, German meanings",
+   "wordfront-de-en.apkg": "German words, English meanings",
+   "wordfront-de-es.apkg": "German words, Spanish meanings",
+   "wordfront-de-fr.apkg": "German words, French meanings",
+   "wordfront-de-zh-CN.apkg": "German words, Chinese meanings",
+   "wordfront-en-de.apkg": "English words, German meanings",
+   "wordfront-en-en.apkg": "English words, English meanings",
+   "wordfront-en-es.apkg": "English words, Spanish meanings",
+   "wordfront-en-fr.apkg": "English words, French meanings",
+   "wordfront-en-zh-CN.apkg": "English words, Chinese meanings",
+   "wordfront-es-de.apkg": "Spanish words, German meanings",
+   "wordfront-es-en.apkg": "Spanish words, English meanings",
+   "wordfront-es-es.apkg": "Spanish words, Spanish meanings"
+  }
+ },
+ "carrabre/japanese-tea-kanji-anki": {
+  "title": "Japanese tea label kanji",
+  "about": "91 cards for reading Japanese tea tins and bottles, from tea types to dates.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "japanese-tea-label-kanji.apkg": "Tea tins and bottles"
+  }
+ },
+ "cd155/collins-vocabulary": {
+  "title": "Collins star vocabulary",
+  "about": "English words graded from one to five stars, with phonetics and Chinese definitions.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "collins_1_star.apkg": "1-star words",
+   "collins_2_star.apkg": "2-star words",
+   "collins_3_star.apkg": "3-star words",
+   "collins_4_star.apkg": "4-star words",
+   "collins_5_star.apkg": "5-star words"
+  }
+ },
+ "cdavid817/agent-interview": {
+  "title": "AI agent interview questions",
+  "about": "Chinese interview questions with reference answers on AI agents and LLM applications.",
+  "category": "Programming",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "AgentInterview-%E5%AE%8C%E6%95%B4%E9%A2%98%E5%BA%93.apkg": "Full question bank",
+   "AgentInterview-%E6%A0%B8%E5%BF%83100.apkg": "Core 100 questions"
+  }
+ },
+ "chiragfalor/AnkiDecks": {
+  "title": "Chemistry and maths for JEE",
+  "about": "Inorganic chemistry facts and maths formulas aimed at India's JEE entrance exam.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "Inorganic_Chemistry_Higher_qualitative_analysis-Chirag.apkg": "Higher qualitative analysis",
+   "Inorganic_Chemistry_Qualitative_Analysis-Chirag.apkg": "Qualitative analysis",
+   "Mathematics-Chirag.apkg": "Mathematics"
+  }
+ },
+ "Chris-Robertson/anki_decks": {
+  "title": "JavaScript, React and Swedish",
+  "about": "JavaScript and React concepts, plus a handful of Swedish phrases.",
+  "category": "Programming",
+  "languages": [
+   "Swedish"
+  ],
+  "files": {
+   "Javascript__The%20Weird%20Parts.apkg": "JavaScript: the weird parts",
+   "Javascript__Wes%20Bos%20React.apkg": "React course by Wes Bos",
+   "Swedish%20phrases.apkg": "Swedish phrases"
+  }
+ },
+ "chyyran/jlpt-anki-decks": {
+  "title": "JLPT word lists N5 to N1",
+  "about": "Japanese vocabulary for each JLPT level, with readings and English meanings.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "JLPT%20N1%20Vocab.apkg": "JLPT N1",
+   "JLPT%20N2%20Vocab.apkg": "JLPT N2",
+   "JLPT%20N3%20Vocab.apkg": "JLPT N3",
+   "JLPT%20N4%20Vocab.apkg": "JLPT N4",
+   "JLPT%20N5%20Vocab.apkg": "JLPT N5"
+  }
+ },
+ "ciwga/Oxford3000_Vocab": {
+  "title": "Oxford 3000 words",
+  "about": "Core English words with definitions, translations and example sentences.",
+  "category": "English",
+  "languages": [
+   "Turkish"
+  ],
+  "files": {
+   "oxford3000_vocabulary.apkg": "Oxford 3000 vocabulary"
+  }
+ },
+ "ClemPera/n2-affixes": {
+  "title": "JLPT N2 affixes",
+  "about": "Japanese prefixes and suffixes with meanings, compounds and example sentences.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "N2_affixes.apkg": "N2 prefixes and suffixes"
+  }
+ },
+ "Climaxtologist/complete-japanese-grammar-anki": {
+  "title": "Japanese grammar, zero to classical",
+  "about": "A full grammar course with audio, in English, Italian, Spanish and Portuguese editions.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Italian",
+   "Spanish",
+   "Portuguese"
+  ],
+  "files": {
+   "Complete_Japanese_Grammar_EN_v1.1.apkg": "English edition",
+   "Gramatica_Japonesa_Completa_ES_v1.1.apkg": "Spanish edition",
+   "Complete_Japanese_Grammar_PT_v1.1.apkg": "Portuguese edition",
+   "Grammatica_giapponese_completa_v1.1.apkg": "Italian edition"
+  }
+ },
+ "Coder-Devesh-Agarwal/sanskrit-anki-decks": {
+  "title": "Sanskrit verb roots and sound groups",
+  "about": "Cards on Sanskrit dhatus, their verb forms and the pratyahara sound groups.",
+  "category": "Languages",
+  "languages": [
+   "Sanskrit"
+  ],
+  "files": {
+   "dhatu_identity_deck.apkg": "Verb roots",
+   "dhatu_identity_deck_with_full_lakar.apkg": "Verb roots with full tense forms",
+   "pratyahara_deck.apkg": "Pratyahara sound groups",
+   "pratyahara_deck_v2.apkg": "Pratyahara sound groups, version 2"
+  }
+ },
+ "coolmule0/JLPT-N5-N1-Japanese-Vocabulary-Anki": {
+  "title": "Japanese core vocabulary",
+  "about": "Japanese words for the JLPT levels with English meanings and example sentences.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "Core.Japanese.Vocabulary.Extended.apkg": "Extended word list",
+   "Core.Japanese.Vocabulary.apkg": "Core word list"
+  }
+ },
+ "cutthroat78/Branches-of-Science-Anki-Deck": {
+  "title": "Branches of science",
+  "about": "The names of the sciences listed on Wikipedia and what each one studies.",
+  "category": "Maths & science",
+  "languages": []
+ },
+ "cutthroat78/Language-Learning-Resources": {
+  "title": "Toki Pona",
+  "about": "Cards for learning Toki Pona, a small constructed language.",
+  "category": "Languages",
+  "languages": [
+   "Toki Pona"
+  ]
+ },
+ "cutthroat78/Leaving-Cert-Notes": {
+  "title": "Irish Leaving Cert revision",
+  "about": "Revision cards for the Irish Leaving Certificate, including business studies.",
+  "category": "Exams & school",
+  "languages": []
+ },
+ "cutthroat78/Old-Anki-Decks": {
+  "title": "School subjects and reference codes",
+  "about": "An older personal mix: biology, business, computing, Braille, Esperanto, French and more.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "Board%20Colours.apkg": "Board colours",
+   "Computers.apkg": "Computing",
+   "Found%20Online%201.apkg": "Collected online, part 1",
+   "International%20Code%20of%20Signals%20%28ICS%29.apkg": "International Code of Signals"
+  }
+ },
+ "CY83R-3X71NC710N/Anki-Deck-Creator": {
+  "title": "US government and civics",
+  "about": "Questions on how the United States government, Congress and courts work.",
+  "category": "History & culture",
+  "languages": [],
+  "files": {
+   "anki-deck.apkg": "Civics questions"
+  }
+ },
+ "cyberjie/anki-decks": {
+  "title": "Coding interviews and Chinese herbs",
+  "about": "A mix of programming interview questions and pictures of Chinese medicinal herbs.",
+  "category": "Other",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "awesome-list.apkg": "Curated lists",
+   "interview.apkg": "Interview questions",
+   "leetcode%E9%A2%98%E5%BA%93.apkg": "LeetCode problems",
+   "%E4%B8%AD%E8%8D%AF%E6%9D%90%E5%9B%BE%E9%9B%86.apkg": "Chinese medicinal herbs in pictures"
+  }
+ },
+ "daniel-vera-g/anki-markdown-decks": {
+  "title": "Capitals of Europe and South America",
+  "about": "Match each European and South American country with its capital city.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "europe.apkg": "European capitals",
+   "south-america.apkg": "South American capitals"
+  }
+ },
+ "danielpassy/Translang-Deck": {
+  "skip": true
+ },
+ "darigovresearch/Hugging-Face-Transformers-Glossary-Flashcards": {
+  "title": "Transformers glossary",
+  "about": "Terms from the Hugging Face Transformers glossary, such as attention masks.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Hugging%20Face%20Transformers%20Glossary%20%28Darigov%20Decks%29.apkg": "Hugging Face terms"
+  }
+ },
+ "deepabjoshi/anki_decks": {
+  "title": "Maths for machine learning",
+  "about": "Cards on mathematics, machine learning and data science, plus a general set.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "decks.apkg": "General collection",
+   "math_ml_data_science.apkg": "Maths, ML and data science"
+  }
+ },
+ "Deniz1923/hsk1-deck": {
+  "title": "HSK 3.0 level 1",
+  "about": "Beginner Mandarin vocabulary, grammar and tone drills with audio.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ]
+ },
+ "dileivas/DAnki": {
+  "title": "German words from books",
+  "about": "German words with their sentences and translations into English, Portuguese or Chinese.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "not_from_kindle.apkg": "Words with Chinese translations",
+   "sherlock_en.apkg": "Sherlock in German to English",
+   "sherlock_pt.apkg": "Sherlock in German to Portuguese"
+  }
+ },
+ "dithom02/anki-decks": {
+  "title": "Logical fallacies",
+  "about": "Cards on common errors in reasoning and argument.",
+  "category": "Other",
+  "languages": []
+ },
+ "divelux/sauna-words-flashcards": {
+  "title": "Sauna words in 25 languages",
+  "about": "145 terms about sauna and bathing culture across 25 languages.",
+  "category": "Languages",
+  "languages": [],
+  "files": {
+   "sauna-words.apkg": "Bathing terms"
+  }
+ },
+ "docmarionum1/london-tube-anki-deck": {
+  "title": "London Underground map",
+  "about": "The stations of each London Tube line and the order in which they come.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "london_transport.apkg": "Tube network"
+  }
+ },
+ "domenic/menu-foods-deck": {
+  "title": "Food names on menus",
+  "about": "Names of dishes and foods, to help read restaurant menus.",
+  "category": "Other",
+  "languages": []
+ },
+ "donmerendolo/anki-carnet-conducir": {
+  "title": "Spanish driving theory test",
+  "about": "Practice for the theory exam of the A1, B and D driving licences in Spain.",
+  "category": "Exams & school",
+  "languages": [
+   "Spanish"
+  ],
+  "files": {
+   "Carnet.B.apkg": "Licence B (car)",
+   "Carnet.A1.apkg": "Licence A1 (motorcycle)",
+   "Carnet.D.apkg": "Licence D (bus)"
+  }
+ },
+ "dshamanthreddy/lpic-1-anki-flashcards": {
+  "title": "Linux administration: LPIC-1",
+  "about": "Cards for exams 101 and 102 of the Linux Professional Institute's LPIC-1 certificate.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "LPIC-1.apkg": "Exams 101 and 102"
+  }
+ },
+ "Dynablade01/Driving-License-Anki-Card": {
+  "title": "Shanghai driving theory test",
+  "about": "Chinese questions for Shanghai's first driving exam, plus a few sample history items.",
+  "category": "Exams & school",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "%E9%80%89%E6%8B%A9%E9%A2%98%E7%A4%BA%E4%BE%8B%E7%89%8C%E7%BB%84-3.12.apkg": "Sample multiple-choice items",
+   "%E9%A9%BE%E8%80%83%E4%B8%8A%E6%B5%B7.apkg": "Shanghai driving questions"
+  }
+ },
+ "ebisLab/interactive-coding-challenges": {
+  "title": "Coding interview challenges",
+  "about": "Programming problems with constraints and solutions, prepared by Donne Martin.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Coding.apkg": "Coding challenges"
+  }
+ },
+ "ecator/anki-decks-japanese-level8": {
+  "title": "Japanese major exam, level 8",
+  "about": "Mistakes, idioms, literature and vocabulary for China's top Japanese-major exam.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "%E6%97%A5%E6%9C%AC%E8%AA%9E__%E5%85%AB%E7%B4%9A%E3%83%9F%E3%82%B9%E3%83%8E%E3%83%BC%E3%83%88.apkg": "Mistake notes",
+   "%E6%97%A5%E6%9C%AC%E8%AA%9E__%E5%85%AB%E7%B4%9A%E6%85%A3%E7%94%A8%E8%AA%9E.apkg": "Idioms",
+   "%E6%97%A5%E6%9C%AC%E8%AA%9E__%E5%85%AB%E7%B4%9A%E6%96%87%E5%AD%A6%E7%9F%A5%E8%AD%98.apkg": "Literature knowledge",
+   "%E6%97%A5%E6%9C%AC%E8%AA%9E__%E5%85%AB%E7%B4%9A%E8%AA%9E%E5%BD%99.apkg": "Vocabulary"
+  }
+ },
+ "ecator/anki-decks-n1-sentaku": {
+  "title": "JLPT N1 multiple-choice questions",
+  "about": "A collection of multiple-choice practice questions for the JLPT N1 exam.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "%E6%97%A5%E6%9C%AC%E8%AA%9EN1%E9%81%B8%E6%8A%9E%E5%95%8F%E9%A1%8C%E9%9B%86.apkg": "N1 question bank"
+  }
+ },
+ "Ecattea/COCA-English-Anki-Deck": {
+  "title": "High-frequency English words",
+  "about": "Common English words from the COCA ranking, defined and illustrated in English only.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "COCA-English.apkg": "COCA top 5,000 lemmas"
+  }
+ },
+ "edoreld/learning-with-texts": {
+  "skip": true
+ },
+ "eindiran/anki-decks": {
+  "title": "Electronics, Morse and alphabets",
+  "about": "Component symbols, Greek letters, Morse code and the NATO spelling alphabet.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "Electronic_Component_Symbols.apkg": "Electronic component symbols",
+   "Electronics.apkg": "Electronics",
+   "Greek-Alphabet.apkg": "Greek alphabet",
+   "IEEE-Reference-Designators.apkg": "IEEE reference designators",
+   "Morse-Code.apkg": "Morse code",
+   "NATO-Phonetic-Alphabet.apkg": "NATO phonetic alphabet"
+  }
+ },
+ "elkueb/ankibh": {
+  "skip": true
+ },
+ "envico801/AI-102-Azure-AI-Engineer-Associate": {
+  "title": "Azure AI Engineer (AI-102)",
+  "about": "Unfinished study cards for Microsoft's Azure AI Engineer Associate certification.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Programming__Cloud__Azure__MAAEA%20-%20Azure%20ai%20engineer%20associate%20-%20microsoft%20learn.apkg": "AI-102 study cards"
+  }
+ },
+ "envico801/anki-javascript-regular-expressions": {
+  "title": "JavaScript regular expressions",
+  "about": "How to write regular expressions, based on Mozilla's documentation.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Javascript__Regular%20expressions__AJREM%20-%20Anki%20javascript%20regular%20expressions%20-%20mozilla.apkg": "Regular expression syntax"
+  }
+ },
+ "envico801/GitHub-Advanced-Security": {
+  "title": "GitHub Advanced Security (GH-500)",
+  "about": "Unfinished study cards on code scanning and GitHub's security features.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "GitHub__Advanced%20Security%20%28GHAS%29__MGAS%20-%20Github%20advanced%20security%20-%20microsoft%20learn.apkg": "GH-500 study cards"
+  }
+ },
+ "envico801/Learn-Algorithms-in-One-Week": {
+  "title": "Basic algorithms and Big O",
+  "about": "Recursion, binary search, data structures and Big O from a one-week course.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Javascript__Interview__ALAIO%20-%20Learn%20algorithms%20in%20one%20week%20-%20alvin%20zablan.apkg": "Algorithms in one week"
+  }
+ },
+ "envico801/Master-the-Coding-Interview-Data-Structures-Algorithms": {
+  "title": "Data structures and algorithms",
+  "about": "Unfinished cards from Andrei Neagoie's coding interview course.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Javascript__Interview__ADSA%20-%20Master%20the%20coding%20interview%20data%20structures%20algorithms%20-%20andrei%20neagoie.apkg": "Coding interview course"
+  }
+ },
+ "envico801/Neetcode-150-and-Blind-75": {
+  "title": "Coding interview patterns",
+  "about": "LeetCode practice problems and quizzes from the NeetCode 150 and Blind 75 lists.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Data%20Structures%20and%20Algorithms__Leetcode__MNAB%20-%20Neetcode%20150%20and%20blind%2075%20-%20multi-author.apkg": "NeetCode 150 and Blind 75",
+   "Leetcode__Neetcode%20150__Arrays%20and%20Hashing__Easy__Contains%20Duplicate.apkg": "Contains duplicate quiz"
+  }
+ },
+ "envico801/The-Node-js-bible-become-a-backend-expert": {
+  "title": "Node.js backend concepts",
+  "about": "Questions on Node.js backend development, such as callbacks and asynchronous code.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Javascript__Node__MTNBB%20-%20The%20node%20js%20bible%20become%20a%20backend%20expert%20-%20marluan%20espiritusanto.apkg": "Node.js course notes"
+  }
+ },
+ "ernestyu/ainotepro-recipes": {
+  "title": "Active English practice",
+  "about": "A set for actively practising English, from AI-assisted study recipes.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "Active-English.apkg": "Active English"
+  }
+ },
+ "eshrh/kannada_anki_deck": {
+  "title": "Kannada vocabulary",
+  "about": "A large set of vocabulary cards for learning the Kannada language.",
+  "category": "Languages",
+  "languages": [
+   "Kannada"
+  ],
+  "files": {
+   "output.apkg": "Kannada words"
+  }
+ },
+ "EsiSeraj/robot-learning-fieldbook": {
+  "title": "Robot learning",
+  "about": "Cards and drills from a field guide on how robots learn, with mechanisms and code.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "DeepMindPrep.apkg": "DeepMind preparation"
+  }
+ },
+ "ExecuteOrd66/spoonfed-chinese-enhanced": {
+  "title": "Spoonfed Chinese sentences",
+  "about": "Chinese sentences with restored audio, tone sandhi marks and grammar notes.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "Spoonfed_Chinese_Enhanced_Audio.apkg": "Enhanced audio edition"
+  }
+ },
+ "fank/anki-deutsch-japanisch": {
+  "title": "German for Japanese speakers",
+  "about": "German words for levels A1 to B2, verbs and the Germany test, with Japanese.",
+  "category": "Languages",
+  "languages": [
+   "German",
+   "Japanese"
+  ],
+  "files": {
+   "deutsch_a1_japanisch.apkg": "A1 words",
+   "deutsch_a2_japanisch.apkg": "A2 words",
+   "deutsch_b2_japanisch.apkg": "B2 words",
+   "deutsch_b1_japanisch.apkg": "B1 words",
+   "deutsch_praeteritum_japanisch.apkg": "Simple past forms",
+   "deutsch_verben_japanisch.apkg": "Verbs",
+   "leben_in_deutschland.apkg": "Life in Germany test"
+  }
+ },
+ "FeeChain/maidcafe": {
+  "title": "Everyday English words with a cafe theme",
+  "about": "English words with Chinese meanings and example sentences.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "maidcafe-window-seat.apkg": "Window seat words"
+  }
+ },
+ "fenymufyd/learn-javanese-word-frequency": {
+  "title": "Javanese words and script",
+  "about": "Frequent Javanese words with Indonesian meanings, and the Javanese script.",
+  "category": "Languages",
+  "languages": [
+   "Javanese",
+   "Indonesian"
+  ],
+  "files": {
+   "Javanese-Indonesian.2500.words.by.frequency.basa.Jawa.apkg": "2,500 frequent words",
+   "Javanese.Script.Hanacaraka_Aksara.Jawa.-.Aksara.Nusantara.apkg": "Javanese script (Hanacaraka)"
+  }
+ },
+ "flash-cards/flash": {
+  "skip": true
+ },
+ "footholdindex/cwi-practice-questions": {
+  "title": "Welding inspector practice questions",
+  "about": "Free CWI Part A practice questions with answers, plus welding symbol drawings.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "cwi-part-a-anki.apkg": "CWI Part A practice"
+  }
+ },
+ "gbrlpzz/german-pareto-deck": {
+  "title": "German frequent words in sentences",
+  "about": "The most frequent German words, practised inside common sentence patterns.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ]
+ },
+ "goodspeed2011/scenewords": {
+  "title": "Illustrated English for work and life",
+  "about": "600 English words with pictures, US audio and definitions in five other languages.",
+  "category": "English",
+  "languages": [
+   "Japanese",
+   "Korean",
+   "Chinese",
+   "Spanish",
+   "Vietnamese"
+  ],
+  "files": {
+   "scenewords-ja.apkg": "With Japanese",
+   "scenewords-ko.apkg": "With Korean",
+   "scenewords-zh.apkg": "With Chinese",
+   "scenewords-en.apkg": "English only",
+   "scenewords-es.apkg": "With Spanish",
+   "scenewords-vi.apkg": "With Vietnamese"
+  }
+ },
+ "hartblanc/anki-uk-geography": {
+  "title": "UK counties, regions and cities",
+  "about": "The administrative geography of the United Kingdom: which city lies in which county.",
+  "category": "Geography",
+  "languages": []
+ },
+ "hdickie/SJCC_Anatomy_Anki_Decks": {
+  "title": "Anatomy exam revision",
+  "about": "Cards for revising an anatomy course exam.",
+  "category": "Medicine",
+  "languages": [],
+  "files": {
+   "Anatomy%20Exam%203.apkg": "Anatomy exam 3"
+  }
+ },
+ "HiveMinds/Memorisation-Anki-course-decks": {
+  "title": "Planetary science and game theory",
+  "about": "University course cards on planetary science and on multi-agent game theory.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "AE4890-11%20Planetary%20Sciences%20I_Constants.apkg": "Planetary science: constants",
+   "AE4890-11%20Planetary%20Sciences%20I_Equation_parameters.apkg": "Planetary science: equation terms",
+   "AE4890-11%20Planetary%20Sciences%20I_Equations.apkg": "Planetary science: equations",
+   "AE4890-11%20Planetary%20Sciences%20I_Exoplanets.apkg": "Planetary science: exoplanets",
+   "AE4890-11%20Planetary%20Sciences%20I_Volcanism.apkg": "Planetary science: volcanism",
+   "Representation%20%26%20Interaction_%20Multi-agent_%20Game-theory%20p1-2_5.apkg": "Multi-agent game theory, parts 1-2",
+   "Representation%20%26%20Interaction_%20Multi-agent_%20Game-theory%20p3_5_%20Formalisation.apkg": "Multi-agent game theory: formalisation"
+  }
+ },
+ "hkp/design-vocabulary-anki": {
+  "title": "Design vocabulary",
+  "about": "Precise design terms and how to use them when giving instructions to AI.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "design-vocabulary-articulation.apkg": "Design terms for prompting AI"
+  }
+ },
+ "hollamad/gregmat_vocab": {
+  "title": "GregMat vocabulary with synonyms",
+  "about": "English words from the GregMat vocabulary list, each with its synonyms.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "gregMat.Vocab.apkg": "GregMat word list"
+  }
+ },
+ "huandney/Anki-Cloze-Interactive": {
+  "skip": true
+ },
+ "huangzhenghz/Anki-IELTS": {
+  "title": "IELTS word list",
+  "about": "English vocabulary list for the IELTS language exam.",
+  "category": "English",
+  "languages": []
+ },
+ "HurleyWong/Computer-English-Words": {
+  "title": "English computing terms",
+  "about": "English computer science terminology with Chinese translations.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ]
+ },
+ "hydrogen2oxygen/ankiDecksTools": {
+  "title": "Russian vocabulary",
+  "about": "A set of cards for learning Russian words.",
+  "category": "Languages",
+  "languages": [
+   "Russian"
+  ],
+  "files": {
+   "russian_deck.apkg": "Russian words"
+  }
+ },
+ "iamlaggingsobad/zhantai": {
+  "title": "Taiwan Mandarin, books 1 to 6",
+  "about": "Traditional characters with pinyin and English, following the six ACICC books.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "ACICC_Book1.apkg": "ACICC book 1",
+   "ACICC_Book2.apkg": "ACICC book 2",
+   "ACICC_Book3.apkg": "ACICC book 3",
+   "ACICC_Book4.apkg": "ACICC book 4",
+   "ACICC_Book5.apkg": "ACICC book 5",
+   "ACICC_Book6.apkg": "ACICC book 6"
+  }
+ },
+ "iggykimi/anki-catala-actiu": {
+  "title": "Catalan for Spanish speakers",
+  "about": "Vocabulary, false friends, verbs and weak pronouns, studied from Spanish.",
+  "category": "Languages",
+  "languages": [
+   "Catalan",
+   "Spanish"
+  ]
+ },
+ "ikkz/anki-eco": {
+  "skip": true
+ },
+ "ImGajeed76/tango": {
+  "title": "Japanese words with audio",
+  "about": "Japanese vocabulary with text-to-speech audio and example sentences.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ]
+ },
+ "iperx/hungarian-1000-verbs": {
+  "title": "Hungarian top 1000 verbs",
+  "about": "Frequent Hungarian verbs with examples and audio, translated into English or Russian.",
+  "category": "Languages",
+  "languages": [
+   "Hungarian"
+  ],
+  "files": {
+   "hu_verbs_1000_en.apkg": "With English",
+   "hu_verbs_1000_ru.apkg": "With Russian"
+  }
+ },
+ "ironsnake-change/-Anki-Modern-Spanish-for-Chinese-Learners-Anki-Decks-": {
+  "title": "Modern Spanish for Chinese speakers",
+  "about": "Vocabulary, grammar and verb forms from the Modern Spanish textbooks, explained in Chinese.",
+  "category": "Languages",
+  "languages": [
+   "Spanish",
+   "Chinese"
+  ],
+  "files": {
+   "01-1_%E7%8E%B0%E8%A5%BF%E8%AF%8D%E6%B1%87_%E7%AC%AC1%E5%86%8C.apkg": "Vocabulary, book 1",
+   "01-2_%E7%8E%B0%E8%A5%BF%E8%AF%8D%E6%B1%87_%E7%AC%AC2%E5%86%8C.apkg": "Vocabulary, book 2",
+   "01-3_%E7%8E%B0%E8%A5%BF%E8%AF%8D%E6%B1%87_%E7%AC%AC3%E5%86%8C.apkg": "Vocabulary, book 3",
+   "01-4_%E7%8E%B0%E8%A5%BF%E8%AF%8D%E6%B1%87_%E7%AC%AC4%E5%86%8C.apkg": "Vocabulary, book 4",
+   "02_%E7%8E%B0%E8%A5%BF%E5%8E%9F%E5%AD%90%E8%AF%AD%E6%B3%95%E4%B8%8E%E8%BE%A8%E6%9E%90.apkg": "Grammar and usage",
+   "03_%E7%8E%B0%E8%A5%BF%E5%8A%A8%E8%AF%8D%E5%8F%98%E4%BD%8D%E4%B8%8E%E8%AF%AD%E5%BC%8F.apkg": "Verb conjugation and moods",
+   "04_%E4%B8%93%E5%9B%9B%E4%B8%8EDELE_B2%E6%A1%A5%E6%8E%A5%E4%B8%93%E9%A1%B9.apkg": "TEM-4 and DELE B2 bridge"
+  }
+ },
+ "iskoldt-X/ankidkdeck": {
+  "title": "3,000 core Danish words",
+  "about": "Danish words with IPA, audio, definitions and set phrases, translated into several languages.",
+  "category": "Languages",
+  "languages": [
+   "Danish",
+   "Chinese",
+   "German",
+   "Spanish"
+  ],
+  "files": {
+   "DDO_Danish_Frequency_Deck_English.apkg": "Danish with English",
+   "DDO_Danish_Frequency_Deck_Chinese.apkg": "Danish with Chinese",
+   "DDO_Danish_Frequency_Deck_German.apkg": "Danish with German",
+   "DDO_Danish_Frequency_Deck_Spanish.apkg": "Danish with Spanish"
+  }
+ },
+ "iwsfutcmd/SJLC_Cantonese_Anki_Decks": {
+  "title": "Cantonese course, level 1",
+  "about": "Cards for the first level of the SJLC Cantonese course.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "SJLC.Cantonese.1.apkg": "Course level 1"
+  }
+ },
+ "jack-willturner/deck-gen": {
+  "title": "French from TV subtitles",
+  "about": "Frequent French words and lines from a TV episode, with English translations.",
+  "category": "Languages",
+  "languages": [
+   "French"
+  ],
+  "files": {
+   "marseilles_ep1.apkg": "Marseilles, episode 1"
+  }
+ },
+ "jacmoe/wkanki": {
+  "title": "Wang-Krogdahl shorthand",
+  "about": "The alphabet, prefixes, endings and abbreviations of a Norwegian shorthand system.",
+  "category": "Other",
+  "languages": [
+   "Norwegian"
+  ],
+  "files": {
+   "WK-Forkortelser.apkg": "Abbreviations",
+   "WK-Endelser-Omvendt.apkg": "Endings, reversed",
+   "WK-Forstavelser.apkg": "Prefixes",
+   "WK-Alfabet.apkg": "Alphabet",
+   "WK-Alfabet-Omvendt.apkg": "Alphabet, reversed",
+   "WK-Endelser.apkg": "Endings",
+   "WK-Forkortelser-Omvendt.apkg": "Abbreviations, reversed",
+   "WK-Forstavelser-Omvendt.apkg": "Prefixes, reversed"
+  }
+ },
+ "jamsinclair/open-anki-jlpt-decks": {
+  "title": "JLPT vocabulary by level",
+  "about": "Japanese words for the levels N5 to N1, with readings and English meanings.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "open-anki-jlpt-n5-deck-v0.3.0.apkg": "JLPT N5",
+   "open-anki-jlpt-n3-deck-v0.3.0.apkg": "JLPT N3",
+   "open-anki-jlpt-n1-deck-v0.3.0.apkg": "JLPT N1",
+   "open-anki-jlpt-n4-deck-v0.3.0.apkg": "JLPT N4",
+   "open-anki-jlpt-n2-deck-v0.3.0.apkg": "JLPT N2"
+  }
+ },
+ "JASchilz/Ham2Anki": {
+  "skip": true
+ },
+ "jasonhaak/is-uni-muenster-flashcards": {
+  "title": "Information systems master's courses",
+  "about": "Lecture and exam cards for a Münster master's degree, in German and English.",
+  "category": "Exams & school",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "MDB2-WS-25-26-de.apkg": "MDB2, winter 2025/26 (German)",
+   "MDB4-WS-25-26-de.apkg": "MDB4, winter 2025/26 (German)",
+   "MDB4-WS-25-26-en.apkg": "MDB4, winter 2025/26 (English)",
+   "BPM1-WS-25-26-de.apkg": "BPM1, winter 2025/26 (German)",
+   "BPM1-WS-25-26-en.apkg": "BPM1, winter 2025/26 (English)",
+   "BPM3-SS-25-de.apkg": "BPM3, summer 2025 (German)",
+   "BPM3-SS-25-en.apkg": "BPM3, summer 2025 (English)",
+   "ENT2-WS-25-26-de.apkg": "ENT2, winter 2025/26 (German)",
+   "ENT2-WS-25-26-en.apkg": "ENT2, winter 2025/26 (English)",
+   "MDB1-WS-25-26-de.apkg": "MDB1, winter 2025/26 (German)",
+   "MDB1-WS-25-26-en.apkg": "MDB1, winter 2025/26 (English)",
+   "MDB2-WS-25-26-en.apkg": "MDB2, winter 2025/26 (English)",
+   "MDB3-SS-25-de.apkg": "MDB3, summer 2025 (German)",
+   "MDB3-SS-25-en.apkg": "MDB3, summer 2025 (English)"
+  }
+ },
+ "jasonhaak/wi-uni-muenster-flashcards": {
+  "title": "Business informatics bachelor's courses",
+  "about": "Lecture and exam cards on business, statistics and computing, in German.",
+  "category": "Exams & school",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "BWL2-SS-23.apkg": "Business administration 2, 2023",
+   "QM4-SS-24.apkg": "Quantitative methods 4, 2024",
+   "QM4-SS-24-Additional-Math.apkg": "Quantitative methods 4: extra maths",
+   "INFO2-SS-23.apkg": "Computer science 2, 2023",
+   "QM4-SS-24-Additional-R.apkg": "Quantitative methods 4: extra R",
+   "BWL4-WS-22-23.apkg": "Business administration 4, 2022/23",
+   "BWL1-WS-22-23.apkg": "Business administration 1, 2022/23",
+   "WI6-WS-22-23.apkg": "Business informatics 6, 2022/23",
+   "VWL-WS-22-23.apkg": "Economics, 2022/23",
+   "BWL3-WS-23-24.apkg": "Business administration 3, 2023/24"
+  }
+ },
+ "jay-pee/Anki-Chinese-Radicals-Deck-Plus": {
+  "title": "Chinese radicals",
+  "about": "The radicals of Chinese characters with pinyin, meanings, examples and stroke order.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ]
+ },
+ "jay-pee/BoyaChinese_Elementary_II_Vocabulary_List": {
+  "title": "BoyaChinese Elementary II words",
+  "about": "Vocabulary from the Chinese textbook BoyaChinese Elementary II.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ]
+ },
+ "jaybird1291/anki-grammaire-japonaise-fr": {
+  "title": "Japanese grammar N5 to N1 in French",
+  "about": "831 Japanese grammar points for the JLPT levels N5 to N1, explained in French.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "French"
+  ],
+  "files": {
+   "Grammaire_japonaise_JLPT_N5_-_N1_-_Francais.apkg": "JLPT grammar N5-N1"
+  }
+ },
+ "joaquinmurcia/anki-decks-uam-dgiim": {
+  "title": "University maths and computing",
+  "about": "Numerical methods, probability, Galois theory, topology and complex analysis.",
+  "category": "Maths & science",
+  "languages": [
+   "Spanish"
+  ],
+  "files": {
+   "C%C3%A1lculo%20num%C3%A9rico.apkg": "Numerical analysis",
+   "Prob%20I%20y%20Prob%20II.apkg": "Probability I and II",
+   "Probabilidad%20I.apkg": "Probability I",
+   "Teor%C3%ADa%20de%20Galois.apkg": "Galois theory",
+   "TIM.apkg": "TIM",
+   "Topolog%C3%ADa.apkg": "Topology",
+   "Variable%20Compleja.apkg": "Complex analysis"
+  }
+ },
+ "jupsh/anki-ap-physics-1": {
+  "title": "AP Physics 1",
+  "about": "Cards with diagrams following the College Board AP Physics 1 framework.",
+  "category": "Maths & science",
+  "languages": []
+ },
+ "jupsh/anki-physical-geography": {
+  "title": "Rivers, mountains, deserts and lakes",
+  "about": "World physical geography, made as a companion to Ultimate Geography.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "Physical_Geography.apkg": "World physical features"
+  }
+ },
+ "jupsh/anki-word-roots": {
+  "title": "Greek and Latin word roots",
+  "about": "Roots, prefixes and suffixes, including medical ones, ordered by usefulness.",
+  "category": "Languages",
+  "languages": [
+   "Greek",
+   "Latin"
+  ]
+ },
+ "k1ng440/minna-no-nihongo-anki": {
+  "title": "Minna no Nihongo vocabulary",
+  "about": "Words from Minna no Nihongo I and II with audio, pitch accent and stroke order.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "MinnaNoNihongo_Vocab.apkg": "Books I and II vocabulary"
+  }
+ },
+ "kaikesvieira/AnkiDecks": {
+  "title": "AWS cloud and Tableau certificates",
+  "about": "Revision for AWS Cloud Practitioner and Tableau Desktop Specialist.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Deck_AWS_Cloud_Practitioner.apkg": "AWS Cloud Practitioner",
+   "Deck_TableauDesktopSpecialist.apkg": "Tableau Desktop Specialist"
+  }
+ },
+ "KawaiiFiveO/moomin-anki": {
+  "title": "Languages through Snufkin's game",
+  "about": "Melody of Moominvalley text in French, German, Spanish, Finnish or Japanese.",
+  "category": "Languages",
+  "languages": [
+   "French",
+   "German",
+   "Spanish",
+   "Finnish",
+   "Japanese"
+  ],
+  "files": {
+   "fr_en.Snufkin_.Melody.of.Moominvalley.apkg": "French with English",
+   "de_en.Snufkin_.Melody.of.Moominvalley.apkg": "German with English",
+   "es-419_en.Snufkin_.Melody.of.Moominvalley.apkg": "Latin American Spanish with English",
+   "fi_en.Snufkin_.Melody.of.Moominvalley.apkg": "Finnish with English",
+   "ja_en.Snufkin_.Melody.of.Moominvalley.apkg": "Japanese with English"
+  }
+ },
+ "kedarmhaswade/my-anki-decks": {
+  "title": "Spanish, English, Sanskrit and Go",
+  "about": "A mixed collection covering languages and the Uber Go programming style.",
+  "category": "Other",
+  "languages": [
+   "Spanish",
+   "Sanskrit"
+  ],
+  "files": {
+   "all-decks.apkg": "Complete collection",
+   "collection.apkg": "Collection backup",
+   "simple-spanish-w-audio.colpkg.apkg": "Simple Spanish with audio",
+   "spoken-languages-pc-2-dec-21.apkg": "Spoken languages",
+   "spoken-languages__english__Vocab__2023.apkg": "English vocabulary 2023",
+   "spoken-languages__samskritam-parichaya_kedar.apkg": "Introduction to Sanskrit",
+   "Uber-Go.apkg": "Uber Go style"
+  }
+ },
+ "kisaragi-hiu/thai-anki-decks": {
+  "title": "Thai numbers and vowels",
+  "about": "Cards for learning Thai numbers and vowel signs.",
+  "category": "Languages",
+  "languages": [
+   "Thai"
+  ],
+  "files": {
+   "thai-numbers.apkg": "Numbers",
+   "thai-vowels.apkg": "Vowels"
+  }
+ },
+ "kremlin-showers/Anki-Decks": {
+  "title": "Biology and JEE preparation",
+  "about": "Indian entrance exam revision, including biology for the KVPY test.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "Biology%20%28KVPY%20SA%29.apkg": "Biology (KVPY SA)",
+   "JEE.apkg": "JEE"
+  }
+ },
+ "krmanik/Anki-xiehanzi": {
+  "title": "Chinese words and handwriting",
+  "about": "Mandarin vocabulary with audio and stroke-by-stroke writing practice for HSK words.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "Anki-xiehanzi-New-HSK-2025.apkg": "HSK 3.0 (2025)",
+   "Anki-xiehanzi-Old-HSK-2012.apkg": "HSK 2.0 (2012)"
+  }
+ },
+ "krmanik/Write-Kanji": {
+  "title": "Kanji writing practice",
+  "about": "Kanji with stroke-order drawing, on and kun readings and English meanings.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "Write.Kanji.apkg": "Write kanji"
+  }
+ },
+ "kyle-ip/anki-decks": {
+  "title": "IELTS phrases and writing points",
+  "about": "IELTS word chunks and a quick reference of useful sentences, for Chinese speakers.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "ByteDancers%27s%20%E5%8A%9F%E8%83%BD%E5%8F%A5%E7%9F%A5%E8%AF%86%E7%82%B9%E9%80%9F%E6%9F%A5%E8%A1%A8.apkg": "ByteDancers functional sentence reference",
+   "%E9%A1%BE%E5%AE%B6%E5%8C%97%E6%89%8B%E6%8A%8A%E6%89%8B%E6%95%99%E4%BD%A0%E9%9B%85%E6%80%9D%E8%AF%8D%E4%BC%99.apkg": "IELTS word chunks by Gu Jiabei"
+  }
+ },
+ "L-M-Sherlock/markdown2anki": {
+  "skip": true
+ },
+ "lardahle/russian-anki-astronaut-prep": {
+  "title": "Russian for astronaut candidates",
+  "about": "Over 9,800 Russian notes with audio, built to prepare for astronaut selection.",
+  "category": "Languages",
+  "languages": [
+   "Russian"
+  ],
+  "files": {
+   "russian-master-astronaut-prep.apkg": "Master vocabulary"
+  }
+ },
+ "leandre-hl/deck-anki-prepa-mp2i-mpi": {
+  "title": "French prépa maths, physics, computing",
+  "about": "MP2I and MPI cards for French engineering entrance exams, in French.",
+  "category": "Exams & school",
+  "languages": [
+   "French"
+  ],
+  "files": {
+   "chimie.apkg": "Chemistry",
+   "fran%C3%A7ais.apkg": "French and literature",
+   "info.apkg": "Computer science",
+   "maths.apkg": "Mathematics",
+   "physique.apkg": "Physics"
+  }
+ },
+ "lee-thomp/gothic-introduction-anki-decks": {
+  "title": "Gothic language and script",
+  "about": "Exercises and tables from Lambdin's introduction to the Gothic language.",
+  "category": "Languages",
+  "languages": [
+   "Gothic"
+  ],
+  "files": {
+   "Gothic-Script.apkg": "Gothic alphabet",
+   "Gothic.apkg": "Vocabulary and grammar"
+  }
+ },
+ "lethargistic/bedwars-jp": {
+  "title": "Japanese from Minecraft Bedwars",
+  "about": "Sentences and words seen in the Bedwars game, with readings and English.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "bwjp-1-0-1.apkg": "Bedwars phrases"
+  }
+ },
+ "leyafo/Macmillan7500": {
+  "title": "Macmillan core English words",
+  "about": "Common English words from the Macmillan red word list, with dictionary entries.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "Macmillan7500.apkg": "Macmillan 7,500 words"
+  }
+ },
+ "limijd/myAnkiDecks": {
+  "title": "Chinese characters and place names",
+  "about": "Frequent characters, school Chinese, Chinese cities and the 50 US states.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "US50states_%E7%BE%8E%E5%9B%BD50%E5%B7%9E.apkg": "The 50 US states",
+   "%E4%B8%AD%E5%9B%BD%E7%9C%81%E5%B8%82%E7%89%8C%E7%BB%84%E5%8C%85.apkg": "Chinese provinces and cities",
+   "%E9%A9%AC%E7%AB%8B%E5%B9%B3%E4%B8%AD%E6%96%87__%E9%A9%AC%E7%AB%8B%E5%B9%B31%E5%B9%B4%E7%BA%A7.apkg": "Maliping Chinese, grade 1",
+   "%E9%A9%AC%E7%AB%8B%E5%B9%B3%E4%B8%AD%E6%96%87__%E9%A9%AC%E7%AB%8B%E5%B9%B32%E5%B9%B4%E7%BA%A7.apkg": "Maliping Chinese, grade 2",
+   "%E9%A9%AC%E7%AB%8B%E5%B9%B3%E4%B8%AD%E6%96%87__%E9%A9%AC%E7%AB%8B%E5%B9%B33%E5%B9%B4%E7%BA%A7.apkg": "Maliping Chinese, grade 3",
+   "%E9%A9%AC%E7%AB%8B%E5%B9%B3%E4%B8%AD%E6%96%87__%E9%A9%AC%E7%AB%8B%E5%B9%B34%E5%B9%B4%E7%BA%A7.apkg": "Maliping Chinese, grade 4",
+   "%E9%AB%98%E9%A2%91%E6%B1%89%E5%AD%971000.apkg": "Top 1,000 characters",
+   "%E9%AB%98%E9%A2%91%E6%B1%89%E5%AD%97140.apkg": "Top 140 characters",
+   "%E9%AB%98%E9%A2%91%E6%B1%89%E5%AD%97140%E5%8F%8A%E6%89%A9%E5%B1%95.apkg": "Top 140 characters, extended",
+   "%E9%AB%98%E9%A2%91%E6%B1%89%E5%AD%97500.apkg": "Top 500 characters",
+   "%E9%AB%98%E9%A2%91%E6%B1%89%E5%AD%97500%E5%8F%8A%E6%89%A9%E5%B1%95.apkg": "Top 500 characters, extended"
+  }
+ },
+ "lin-says/everyday-english-conversations": {
+  "title": "Everyday English conversation phrases",
+  "about": "Key phrases from everyday English conversations, with translations into other languages.",
+  "category": "English",
+  "languages": [
+   "Chinese",
+   "Spanish",
+   "Indonesian",
+   "Japanese",
+   "Portuguese",
+   "Vietnamese"
+  ],
+  "files": {
+   "cet-kaoyan-words.zh.apkg": "Chinese university exam words",
+   "everyday-english-key-phrases.es.apkg": "Key phrases with Spanish",
+   "everyday-english-key-phrases.id.apkg": "Key phrases with Indonesian",
+   "everyday-english-key-phrases.ja.apkg": "Key phrases with Japanese",
+   "everyday-english-key-phrases.pt.apkg": "Key phrases with Portuguese",
+   "everyday-english-key-phrases.vi.apkg": "Key phrases with Vietnamese",
+   "everyday-english-key-phrases.zh-Hant.apkg": "Key phrases with traditional Chinese",
+   "everyday-english-key-phrases.zh.apkg": "Key phrases with simplified Chinese"
+  }
+ },
+ "llmsresearch/llm-flashcards": {
+  "title": "Large language models",
+  "about": "Visual cards on how large language models work, from tokenization to deployment.",
+  "category": "Programming",
+  "languages": []
+ },
+ "Lolo280374/openAnki": {
+  "skip": true
+ },
+ "lsg551/anki-wege-zu-cicero": {
+  "title": "Latin with Wege zu Cicero",
+  "about": "Cards for the first-year Latin textbook and course, in German.",
+  "category": "Languages",
+  "languages": [
+   "Latin",
+   "German"
+  ]
+ },
+ "LucK1Y/uzh_anki_decks": {
+  "title": "Computer science master's courses",
+  "about": "University cards on AI, security, language processing, software and weather systems.",
+  "category": "Exams & school",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "ATAI.apkg": "Advanced topics in AI",
+   "CNSP.apkg": "Computer networks and security",
+   "ETH_WetterSysteme.apkg": "ETH weather systems",
+   "Information%20Management.apkg": "Information management",
+   "ML4NLP.apkg": "Machine learning for language",
+   "Object-Oriented%20Software%20Development.apkg": "Object-oriented development",
+   "UZH_OEC_IFI_B_FOC_2023.apkg": "Foundations of computing",
+   "UZH_OEC_IFI_M_BCOLN.apkg": "Blockchains"
+  }
+ },
+ "LukeAnderson/MyAnkiFlashcards": {
+  "title": "JavaScript, AngularJS and PHP",
+  "about": "Computer science topics and web programming cards.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Computer%20Science%20Topics.apkg": "Computer science topics",
+   "JavaScript.apkg": "JavaScript",
+   "Learn%20AngularJS.apkg": "AngularJS",
+   "PHP.apkg": "PHP"
+  }
+ },
+ "lyf266/bank-exam-2026-toolkit": {
+  "title": "Chinese banking certificate exam",
+  "about": "Practice questions for the 2026 junior banking qualification in China, with explanations.",
+  "category": "Exams & school",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "2026%E9%93%B6%E8%A1%8C%E4%BB%8E%E4%B8%9A%E5%88%9D%E7%BA%A7_%E5%85%A8%E7%9C%9F%E5%A5%97%E9%A2%98%E5%85%A8%E9%87%8F%E5%8D%A1%E5%8C%85.apkg": "Full mock papers",
+   "2026%E9%93%B6%E8%A1%8C%E4%BB%8E%E4%B8%9A%E5%88%9D%E7%BA%A7_%E5%85%A8%E7%9C%9F%E6%9C%BA%E8%80%83%E5%AE%A2%E8%A7%82%E9%A2%98.apkg": "Mock exam objective questions",
+   "2026%E9%93%B6%E8%A1%8C%E4%BB%8E%E4%B8%9A%E5%88%9D%E7%BA%A7_%E5%8F%8D%E8%BF%87%E6%8B%9F%E5%90%88%E5%BC%BA%E5%8C%96%E7%89%B9%E8%AE%AD%E5%8C%85.apkg": "Anti-overfitting drills",
+   "2026%E9%93%B6%E8%A1%8C%E4%BB%8E%E4%B8%9A%E5%88%9D%E7%BA%A7_%E8%A7%84%E5%AE%9A%E6%95%B0%E5%AD%97%E4%B8%8E%E6%97%B6%E9%99%90%E8%AE%B0%E5%BF%86%E7%89%B9%E8%AE%AD%E5%8C%85.apkg": "Figures and deadlines"
+  }
+ },
+ "maaarcooo/gcse-anki-flashcards": {
+  "title": "GCSE sciences, geography and business",
+  "about": "British GCSE revision: biology, chemistry, physics, computing, geography and business.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "GCSE%20AQA%20Geography.apkg": "AQA Geography",
+   "GCSE%20Edexcel%20Business.apkg": "Edexcel Business",
+   "GCSE%20OCR%20Biology.apkg": "OCR Biology",
+   "GCSE%20OCR%20Chemistry.apkg": "OCR Chemistry",
+   "GCSE%20OCR%20Combined%20Biology.apkg": "OCR Combined Science: biology",
+   "GCSE%20OCR%20Combined%20Chemistry.apkg": "OCR Combined Science: chemistry",
+   "GCSE%20OCR%20Combined%20Physics.apkg": "OCR Combined Science: physics",
+   "GCSE%20OCR%20Computer%20Science.apkg": "OCR Computer Science",
+   "GCSE%20OCR%20Physics.apkg": "OCR Physics"
+  }
+ },
+ "marisukukise/japReader": {
+  "skip": true
+ },
+ "Mars9563/jpvocab": {
+  "title": "Japanese core vocabulary",
+  "about": "Words ordered by frequency and JLPT, with easy examples and pitch-accent audio.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "kaze_jp_core.apkg": "Core words"
+  }
+ },
+ "masteranza/ScienceNotebooks": {
+  "skip": true
+ },
+ "Mauville/Koohii2Anki": {
+  "skip": true
+ },
+ "mchaver/taiwanese-anki-decks": {
+  "title": "Taiwanese Hokkien",
+  "about": "Vocabulary and texts from Maryknoll lessons and essays, in characters or romanisation.",
+  "category": "Languages",
+  "languages": [
+   "Taiwanese"
+  ],
+  "files": {
+   "all_essays_hanji_front.apkg": "All essays (characters)",
+   "khah-tah-chhia_hanji_front.apkg": "Bicycle essay (characters)",
+   "khah-tah-chhia_vocab_hanji_front.apkg": "Bicycle essay words (characters)",
+   "maryknoll_book1_all_hanji_front.apkg": "Maryknoll book 1, all (characters)",
+   "maryknoll_book1_all_poj_front.apkg": "Maryknoll book 1, all (romanised)",
+   "maryknoll_book1_lesson10_vocab_hanji_front.apkg": "Maryknoll 1, lesson 10 (characters)",
+   "maryknoll_book1_lesson10_vocab_poj_front.apkg": "Maryknoll 1, lesson 10 (romanised)",
+   "maryknoll_book1_lesson11_vocab_hanji_front.apkg": "Maryknoll 1, lesson 11 (characters)",
+   "maryknoll_book1_lesson11_vocab_poj_front.apkg": "Maryknoll 1, lesson 11 (romanised)",
+   "maryknoll_book1_lesson12_vocab_hanji_front.apkg": "Maryknoll 1, lesson 12 (characters)",
+   "maryknoll_book1_lesson12_vocab_poj_front.apkg": "Maryknoll 1, lesson 12 (romanised)",
+   "maryknoll_book1_lesson13_vocab_hanji_front.apkg": "Maryknoll 1, lesson 13 (characters)",
+   "maryknoll_book1_lesson13_vocab_poj_front.apkg": "Maryknoll 1, lesson 13 (romanised)",
+   "maryknoll_book1_lesson1_vocab_hanji_front.apkg": "Maryknoll 1, lesson 1 (characters)"
+  }
+ },
+ "mgonzalezo/NCA-AIIO-Preparation": {
+  "title": "NVIDIA AI operations (NCA-AIIO)",
+  "about": "Questions on AI infrastructure and operations for the NVIDIA associate exam.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "NVIDIA-Infrastructure-Architect-NCA-AIIO-prep.apkg": "Exam preparation"
+  }
+ },
+ "mgonzalezo/nvidia-ai-infra-certs": {
+  "title": "NVIDIA AI infrastructure basics",
+  "about": "Questions on GPU clusters and AI infrastructure for NVIDIA's associate certification.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "NCA-AIIO-prep.apkg": "NCA-AIIO exam prep"
+  }
+ },
+ "misza222/anki_decks": {
+  "title": "VFX and machine learning terms",
+  "about": "Definitions from the visual effects industry, research papers and reinforcement learning.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "basics.apkg": "VFX basics",
+   "papers.apkg": "Terms from papers",
+   "unit1.apkg": "Reinforcement learning, unit 1",
+   "unit2.apkg": "Reinforcement learning, unit 2",
+   "unit3.apkg": "Reinforcement learning, unit 3",
+   "unit5.apkg": "Reinforcement learning, unit 5",
+   "unit6.apkg": "Reinforcement learning, unit 6"
+  }
+ },
+ "mmjang/ankihelper": {
+  "skip": true
+ },
+ "mo9652962-ai/english-multiple-choice-practice-machine": {
+  "title": "Exam English vocabulary",
+  "about": "English words with Chinese meanings for Chinese college and entrance exams.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "vocabulary-2026-08-06-all.apkg": "Test export",
+   "vocabulary-2026-08-08-all.apkg": "Full word list"
+  }
+ },
+ "mohamedmohsenofficial/reanki": {
+  "skip": true
+ },
+ "mohanmca/cassandra_playground": {
+  "title": "Apache Cassandra basics",
+  "about": "A few cards on Cassandra's internals, transactions and lightweight transactions.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Cassandra_Core_Anki.apkg": "Core concepts",
+   "Cassandra_Transaction_Anki.apkg": "Transactions"
+  }
+ },
+ "Mohith-akash/german-frequency-deck": {
+  "title": "German words by frequency",
+  "about": "German words from A1 to C1 with audio, images, verb conjugations and word families.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "german-frequency-deck-v2.1.apkg": "Frequency list A1–C1"
+  }
+ },
+ "moltinginstar/japanese-compound-verbs": {
+  "title": "Japanese compound verbs",
+  "about": "Compound verbs with readings, explanations in Japanese and example sentences.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ]
+ },
+ "mostafasa79/Arabic-Anki-Deck-for-Oxford-5000-Words-": {
+  "title": "Oxford 5000 words for Arabic speakers",
+  "about": "The Oxford 5000 English word list for Arabic-speaking learners.",
+  "category": "English",
+  "languages": [
+   "Arabic"
+  ],
+  "files": {
+   "Oxford-5000.apkg": "Oxford 5000"
+  }
+ },
+ "motoba-app/hsk-anki-decks": {
+  "title": "HSK 3 vocabulary with audio",
+  "about": "New HSK 3.0 words with pictures, audio, pinyin and meanings in several languages.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "hsk3-motoba.apkg": "Meanings in English",
+   "hsk3-motoba-es.apkg": "Meanings in Spanish",
+   "hsk3-motoba-pt.apkg": "Meanings in Portuguese",
+   "hsk3-motoba-fr.apkg": "Meanings in French",
+   "hsk3-motoba-ko.apkg": "Meanings in Korean",
+   "hsk3-motoba-ja.apkg": "Meanings in Japanese"
+  }
+ },
+ "motoba-app/jlpt-anki-decks": {
+  "title": "JLPT words and kanji with audio",
+  "about": "JLPT vocabulary and kanji with stroke order, audio and meanings in several languages.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "jlpt1-motoba-kanji-ko.apkg": "N1 kanji, Korean",
+   "jlpt1-motoba-kanji-es.apkg": "N1 kanji, Spanish",
+   "jlpt1-motoba-kanji-fr.apkg": "N1 kanji, French",
+   "jlpt1-motoba-kanji-pt.apkg": "N1 kanji, Portuguese",
+   "jlpt1-motoba-kanji-zh.apkg": "N1 kanji, Chinese",
+   "jlpt1-motoba-kanji.apkg": "N1 kanji, English"
+  }
+ },
+ "mrzahedi/cs50x-2026-anki-deck": {
+  "title": "CS50x computer science course",
+  "about": "Cards on the CS50x course weeks 0 to 10, from C programming to web basics.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "CS__CS50x%202026.apkg": "CS50x 2026, weeks 0-10"
+  }
+ },
+ "mx-psi/anki": {
+  "title": "University maths and computing",
+  "about": "Spanish notes from a double degree: analysis, geometry, algorithms, networks and statistics.",
+  "category": "Maths & science",
+  "languages": [
+   "Spanish"
+  ],
+  "files": {
+   "Algor%C3%ADtmica.apkg": "Algorithmics",
+   "An%C3%A1lisis%20de%20Fourier.apkg": "Fourier analysis",
+   "An%C3%A1lisis%20Funcional.apkg": "Functional analysis",
+   "An%C3%A1lisis%20Matem%C3%A1tico%201.apkg": "Mathematical analysis 1",
+   "An%C3%A1lisis%20Matem%C3%A1tico%202.apkg": "Mathematical analysis 2",
+   "Arquitectura%20de%20Computadores.apkg": "Computer architecture",
+   "Curvas_y_Superficies.apkg": "Curves and surfaces",
+   "Ecuaciones%20Diferenciales%201.apkg": "Differential equations 1",
+   "Ecuaciones%20Diferenciales%202.apkg": "Differential equations 2",
+   "Fundamentos%20de%20Bases%20de%20Datos.apkg": "Database fundamentals",
+   "Fundamentos%20de%20Redes.apkg": "Network fundamentals",
+   "Geometr%C3%ADa%203.apkg": "Geometry 3",
+   "Geometr%C3%ADa%20Global%20de%20Curvas%20y%20Superficies.apkg": "Global geometry of curves",
+   "Inferencia%20Estad%C3%ADstica.apkg": "Statistical inference"
+  }
+ },
+ "mxggle/anki-jlpt-n1-grammar-example-sentences": {
+  "title": "JLPT N1 grammar sentences",
+  "about": "Shin Kanzen Master grammar examples with audio and word-by-word notes in Chinese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "JLPT_N1_N1__-v2.0.0.apkg": "N1 grammar examples"
+  }
+ },
+ "mxggle/anki-jlpt-n2-grammar-example-sentences": {
+  "title": "JLPT N2 grammar sentences",
+  "about": "Shin Kanzen Master grammar examples with audio and word-by-word notes in Chinese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "Shin_Kanzen_Master_Grammar_N2_v1.7.0.apkg": "N2 grammar examples"
+  }
+ },
+ "NahZ1ky/SimplyDecks": {
+  "title": "Regular expressions and unit circle",
+  "about": "Two simple sets: POSIX regex syntax and the trigonometry unit circle.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "RegEx%28POSIX%29.apkg": "POSIX regular expressions",
+   "UnitCircle.apkg": "Unit circle"
+  }
+ },
+ "NathanielDamours/fastai-flashcards": {
+  "title": "Deep learning with fastai",
+  "about": "Questions on the fastai course: neural networks, computer vision, language and data ethics.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "01_intro.apkg": "Introduction",
+   "02_production.apkg": "Production",
+   "03_ethics.apkg": "Data ethics",
+   "04_mnist_basics.apkg": "MNIST basics",
+   "05_pet_breeds.apkg": "Pet breeds",
+   "06_multicat.apkg": "Multi-category",
+   "08_collab.apkg": "Collaborative filtering",
+   "09_tabular.apkg": "Tabular data",
+   "10_nlp.apkg": "Language processing",
+   "11_midlevel_data.apkg": "Mid-level data",
+   "12_nlp_dive.apkg": "NLP deep dive",
+   "13_convolutions.apkg": "Convolutions",
+   "_all.apkg": "All chapters"
+  }
+ },
+ "nevenjovanovic/grcka-morfologija": {
+  "title": "Ancient Greek morphology",
+  "about": "Verb principal parts and words from a first-year Ancient Greek reader, glossed in Croatian.",
+  "category": "Languages",
+  "languages": [
+   "Greek",
+   "Croatian"
+  ],
+  "files": {
+   "GrcGlag.apkg": "Verbs",
+   "GrcMorf1a.apkg": "Morphology 1a",
+   "GrcMorf2-glag3.apkg": "Verbs, set 3",
+   "GrcMorf2-glag4.apkg": "Verbs, set 4"
+  }
+ },
+ "Neyzoter/Anki-Backup": {
+  "title": "Java, big data and data structures",
+  "about": "Chinese interview questions and answers on Java, big data and data structures.",
+  "category": "Programming",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "All.Decks.apkg": "Interview questions"
+  }
+ },
+ "nh-hagen/FernUni-Anki": {
+  "title": "Computer science at FernUni Hagen",
+  "about": "German true-or-false and open questions on programming, computer systems and databases.",
+  "category": "Programming",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "01618.Einfuhrung.in.die.objektorientierte.Programmierung.apkg": "Object-oriented programming",
+   "01609.Computersysteme.II.apkg": "Computer systems II",
+   "01663.Datenstrukturen.apkg": "Data structures",
+   "01671.Datenbanken.I.apkg": "Databases I"
+  }
+ },
+ "NickAbel/KoFiCat": {
+  "title": "Catalan verb conjugation",
+  "about": "Conjugation practice for Catalan verbs in full sentences.",
+  "category": "Languages",
+  "languages": [
+   "Catalan"
+  ],
+  "files": {
+   "CA__KoFiCat%20Beta.apkg": "Verb forms (beta)"
+  }
+ },
+ "Nico769/Anki-decks": {
+  "title": "AI and cybersecurity courses",
+  "about": "University course cards on artificial intelligence and cybersecurity.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Unisi_ArtificialIntelligence.apkg": "Artificial intelligence",
+   "Unisi_Cybersecurity_Unfinished.apkg": "Cybersecurity (unfinished)"
+  }
+ },
+ "nisiyong/anki-decks": {
+  "title": "Rubik's cube OLL and PLL",
+  "about": "Last-layer algorithms of the CFOP method for solving the cube.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "OLL%20%28GAN%20CFOP%29.apkg": "OLL algorithms",
+   "PLL%20%28GAN%20CFOP%29.apkg": "PLL algorithms"
+  }
+ },
+ "nonacosa/winklingo-movie-english-resources": {
+  "title": "English from movie idioms",
+  "about": "Idioms and monologues from films for listening and shadowing practice.",
+  "category": "English",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "WinkLingo-Top-100-Movie-Idioms-Cinema-JA.apkg": "100 movie idioms (Japanese)",
+   "WinkLingo-Top-50-Movie-Monologues-Shadowing-JA.apkg": "50 movie monologues (Japanese)"
+  }
+ },
+ "not-na/anki-chinesisch": {
+  "title": "Mandarin for German speakers",
+  "about": "Mandarin course vocabulary from German, based on TU Berlin language classes.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese",
+   "German"
+  ],
+  "files": {
+   "Chinesisch_02_07_2025_r20.apkg": "TU Berlin Chinese course"
+  }
+ },
+ "ntwo1980/AnkiMindMap": {
+  "skip": true
+ },
+ "nuzutetsu007/japanese-grammar-anki": {
+  "title": "JLPT N1 grammar with audio",
+  "about": "N1 grammar points with example sentences read aloud, based on Soumatome.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "japanese-grammar-anki-v1.0.0.apkg": "N1 grammar"
+  }
+ },
+ "oatlayers/forkfed": {
+  "title": "Mandarin sentences with audio",
+  "about": "Spoken Mandarin sentences with pinyin, zhuyin, tone changes and traditional characters.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "Forkfed_Chinese.apkg": "Audio sentences"
+  }
+ },
+ "Odin94/intellij-shortcuts-anki-deck": {
+  "title": "IntelliJ IDEA shortcuts",
+  "about": "Keyboard shortcuts for navigating and editing code in IntelliJ IDEA.",
+  "category": "Programming",
+  "languages": []
+ },
+ "Odin94/linux-terminal-anki-deck": {
+  "title": "Linux terminal commands",
+  "about": "Everyday command-line tools and commands for working in a Linux shell.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Linux_Bash_Cheatsheet.apkg": "Bash cheat sheet"
+  }
+ },
+ "Odin94/regex-anki-deck": {
+  "title": "Regular expression basics",
+  "about": "Cards on basic regex patterns, groups and anchors.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Regex.apkg": "Regex basics"
+  }
+ },
+ "odinokov/vipassana-pali-anki-ru": {
+  "title": "Pali terms for vipassana",
+  "about": "288 Pali meditation terms explained in English and Russian.",
+  "category": "Languages",
+  "languages": [
+   "Pali",
+   "Russian"
+  ]
+ },
+ "omarkohl/ultimate-history": {
+  "title": "World history",
+  "about": "People and events of human history, gathered in a collaboratively edited set.",
+  "category": "History & culture",
+  "languages": []
+ },
+ "omega-800/summaries-se-ost": {
+  "title": "University maths and computing notes",
+  "about": "Course summaries with calculus formulas and computer science terms, partly in German.",
+  "category": "Maths & science",
+  "languages": [
+   "German"
+  ]
+ },
+ "OmOstarter/anki-card-maker": {
+  "skip": true
+ },
+ "openapphub/Anki_Deck": {
+  "title": "Dart, Docker, JavaScript and Git",
+  "about": "Developer notes on Dart, Flutter, Docker, ES6, Git and package tools, in Chinese.",
+  "category": "Programming",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "dart.apkg": "Dart",
+   "docker.apkg": "Docker",
+   "es6.apkg": "JavaScript ES6",
+   "flutter.apkg": "Flutter",
+   "git.apkg": "Git",
+   "nvm.apkg": "Node version manager",
+   "pnpm.apkg": "pnpm"
+  }
+ },
+ "ortegaestevez/UNED-PREDA-Anki_deck": {
+  "title": "Algorithm design questions",
+  "about": "Spanish multiple-choice questions on algorithms and data structures for a UNED course.",
+  "category": "Programming",
+  "languages": [
+   "Spanish"
+  ],
+  "files": {
+   "preda-deck.apkg": "UNED PREDA questions"
+  }
+ },
+ "oskarkerim/OKAnkiDecks": {
+  "title": "Sciences, computing and history",
+  "about": "School revision cards in biology, chemistry, physics, computing and British history.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "Biology.apkg": "Biology",
+   "Chemistry.apkg": "Chemistry",
+   "Computer%20Science.apkg": "Computer science",
+   "History__Paper%201_%20Medicine%20in%20Britain.apkg": "History: medicine in Britain",
+   "History__Paper%202_%20Anglo-Saxons%20and%20Norman%20England.apkg": "History: Anglo-Saxons and Normans",
+   "History__Paper%202_%20Superpower%20Relations%20and%20the%20Cold%20War.apkg": "History: the Cold War",
+   "History__Paper%203_%20Weimar%20and%20Nazi%20Germany.apkg": "History: Weimar and Nazi Germany",
+   "Physics.apkg": "Physics"
+  }
+ },
+ "ozieblo-michal/boldfish": {
+  "skip": true
+ },
+ "Pablo-Davila/AnkiCards-MathematicsDegree": {
+  "title": "Mathematics degree courses",
+  "about": "Definitions and theorems from a University of Seville maths degree, in Spanish.",
+  "category": "Maths & science",
+  "languages": [
+   "Spanish"
+  ],
+  "files": {
+   "Ampliaci%C3%B3n%20de%20Ecuaciones%20Diferenciales.apkg": "Differential equations",
+   "Elementos%20de%20Probabilidad%20y%20Estad%C3%ADstica.apkg": "Probability and statistics",
+   "Estructuras%20Algebraicas.apkg": "Algebraic structures",
+   "Funciones%20de%20una%20Variable%20Compleja.apkg": "Complex analysis",
+   "Geometr%C3%ADa%20Local%20de%20Curvas%20y%20Superficies.apkg": "Local geometry of curves",
+   "Geometr%C3%ADa%20y%20Topolog%C3%ADa%20de%20Superficies.apkg": "Geometry and topology",
+   "Programaci%C3%B3n%20Matem%C3%A1tica.apkg": "Mathematical programming",
+   "Teor%C3%ADa%20de%20C%C3%B3digos%20Y%20Criptograf%C3%ADa.apkg": "Coding theory and cryptography",
+   "Teor%C3%ADa%20de%20Probabilidad.apkg": "Probability theory",
+   "%C3%81lgebra%20Lineal%20y%20Geometr%C3%ADa%20II.apkg": "Linear algebra and geometry II"
+  }
+ },
+ "Padraig20/anki-decks": {
+  "title": "Big data, AI and language models",
+  "about": "University computer science cards on large data, computational intelligence and LLMs.",
+  "category": "Programming",
+  "languages": []
+ },
+ "Parapoxvirus/cotw": {
+  "title": "Countries of the world",
+  "about": "Countries and territories with their borders on maps, in four language editions.",
+  "category": "Geography",
+  "languages": [
+   "Portuguese",
+   "German",
+   "Polish"
+  ],
+  "files": {
+   "COTW-EN-US.apkg": "English (US)",
+   "COTW-PT-BR.apkg": "Portuguese (Brazil)",
+   "COTW-DE-CH.apkg": "German (Switzerland)",
+   "COTW-PL-PL.apkg": "Polish"
+  }
+ },
+ "Parsophia/guitar-fretboard-anki": {
+  "title": "Guitar fretboard notes",
+  "about": "Notes on frets 0 to 12 in standard tuning, with real guitar audio.",
+  "category": "Other",
+  "languages": []
+ },
+ "PascalDierich/Rechnerarchitektur-anki-flashcards": {
+  "title": "Computer architecture in German",
+  "about": "Cards on Tanenbaum's computer architecture textbook, 6th edition, in German.",
+  "category": "Programming",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "Computer%20Architecture.apkg": "Tanenbaum, 6th edition"
+  }
+ },
+ "patelpreet422/anki-deck": {
+  "title": "Coding notes",
+  "about": "A set of cards for revising programming topics.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Coding.apkg": "Programming topics"
+  }
+ },
+ "phloya/wordkeep": {
+  "title": "Oxford 3000 in a mystery story",
+  "about": "All the Oxford 3000 words told through one detective story, with Russian translations.",
+  "category": "English",
+  "languages": [
+   "Russian"
+  ],
+  "files": {
+   "Wordkeep-Oxford-3000.apkg": "Oxford 3000 detective story"
+  }
+ },
+ "proclus381/spoonfed-ancient-greek": {
+  "title": "Ancient Greek sentences",
+  "about": "Sentences that each add one new point, following the Athenaze course and its verb forms.",
+  "category": "Languages",
+  "languages": [
+   "Greek"
+  ],
+  "files": {
+   "Spoonfed_Ancient_Greek_DLC_Plato.apkg": "Plato extension"
+  }
+ },
+ "professorcdp/EPspokenfrequency": {
+  "title": "Spoken European Portuguese words",
+  "about": "Words ranked by how often they occur in film and TV subtitles, with example sentences.",
+  "category": "Languages",
+  "languages": [
+   "Portuguese"
+  ],
+  "files": {
+   "EP_Spoken_Frequency.apkg": "Frequency list"
+  }
+ },
+ "PsychedelicPalimpsest/anki-decks": {
+  "skip": true
+ },
+ "Psykt47/afb": {
+  "title": "Anatomy, physiology and biochemistry",
+  "about": "Cards for the Norwegian national nursing exam in these subjects.",
+  "category": "Medicine",
+  "languages": [
+   "Norwegian"
+  ],
+  "files": {
+   "afb-nasjonal-deleksamen.apkg": "National nursing exam"
+  }
+ },
+ "QERSSD/HowToAvoidScams": {
+  "title": "Spotting and avoiding scams",
+  "about": "Chinese breakdowns of common frauds, from fake job offers to AI face swaps and elder scams.",
+  "category": "Other",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "%E4%BA%BA%E9%97%B4%E9%98%B2%E9%AA%97%E6%8C%87%E5%8D%97.apkg": "Scam prevention guide"
+  }
+ },
+ "qwiglydee/anki-interactive": {
+  "skip": true
+ },
+ "Raagaception/raagaception-12STD-CBSE-deck": {
+  "title": "Class 12, JEE and NEET revision",
+  "about": "Revision cards for the Indian Grade 12 CBSE board exams and the JEE and NEET tests.",
+  "category": "Exams & school",
+  "languages": []
+ },
+ "ramen-curator/survival-japanese-anki-zh": {
+  "title": "Survival Japanese for Chinese speakers",
+  "about": "Basic Japanese words based on Paul Nation's survival list, explained in Chinese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ]
+ },
+ "Ramesh240/101-preparation-anki-deck": {
+  "title": ".NET, React and Azure interviews",
+  "about": "Questions for full-stack developer interviews, from C# basics to microservices.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "101%20Preparation.apkg": "Full-stack interview prep"
+  }
+ },
+ "reagle/visidata3-anki": {
+  "skip": true
+ },
+ "rectoversohq/rectoverso-capitals": {
+  "title": "World capitals",
+  "about": "Practice naming capital cities, in English or French.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "Capitales-fr-488.apkg": "Capitals in French",
+   "Capitals-en-488.apkg": "Capitals in English"
+  }
+ },
+ "rectoversohq/rectoverso-flags": {
+  "title": "World flags",
+  "about": "Practice recognising flags, in English or French.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "Drapeaux-fr-460.apkg": "Flags in French",
+   "Flags-en-460.apkg": "Flags in English"
+  }
+ },
+ "rectoversohq/rectoverso-maps": {
+  "title": "World maps",
+  "about": "Find places by their map outlines, in English or French.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "Atlas-fr-288.apkg": "Maps in French",
+   "Maps-en-288.apkg": "Maps in English"
+  }
+ },
+ "rectoversohq/rectoverso-periodic-table": {
+  "title": "The periodic table",
+  "about": "Learn element positions by filling hidden parts of the table, in English or French.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "Periodic-table-en.apkg": "In English",
+   "Tableau-periodique-fr.apkg": "In French"
+  }
+ },
+ "remiberthoz/anki-periodic-table-memory-pegs": {
+  "title": "Periodic table with memory pegs",
+  "about": "The chemical elements of the periodic table, learned with memory peg images.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "periodic-table-memory-pegs_3.1.1.apkg": "Periodic table"
+  }
+ },
+ "Remix4Dev/health-vocabs": {
+  "title": "Mongolian verbs and health words",
+  "about": "Vocabulary lists of Mongolian verbs and terms from health projects.",
+  "category": "Languages",
+  "languages": [
+   "Mongolian"
+  ],
+  "files": {
+   "Mongolian_verbs_and_projecthealth-related_vocabulary.apkg": "Verbs and health vocabulary"
+  }
+ },
+ "ResearchandDestroy/PACS-Recon-Flashcards": {
+  "title": "Access control system recon",
+  "about": "Cards on reconnaissance of physical access control systems for security work.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "PACS-Recon.apkg": "PACS reconnaissance"
+  }
+ },
+ "ritornello-labs/chinese-regions": {
+  "title": "Regions of China",
+  "about": "Chinese region names in characters, pinyin and English, with maps.",
+  "category": "Geography",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "china-regions-release-2026-10-02.apkg": "Regions with maps"
+  }
+ },
+ "ritornello-labs/country-subdivision-map-decks": {
+  "title": "Regions of Iran, Mexico and South Africa",
+  "about": "Map cards for the country subdivisions of Iran, Mexico and South Africa.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "iran-delivered.apkg": "Iran",
+   "mexico-delivered.apkg": "Mexico",
+   "south-africa-delivered.apkg": "South Africa"
+  }
+ },
+ "ronator/itil4anki": {
+  "title": "ITIL 4 Foundation mock exam",
+  "about": "Practice exam questions gathered from publicly available ITIL 4 Foundation examples.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "itil4anki.apkg": "Mock exam"
+  }
+ },
+ "rstyro/anki-model": {
+  "skip": true
+ },
+ "Rubenmp/Anki-decks-maths": {
+  "title": "University maths from Durham",
+  "about": "Lecture-note cards on geometry, Galois theory, statistics and stochastic processes.",
+  "category": "Maths & science",
+  "languages": [],
+  "files": {
+   "Differential%20geometry%20III.apkg": "Differential geometry III",
+   "Galois%20theory%20III.apkg": "Galois theory III",
+   "Monte%20carlo%20II.apkg": "Monte Carlo II",
+   "Partial%20differential%20equations%0AIII.apkg": "Partial differential equations III",
+   "Statistical%20methods%20III%20.apkg": "Statistical methods III",
+   "Stochastic%20processes%20III.apkg": "Stochastic processes III"
+  }
+ },
+ "salemsajjad/german-anki-decks": {
+  "title": "German A1 to B2 and driving",
+  "about": "German vocabulary by course level from A1 to B2, plus driving licence words.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "Deutsch_A1_1.apkg": "A1, part 1",
+   "Deutsch_A1_2.apkg": "A1, part 2",
+   "Deutsch_A2_1.apkg": "A2, part 1",
+   "Deutsch_A2_2.apkg": "A2, part 2",
+   "Deutsch_B1_1.apkg": "B1, part 1",
+   "Deutsch_B1_2.apkg": "B1, part 2",
+   "Deutsch_B2_1.apkg": "B2, part 1",
+   "Deutsch_B2_2.apkg": "B2, part 2",
+   "Deutsch_Fuehrerschein.apkg": "Driving licence"
+  }
+ },
+ "SamDozer/anki-german-top-100-verbs": {
+  "title": "100 common German verbs",
+  "about": "German verbs with conjugations, perfect tense, example sentences, grammar tips and audio.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ]
+ },
+ "SamDozer/music-history-anki-deck": {
+  "title": "Music history",
+  "about": "522 source-cited cards with images and audio on the history of music.",
+  "category": "History & culture",
+  "languages": [],
+  "files": {
+   "Music-History-full.apkg": "Full edition",
+   "Music-History-lite.apkg": "Lite edition"
+  }
+ },
+ "sandbach/arabic_vocabulary": {
+  "title": "Arabic vocabulary",
+  "about": "A set of Arabic vocabulary cards with their meanings.",
+  "category": "Arabic & Islam",
+  "languages": [
+   "Arabic"
+  ]
+ },
+ "sandbach/bsl-gcse": {
+  "title": "British Sign Language for GCSE",
+  "about": "Signs from British Sign Language for students taking the GCSE course.",
+  "category": "Languages",
+  "languages": [
+   "British Sign Language"
+  ],
+  "files": {
+   "BSL%20GCSE.apkg": "BSL signs"
+  }
+ },
+ "sandoche/Wine-Flashcards-Anki": {
+  "title": "Wine basics",
+  "about": "Cards on how wine is made and which wines go with what.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "Wine-Learning-Pack.apkg": "Wine learning pack"
+  }
+ },
+ "saunlani/anki_german_animals": {
+  "title": "German animal nouns and cases",
+  "about": "Animal names in all four German cases, with pictures and sentences.",
+  "category": "Languages",
+  "languages": [
+   "German"
+  ],
+  "files": {
+   "anki_german_animals.apkg": "Animals in four cases"
+  }
+ },
+ "sazardev/omarchy-english-toolkit": {
+  "title": "English grammar B1 to C2",
+  "about": "Grammar practice for intermediate to advanced learners of English.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "Ingles-Grammar-B1C2-EN.apkg": "Grammar B1-C2"
+  }
+ },
+ "Shakkak/ml-interview-prep": {
+  "title": "Machine learning interview prep",
+  "about": "Deep learning, statistics and ML theory, from basics to interview depth.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "interview-prep.apkg": "ML concepts and theory"
+  }
+ },
+ "siansiansu/anki-nihongo": {
+  "title": "Japanese study cards",
+  "about": "A personal collection of cards for learning Japanese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ]
+ },
+ "silicq/ordkort": {
+  "title": "Norwegian words by topic",
+  "about": "Norwegian words with Arabic meanings, word forms and example sentences, sorted by topic.",
+  "category": "Languages",
+  "languages": [
+   "Norwegian",
+   "Arabic"
+  ],
+  "files": {
+   "ordkort-norsk-ar-adjectives.apkg": "Adjectives",
+   "ordkort-norsk-ar-animals.apkg": "Animals",
+   "ordkort-norsk-ar-body.apkg": "Body",
+   "ordkort-norsk-ar-city.apkg": "City",
+   "ordkort-norsk-ar-clothes.apkg": "Clothes",
+   "ordkort-norsk-ar-colors.apkg": "Colors",
+   "ordkort-norsk-ar-cooking.apkg": "Cooking",
+   "ordkort-norsk-ar-core.apkg": "Core words",
+   "ordkort-norsk-ar-culture.apkg": "Culture",
+   "ordkort-norsk-ar-doctor.apkg": "Doctor",
+   "ordkort-norsk-ar-family.apkg": "Family",
+   "ordkort-norsk-ar-feelings.apkg": "Feelings",
+   "ordkort-norsk-ar-food.apkg": "Food",
+   "ordkort-norsk-ar-greetings.apkg": "Greetings"
+  }
+ },
+ "Sirush/Jiten": {
+  "skip": true
+ },
+ "Skadro/Full-Japanese-Study-Deck": {
+  "title": "Japanese study course",
+  "about": "A broad set of cards for studying Japanese, shared with its raw study notes.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "FJSD.apkg": "Full study set"
+  }
+ },
+ "SKOHscripts/Optimized-Chess-Puzzles": {
+  "title": "Chess tactics puzzles",
+  "about": "A pack of chess positions for training tactics, usable with several study methods.",
+  "category": "Other",
+  "languages": []
+ },
+ "skovtunenko/kotlin-anki-cards": {
+  "title": "Kotlin language reference",
+  "about": "Features of the Kotlin language taken from its official reference pages.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "Kotlin_lang_v1_1_3_from18Mar2017.apkg": "Kotlin 1.1.3",
+   "Kotlin_lang_v1_1_4_from19Apr2017.apkg": "Kotlin 1.1.4",
+   "Kotlin_lang_v1_1_5_from25Apr2017.apkg": "Kotlin 1.1.5",
+   "Kotlin_lang_v1_1_7_from22May2017.apkg": "Kotlin 1.1.7",
+   "Kotlin_lang_v1_1_8_from23Jul2017.apkg": "Kotlin 1.1.8"
+  }
+ },
+ "Soreasan/open-source-kana": {
+  "title": "Hiragana and katakana",
+  "about": "Cards for learning the two Japanese syllable alphabets.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ],
+  "files": {
+   "Open-Source-Hiragana.apkg": "Hiragana",
+   "Open-Source-Katakana.apkg": "Katakana"
+  }
+ },
+ "STR4T0TT0/cybersecurity-flashcards": {
+  "title": "Cybersecurity concepts",
+  "about": "Key terms of cybersecurity, from the NIST functions to attacks that use AI.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "CyberSecurity.apkg": "Cybersecurity key terms"
+  }
+ },
+ "stueja/lpic-1-102-500-anki-flashcards": {
+  "title": "Linux administration: LPIC-1 102",
+  "about": "Cards for exam 102-500 of the Linux Professional Institute's LPIC-1 certificate.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "LPIC-1-102-500.apkg": "Exam 102-500"
+  }
+ },
+ "sumirelabs/jidai-japanese": {
+  "title": "Samurai-era Japanese words",
+  "about": "Historical vocabulary for anime watchers, with sourced history notes.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese"
+  ]
+ },
+ "sumpygump/worldtour-countries": {
+  "title": "Countries, maps and flags",
+  "about": "The countries of the world with their maps and flags.",
+  "category": "Geography",
+  "languages": []
+ },
+ "suvash/nepali-anki-decks": {
+  "title": "Nepali letters and digits",
+  "about": "Beginner cards for reading the Nepali alphabet and numbers.",
+  "category": "Languages",
+  "languages": [
+   "Nepali"
+  ],
+  "files": {
+   "00_nepali_digits.apkg": "Digits",
+   "01_nepali_barnamala.apkg": "Alphabet"
+  }
+ },
+ "svitlana-orlova/solides-decks": {
+  "title": "Solid English School materials",
+  "about": "English study sets following Solid English School courses.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "SolidES_BSC.apkg": "BSC course",
+   "SolidES_ITPro.apkg": "Course for IT professionals"
+  }
+ },
+ "syafiqhadzir/anki-ctfl-v4.0": {
+  "title": "ISTQB software testing foundation",
+  "about": "Cards for the Certified Tester Foundation Level 4.0 exam, with extra sets.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "CTFL%20v4.0%20%28Extra%20A%29.apkg": "Extra set A",
+   "CTFL%20v4.0%20%28Extra%20B%29.apkg": "Extra set B",
+   "CTFL%20v4.0%20%28Extra%20C%29.apkg": "Extra set C",
+   "CTFL%20v4.0%20%28Extra%20D%29.apkg": "Extra set D",
+   "CTFL%20v4.0.apkg": "CTFL 4.0 main set"
+  }
+ },
+ "tentyou/anki-ielts-decks": {
+  "title": "IELTS core vocabulary",
+  "about": "IELTS words with Chinese and English examples, word families and offline audio.",
+  "category": "English",
+  "languages": [
+   "Chinese"
+  ]
+ },
+ "Theonlyonesnow/GBC-Anki-Deck": {
+  "title": "Japanese from anime dialogue",
+  "about": "Learn Japanese from lines of the anime GBC, with notes in Chinese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "GBC_v0.1.apkg": "GBC dialogue lines"
+  }
+ },
+ "TheReCeX/jp-anki-deck": {
+  "title": "Japanese with Genki and Tobira",
+  "about": "Textbook words and kanji with stroke order and writing practice, in German or English.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "German"
+  ],
+  "files": {
+   "Japanese_Genki_Tobira_v1.0.apkg": "Genki and Tobira"
+  }
+ },
+ "thomashirtz/zhongwen-anki": {
+  "skip": true
+ },
+ "tingkai-c/TaiwanDriversLicenseAnkiDeck": {
+  "title": "Taiwan driving theory test",
+  "about": "Questions for the Taiwan car licence written test (2026), in Chinese.",
+  "category": "Exams & school",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "questions.apkg": "Written test questions"
+  }
+ },
+ "tltaylor1/anki-decks": {
+  "title": "Cloud, security and scripting",
+  "about": "AWS security, Azure Bicep, compliance, cybersecurity, KQL, PowerShell and Python.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "aws-scs-c03.apkg": "AWS Security Specialty",
+   "bicep.apkg": "Azure Bicep",
+   "compliance-frameworks.apkg": "Compliance frameworks",
+   "cybersecurity.apkg": "Cybersecurity",
+   "kql.apkg": "Kusto Query Language",
+   "powershell.apkg": "PowerShell",
+   "python.apkg": "Python"
+  }
+ },
+ "tomaszs/ai-agent-design-interview-flashcards-free": {
+  "title": "AI agent design interviews",
+  "about": "100 interview questions on designing AI agents, for AI engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-assisted-coding-interview-flashcards-free": {
+  "title": "AI-assisted coding interviews",
+  "about": "100 interview questions on writing software with AI tools.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-automation-n8n-interview-flashcards-free": {
+  "title": "n8n and AI automation interviews",
+  "about": "100 interview questions on n8n workflows and automation with AI.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-data-pipelines-interview-flashcards-free": {
+  "title": "AI data pipeline interviews",
+  "about": "100 interview questions on data pipelines for AI, for data engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-llm-engineering-interview-flashcards-free": {
+  "title": "AI and LLM engineering interviews",
+  "about": "100 interview questions and answers for AI engineers working with language models.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-product-design-interview-flashcards-free": {
+  "title": "AI product design interviews",
+  "about": "100 interview questions on designing products built on AI.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ai-safety-guardrails-interview-flashcards-free": {
+  "title": "AI safety and guardrails interviews",
+  "about": "100 interview questions on keeping AI systems safe and within limits.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/angular-interview-flashcards-free": {
+  "title": "Angular interview questions",
+  "about": "Questions for senior frontend engineers preparing for Angular interviews.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/bash-interview-flashcards-free": {
+  "title": "Bash scripting interviews",
+  "about": "100 interview questions on shell scripting, for DevOps engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/chatgpt-developers-interview-flashcards-free": {
+  "title": "ChatGPT for developers interviews",
+  "about": "100 interview questions on using ChatGPT in software development.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/claude-api-interview-flashcards-free": {
+  "title": "Claude API interviews",
+  "about": "100 interview questions on Claude and the Anthropic API, for AI engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/computer-vision-interview-flashcards-free": {
+  "title": "Computer vision interviews",
+  "about": "100 interview questions on image understanding, for ML engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/csharp-interview-flashcards-free": {
+  "title": "C# interviews",
+  "about": "100 interview questions on the C# language, for backend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/css-interview-flashcards-free": {
+  "title": "CSS interviews",
+  "about": "100 interview questions on styling web pages, for frontend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/cursor-ai-ide-interview-flashcards-free": {
+  "title": "Cursor and AI editor interviews",
+  "about": "100 interview questions on working in Cursor and other AI code editors.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/embeddings-search-interview-flashcards-free": {
+  "title": "Embeddings and search interviews",
+  "about": "100 interview questions on embeddings and semantic search.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/flutter-interview-flashcards-free": {
+  "title": "Flutter interviews",
+  "about": "100 interview questions on Flutter, for mobile engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/github-copilot-interview-flashcards-free": {
+  "title": "GitHub Copilot interviews",
+  "about": "100 interview questions on coding with GitHub Copilot.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/go-interview-flashcards-free": {
+  "title": "Go interviews",
+  "about": "100 interview questions on the Go language, for backend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/html-accessibility-interview-flashcards-free": {
+  "title": "HTML and accessibility interviews",
+  "about": "100 interview questions on HTML and accessible web pages.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/hugging-face-interview-flashcards-free": {
+  "title": "Hugging Face interviews",
+  "about": "100 interview questions on the Hugging Face tools, for ML engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/java-interview-flashcards-free": {
+  "title": "Java interviews",
+  "about": "100 interview questions on Java, for backend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/javascript-interview-flashcards-free": {
+  "title": "JavaScript interviews",
+  "about": "100 interview questions on JavaScript, for software engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/kotlin-interview-flashcards-free": {
+  "title": "Kotlin interviews",
+  "about": "100 interview questions on Kotlin, for Android engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/langchain-agents-interview-flashcards-free": {
+  "title": "LangChain and AI agent interviews",
+  "about": "100 interview questions on building agents with LangChain.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/llm-fine-tuning-interview-flashcards-free": {
+  "title": "LLM fine-tuning interviews",
+  "about": "100 interview questions on fine-tuning language models.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/machine-learning-interview-flashcards-free": {
+  "title": "Machine learning fundamentals",
+  "about": "100 interview questions on core machine learning, for ML engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/mcp-ai-tools-interview-flashcards-free": {
+  "title": "MCP and AI tool protocol interviews",
+  "about": "100 interview questions on connecting AI models to tools.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/mlops-interview-flashcards-free": {
+  "title": "MLOps interviews",
+  "about": "100 interview questions on running machine learning in production.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/nextjs-interview-flashcards-free": {
+  "title": "Next.js interviews",
+  "about": "100 interview questions on Next.js, for full-stack engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/nlp-interview-flashcards-free": {
+  "title": "Language processing (NLP) interviews",
+  "about": "100 interview questions on natural language processing, for ML engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/nodejs-interview-flashcards-free": {
+  "title": "Node.js interviews",
+  "about": "100 interview questions on Node.js, for backend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/ollama-local-llms-interview-flashcards-free": {
+  "title": "Ollama and local LLM interviews",
+  "about": "100 interview questions on running language models on your own machine.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/openai-api-interview-flashcards-free": {
+  "title": "OpenAI API interviews",
+  "about": "100 interview questions on building with the OpenAI API.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/prompt-engineering-interview-flashcards-free": {
+  "title": "Prompt engineering interviews",
+  "about": "100 interview questions on writing effective prompts for AI models.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/python-interview-flashcards-free": {
+  "title": "Python interview questions",
+  "about": "Questions and answers for software engineers preparing for Python interviews.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/pytorch-ml-interview-flashcards-free": {
+  "title": "PyTorch interviews",
+  "about": "100 interview questions on PyTorch for machine learning.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/rag-systems-interview-flashcards-free": {
+  "title": "Retrieval (RAG) system interviews",
+  "about": "100 interview questions on retrieval-augmented generation.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/react-interview-flashcards-free": {
+  "title": "React interview questions",
+  "about": "Questions for senior frontend engineers preparing for React interviews.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/react-native-interview-flashcards-free": {
+  "title": "React Native interviews",
+  "about": "100 interview questions on React Native, for mobile engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/rust-interview-flashcards-free": {
+  "title": "Rust interviews",
+  "about": "100 interview questions on Rust, for systems engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/sql-interview-flashcards-free": {
+  "title": "SQL interviews",
+  "about": "100 interview questions on querying databases with SQL.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/stable-diffusion-interview-flashcards-free": {
+  "title": "Stable Diffusion interviews",
+  "about": "100 interview questions on image generation with Stable Diffusion.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/swift-interview-flashcards-free": {
+  "title": "Swift interviews",
+  "about": "100 interview questions on Swift, for iOS engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/system-design-interview-flashcards-free": {
+  "title": "System design interviews",
+  "about": "100 interview questions on designing large systems, for senior engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/tailwind-css-interview-flashcards-free": {
+  "title": "Tailwind CSS interviews",
+  "about": "100 interview questions on Tailwind CSS, for frontend engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/typescript-interview-flashcards-free": {
+  "title": "TypeScript interviews",
+  "about": "100 interview questions on TypeScript, for software engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/v0-ai-ui-interview-flashcards-free": {
+  "title": "v0 and AI interface generation",
+  "about": "100 interview questions on generating user interfaces with v0 and AI.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/vector-databases-interview-flashcards-free": {
+  "title": "Vector database interviews",
+  "about": "100 interview questions on vector databases, for AI engineers.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/vue-interview-flashcards-free": {
+  "title": "Vue.js interview questions",
+  "about": "Questions for frontend engineers preparing for Vue.js interviews.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/web-performance-interview-flashcards-free": {
+  "title": "Web performance interviews",
+  "about": "100 interview questions on making websites load and run fast.",
+  "category": "Programming",
+  "languages": []
+ },
+ "tomaszs/whisper-speech-ai-interview-flashcards-free": {
+  "title": "Speech AI and Whisper interviews",
+  "about": "100 interview questions on speech recognition and audio AI.",
+  "category": "Programming",
+  "languages": []
+ },
+ "Troyciv/PT_ConjugationTrainer_Anki": {
+  "title": "Portuguese verb conjugation",
+  "about": "Drills that ask for the conjugated form of common Portuguese verbs.",
+  "category": "Languages",
+  "languages": [
+   "Portuguese"
+  ],
+  "files": {
+   "top1000verbs.apkg": "Top 1,000 verbs"
+  }
+ },
+ "truthyblue/jlpt-max-deck": {
+  "title": "JLPT grammar, words and listening",
+  "about": "Japanese grammar, vocabulary, audio and practice questions for Korean speakers.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Korean"
+  ],
+  "files": {
+   "JLPT-MAX-Deck-2.1.7.apkg": "JLPT complete course"
+  }
+ },
+ "turnbluee/chinese-ru-anki": {
+  "title": "Chinese characters for Russian speakers",
+  "about": "Words and radicals with audio and writing practice, lessons 1-6, in Russian.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese",
+   "Russian"
+  ],
+  "files": {
+   "chinese-ru-lesson-01.apkg": "Lesson 1",
+   "chinese-ru-lesson-02.apkg": "Lesson 2",
+   "chinese-ru-lesson-03.apkg": "Lesson 3",
+   "chinese-ru-lesson-04.apkg": "Lesson 4",
+   "chinese-ru-lesson-05.apkg": "Lesson 5",
+   "chinese-ru-lesson-06.apkg": "Lesson 6",
+   "chinese-ru-radicals-lesson-01.apkg": "Radicals, lesson 1",
+   "chinese-ru-radicals-lesson-02.apkg": "Radicals, lesson 2",
+   "chinese-ru-radicals-lesson-03.apkg": "Radicals, lesson 3",
+   "chinese-ru-radicals-lesson-04.apkg": "Radicals, lesson 4",
+   "chinese-ru-radicals-lesson-05.apkg": "Radicals, lesson 5",
+   "chinese-ru-radicals-lesson-06.apkg": "Radicals, lesson 6",
+   "chinese-ru.apkg": "All lessons"
+  }
+ },
+ "turtlemonvh/memorization": {
+  "title": "Bible verses",
+  "about": "Cards for memorising verses from the Bible.",
+  "category": "Other",
+  "languages": [],
+  "files": {
+   "BibleVerses.apkg": "Verses to memorise"
+  }
+ },
+ "ulaval-flash-cards/ulaval-anki-decks": {
+  "title": "Software engineering course exams",
+  "about": "Midterm and final revision on software requirements and project risks, in French.",
+  "category": "Exams & school",
+  "languages": [
+   "French"
+  ],
+  "files": {
+   "GLO-3101_final.apkg": "GLO-3101 final exam",
+   "GLO-3101_midterm.apkg": "GLO-3101 midterm"
+  }
+ },
+ "UltiRequiem/ankglish": {
+  "title": "English words and pronunciation",
+  "about": "English vocabulary built from dictionary and pronunciation sources.",
+  "category": "English",
+  "languages": [],
+  "files": {
+   "ankglish-full.apkg": "Full set",
+   "ankglish-standard.apkg": "Standard set",
+   "ankglish-full-online.apkg": "Full set, online audio",
+   "ankglish-standard-online.apkg": "Standard set, online audio"
+  }
+ },
+ "VederJay/vlaamse-anki-decks": {
+  "title": "French for Flemish school pupils",
+  "about": "Unit-by-unit French vocabulary for Flemish schools, studied from Dutch.",
+  "category": "Languages",
+  "languages": [
+   "French",
+   "Dutch"
+  ],
+  "files": {
+   "Frans__Unit%C3%A9%2001%20-%20Bonjour%21%20Moi%2C%20je%20suis....apkg": "French unit 1",
+   "Frans__Unit%C3%A9%2002%20-%20Tu%20es%20d%27o%C3%B9_.apkg": "French unit 2",
+   "Frans__Unit%C3%A9%2003%20-%20Je%20cherche%20un%20stylo..apkg": "French unit 3",
+   "Frans__Unit%C3%A9%2004%20-%20Voici%20ma%20famille%21.apkg": "French unit 4",
+   "Frans__Unit%C3%A9%2005%20-%20Il%20est%20content%21.apkg": "French unit 5",
+   "Frans__Unit%C3%A9%2006%20-%20Quelle%20est%20la%20date_.apkg": "French unit 6",
+   "Frans__Unit%C3%A9%2007%20-%20Bon%20anniversaire%21.apkg": "French unit 7",
+   "Frans__Unit%C3%A9%2008%20-%20Qu%27est-ce%20qu%27il%20y%20a%20dans%20ta%20classe_.apkg": "French unit 8",
+   "Frans__Unit%C3%A9%2009%20-%20Quel%20temps%20fait-il_.apkg": "French unit 9",
+   "Frans__Unit%C3%A9%2010%20-%20Ah%2C%20vous%20%C3%AAtes%20Fran%C3%A7ais%21.apkg": "French unit 10",
+   "Frans__Unit%C3%A9%2011%20-%20Qui%20est%20qui_.apkg": "French unit 11",
+   "Frans__Unit%C3%A9%2012%20-%20Il%20est%20quelle%20heure_.apkg": "French unit 12",
+   "Frans__Unit%C3%A9%2013%20-%20Tu%20as%20quel%20%C3%A2ge_.apkg": "French unit 13",
+   "Frans__Unit%C3%A9%2014%20-%20Qu%27est-ce%20que%20tu%20aimes%20porter_.apkg": "French unit 14"
+  }
+ },
+ "Vishal3698/gh-600-study-guide": {
+  "title": "GitHub agentic AI developer exam",
+  "about": "Recall questions for the GH-600 certificate on supervising AI agents at work.",
+  "category": "Programming",
+  "languages": [],
+  "files": {
+   "agenticlately-gh-600-flashcards.apkg": "GH-600 flashcards"
+  }
+ },
+ "vitords/swedish-anki": {
+  "title": "Swedish A1 vocabulary",
+  "about": "Beginner vocabulary for people starting to learn Swedish.",
+  "category": "Languages",
+  "languages": [
+   "Swedish"
+  ],
+  "files": {
+   "Swedish_A1.apkg": "A1 words"
+  }
+ },
+ "waf/anki-thai": {
+  "title": "Thai vocabulary",
+  "about": "Thai words and names paired with their English meanings.",
+  "category": "Languages",
+  "languages": [
+   "Thai"
+  ]
+ },
+ "WaKeMaTTa/anki-bible-vocabulary": {
+  "title": "Bible vocabulary",
+  "about": "Words that appear in the Bible, for vocabulary study.",
+  "category": "Languages",
+  "languages": [],
+  "files": {
+   "Bible.apkg": "Bible words"
+  }
+ },
+ "wang1zhen/anki-decks": {
+  "title": "Minna no Nihongo beginner grammar",
+  "about": "Grammar points from the beginner level of the Minna no Nihongo textbook.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "%E5%A4%A7%E5%AE%B6%E7%9A%84%E6%97%A5%E8%AF%AD%20%E5%88%9D%E7%BA%A7%20%E8%AF%AD%E6%B3%95.apkg": "Beginner grammar"
+  }
+ },
+ "WannJJ/english-vocabulary-anki-decks": {
+  "title": "English B1-C2 for Vietnamese speakers",
+  "about": "English words and idioms from intermediate to proficient, with Vietnamese.",
+  "category": "English",
+  "languages": [
+   "Vietnamese"
+  ],
+  "files": {
+   "EN_Vocab_Apri_2026.apkg": "Vocabulary, April 2026",
+   "EN_Vocab_Aug_2026.apkg": "Vocabulary, August 2026",
+   "EN_Vocab_Feb_2026.apkg": "Vocabulary, February 2026",
+   "EN_Vocab_Jul_2026.apkg": "Vocabulary, July 2026",
+   "EN_Vocab_Jun_2026.apkg": "Vocabulary, June 2026",
+   "EN_Vocab_Mar_2026.apkg": "Vocabulary, March 2026",
+   "EN_Vocab_May_2025.apkg": "Vocabulary, May 2025",
+   "EN_Vocab_May_2026.apkg": "Vocabulary, May 2026",
+   "EN_Vocab_Nov_2025.apkg": "Vocabulary, November 2025",
+   "EN_Vocab_Sep_2025.apkg": "Vocabulary, September 2025",
+   "EN_Vocab_Sep_2026.apkg": "Vocabulary, September 2026",
+   "Idioms_Volume_I.apkg": "Idioms, volume I",
+   "Idioms_Volume_II.apkg": "Idioms, volume II",
+   "Idioms_Volume_III.apkg": "Idioms, volume III"
+  }
+ },
+ "whiteOsky/build-exam-anki": {
+  "title": "Computer science and maths exams",
+  "about": "Chinese recall cards on computer science core subjects, calculus, algebra and probability.",
+  "category": "Exams & school",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "data-structures.apkg": "Data structures",
+   "computer-networks.apkg": "Computer networks",
+   "computer-organization.apkg": "Computer organisation",
+   "calculus-advanced.apkg": "Advanced calculus",
+   "calculus.apkg": "Calculus",
+   "operating-systems.apkg": "Operating systems",
+   "linear-algebra-advanced.apkg": "Advanced linear algebra",
+   "linear-algebra.apkg": "Linear algebra",
+   "probability-advanced.apkg": "Advanced probability",
+   "probability.apkg": "Probability"
+  }
+ },
+ "willmeyers/talking-decks": {
+  "title": "Common Russian phrases",
+  "about": "Everyday Russian phrases at A1 and A2 level with English translations.",
+  "category": "Languages",
+  "languages": [
+   "Russian"
+  ],
+  "files": {
+   "Common.Russian.Phrases.A1-A2.apkg": "Phrases A1–A2"
+  }
+ },
+ "world-geography/ultimate-195-countries-anki-deck": {
+  "title": "195 countries of the world",
+  "about": "Country cards with vector images and spoken pronunciations for all 195 states.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "World-Geography-Ultimate-195-Countries-v2.apkg": "Version 2",
+   "World-Geography-Ultimate-195-Countries.apkg": "Version 1"
+  }
+ },
+ "world-in-flashcards/decks": {
+  "title": "World geography",
+  "about": "Geography of the world in one full set or split by region.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "World_in_Flashcards.apkg": "Whole world",
+   "World_in_Flashcards_Africa_and_the_Americas.apkg": "Africa and the Americas",
+   "World_in_Flashcards_Asia_and_Oceania.apkg": "Asia and Oceania",
+   "World_in_Flashcards_Europe.apkg": "Europe"
+  }
+ },
+ "WoumBoum/QuranAnkiFlashCards": {
+  "title": "Quran memorisation by surah",
+  "about": "Verses of the Quran in Arabic, one set per surah, to recite from memory.",
+  "category": "Arabic & Islam",
+  "languages": [
+   "Arabic"
+  ],
+  "files": {
+   "sourate_100_%D8%A7%D9%84%D8%B9%D8%A7%D8%AF%D9%8A%D8%A7%D8%AA.apkg": "Surah 100: Al-Adiyat",
+   "sourate_101_%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%B9%D8%A9.apkg": "Surah 101: Al-Qaria",
+   "sourate_102_%D8%A7%D9%84%D8%AA%D9%83%D8%A7%D8%AB%D8%B1.apkg": "Surah 102: At-Takathur",
+   "sourate_103_%D8%A7%D9%84%D8%B9%D8%B5%D8%B1.apkg": "Surah 103: Al-Asr",
+   "sourate_104_%D8%A7%D9%84%D9%87%D9%85%D8%B2%D8%A9.apkg": "Surah 104: Al-Humaza",
+   "sourate_105_%D8%A7%D9%84%D9%81%D9%8A%D9%84.apkg": "Surah 105: Al-Fil",
+   "sourate_106_%D9%82%D8%B1%D9%8A%D8%B4.apkg": "Surah 106: Quraysh",
+   "sourate_107_%D8%A7%D9%84%D9%85%D8%A7%D8%B9%D9%88%D9%86.apkg": "Surah 107: Al-Maun",
+   "sourate_108_%D8%A7%D9%84%D9%83%D9%88%D8%AB%D8%B1.apkg": "Surah 108: Al-Kawthar",
+   "sourate_109_%D8%A7%D9%84%D9%83%D8%A7%D9%81%D8%B1%D9%88%D9%86.apkg": "Surah 109: Al-Kafirun",
+   "sourate_10_%D9%8A%D9%88%D9%86%D8%B3.apkg": "Surah 10: Yunus",
+   "sourate_110_%D8%A7%D9%84%D9%86%D8%B5%D8%B1.apkg": "Surah 110: An-Nasr",
+   "sourate_111_%D8%A7%D9%84%D9%85%D8%B3%D8%AF.apkg": "Surah 111: Al-Masad",
+   "sourate_112_%D8%A7%D9%84%D8%A5%D8%AE%D9%84%D8%A7%D8%B5.apkg": "Surah 112: Al-Ikhlas"
+  }
+ },
+ "xiety/AnkiPoetry": {
+  "title": "Hamlet's soliloquy by heart",
+  "about": "Line-by-line cards for memorising Shakespeare's monologue from Hamlet.",
+  "category": "History & culture",
+  "languages": [],
+  "files": {
+   "William_Shakespeare_-_Hamlet_soliloquy.apkg": "To be, or not to be"
+  }
+ },
+ "xxranagazooxx/mcat-anki-decks": {
+  "title": "MCAT science and psychology",
+  "about": "Medical school entry exam cards: amino acids, biology, psychology and sociology.",
+  "category": "Exams & school",
+  "languages": [],
+  "files": {
+   "Andrew%27s%20MCAT%20Deck.apkg": "Andrew's MCAT collection",
+   "MCAT%20-%20Amino%20Acids.apkg": "Amino acids",
+   "MCATcards.apkg": "General MCAT cards",
+   "premed95_Anki_Collection_1.apkg": "Premed collection",
+   "Rowlets_Psychology_Sociology.apkg": "Psychology and sociology"
+  }
+ },
+ "yingluom/anki-eju-decks": {
+  "title": "EJU Japanese high-frequency words",
+  "about": "2,574 words from past EJU exam papers with audio and pitch accent, in Japanese.",
+  "category": "Japanese",
+  "languages": [
+   "Japanese",
+   "Chinese"
+  ],
+  "files": {
+   "anki-eju-decks.apkg": "Recognition",
+   "anki-eju-decks-bidirectional.apkg": "Both directions"
+  }
+ },
+ "yitzhakbg/AnkiTov": {
+  "title": "School vocabulary, spelling and history",
+  "about": "Classroom starter sets: English and German words, exam prep and history dates.",
+  "category": "Exams & school",
+  "languages": [
+   "German",
+   "Hebrew",
+   "Arabic",
+   "Spanish",
+   "French"
+  ],
+  "files": {
+   "de-core-vocabulary-de.apkg": "German core vocabulary",
+   "de-orthography-rules-de.apkg": "German spelling rules",
+   "ela-content-words-en.apkg": "English content words",
+   "ela-high-frequency-en.apkg": "English high-frequency words",
+   "english-bagrut-band1-he.apkg": "Bagrut English, band 1 (Hebrew)",
+   "english-bagrut-band2-he.apkg": "Bagrut English, band 2 (Hebrew)",
+   "english-vocabulary-de.apkg": "English vocabulary for German",
+   "english-vocabulary-en.apkg": "English vocabulary in English",
+   "english-vocabulary-es.apkg": "English vocabulary for Spanish",
+   "english-vocabulary-fr.apkg": "English vocabulary for French",
+   "english-vocabulary-he.apkg": "English vocabulary for Hebrew",
+   "gat-prep-ar.apkg": "GAT exam prep (Arabic)",
+   "history-dates-figures-de.apkg": "History dates and people (German)",
+   "history-dates-figures-en.apkg": "History dates and people"
+  }
+ },
+ "ystkc/Anki-Cereanilla": {
+  "skip": true
+ },
+ "yudataguy/japan-city-anki-deck": {
+  "title": "Cities of Japan",
+  "about": "Japanese cities ranked by population, each with a map showing where it is.",
+  "category": "Geography",
+  "languages": [],
+  "files": {
+   "japan_city.apkg": "815 cities with maps"
+  }
+ },
+ "yudistiraashadi/hsk-3-0-study-reference": {
+  "title": "HSK 3.0 levels 1-3",
+  "about": "Vocabulary for the elementary stage of the HSK 3.0 Chinese exam.",
+  "category": "Chinese",
+  "languages": [
+   "Chinese"
+  ],
+  "files": {
+   "hsk-3-0-levels-1-to-3-xue-chinese.apkg": "Levels 1-3 vocabulary"
+  }
+ },
+ "zeru-ha/LimbusCompany-Anki-deck": {
+  "title": "Korean through Limbus Company",
+  "about": "Korean from the game's story text, with English translations.",
+  "category": "Languages",
+  "languages": [
+   "Korean"
+  ],
+  "files": {
+   "Limbus_Company_Anki_EN.apkg": "Korean with English"
+  }
+ },
+ "zmaj-lernapp/zmaj": {
+  "title": "Bosnian from the ground up",
+  "about": "Bosnian words with audio for speakers of English and several other languages.",
+  "category": "Languages",
+  "languages": [
+   "Bosnian",
+   "German",
+   "Danish",
+   "Norwegian",
+   "Dutch",
+   "Swedish",
+   "French",
+   "Turkish"
+  ],
+  "files": {
+   "zmaj-bosnian-de.apkg": "Bosnian for German speakers",
+   "zmaj-bosnian-da.apkg": "Bosnian for Danish speakers",
+   "zmaj-bosnian-nb.apkg": "Bosnian for Norwegian speakers",
+   "zmaj-bosnian-nl.apkg": "Bosnian for Dutch speakers",
+   "zmaj-bosnian-sv.apkg": "Bosnian for Swedish speakers",
+   "zmaj-bosnian-en.apkg": "Bosnian for English speakers",
+   "zmaj-bosnian-fr.apkg": "Bosnian for French speakers",
+   "zmaj-bosnian-tr.apkg": "Bosnian for Turkish speakers"
+  }
+ }
+}

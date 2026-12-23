@@ -1,0 +1,360 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import YodCore
+
+/// A note being written or changed: its type, deck, fields and tags.
+@Observable
+final class NoteEditorModel {
+    enum Mode: Equatable {
+        case add(deck: Int64?, fields: [String])
+        case edit(note: Int64)
+    }
+
+    let app: AppModel
+    let page: EditorPage
+    let mode: Mode
+    var isAdding: Bool { if case .add = mode { true } else { false } }
+
+    private(set) var note = Anki_Notes_Note()
+    private(set) var type = Anki_Notetypes_Notetype()
+    private(set) var types: [Anki_Notetypes_NotetypeNameId] = []
+    private(set) var deck: Int64 = 1
+    private(set) var cards: [Int64] = []
+    private(set) var isLoaded = false
+    private(set) var isSaving = false
+    private(set) var hasDuplicate = false
+    /// Notes added since this screen opened, newest first.
+    private(set) var added: [Added] = []
+
+    struct Added: Identifiable, Equatable { var id: Int64; var title: String }
+
+    @ObservationIgnored private var original = Anki_Notes_Note()
+    @ObservationIgnored private var check: Task<Void, Never>?
+    @ObservationIgnored private var night = false
+
+    init(app: AppModel, mode: Mode) {
+        self.app = app
+        self.mode = mode
+        page = EditorPage(engine: app.engine, media: app.files.media)
+        page.onChange = { [weak self] in self?.changed($0, $1) }
+        page.onPin = { [weak self] in self?.pin($0, $1) }
+        page.onImage = { [weak self] index, type, data in
+            Task { await self?.insertImage(data, type: UTType(mimeType: type), into: index) }
+        }
+        page.onRemoteImages = { [weak self] index in Task { await self?.keepRemoteImages(in: index) } }
+    }
+
+    // MARK: Loading
+
+    private struct Loaded: Sendable {
+        var note = Anki_Notes_Note(), type = Anki_Notetypes_Notetype()
+        var types: [Anki_Notetypes_NotetypeNameId] = []
+        var deck: Int64 = 1
+        var cards: [Int64] = []
+    }
+
+    func load(night: Bool) async {
+        guard !isLoaded else { return }
+        self.night = night
+        let mode = mode, draft = Draft.load(), lastType = UserDefaults.standard.object(forKey: "lastNotetype") as? Int64
+        do {
+            let loaded = try await app.engine.perform { engine in
+                var out = Loaded()
+                out.types = try engine.getNotetypeNames().entries
+                switch mode {
+                case .edit(let id):
+                    out.note = try engine.getNote(.init(id))
+                    out.type = try engine.getNotetype(.init(out.note.notetypeID))
+                    out.cards = try engine.cardsOfNote(.init(id)).cids
+                    if let card = try out.cards.first.map({ try engine.getCard(.init($0)) }) {
+                        out.deck = card.originalDeckID != 0 ? card.originalDeckID : card.deckID
+                    }
+                case .add(let wanted, let fields):
+                    let defaults = try engine.defaultsForAdding(.init())
+                    // A deck keeps its own habit: the note type used there last wins over the one used last anywhere.
+                    var type = defaults.notetypeID
+                    if let wanted, let used = try Self.usualType(in: wanted, engine) { type = used }
+                    else if let lastType, out.types.contains(where: { $0.id == lastType }) { type = lastType }
+                    if fields.isEmpty, wanted == nil, let draft, out.types.contains(where: { $0.id == draft.type }) { type = draft.type }
+                    out.type = try engine.getNotetype(.init(type))
+                    out.note = try engine.newNote(.init(type))
+                    out.deck = wanted ?? draft?.deck ?? defaults.deckID
+                    if case .normal? = try? engine.getDeck(.init(out.deck)).kind {} else { out.deck = defaults.deckID }
+                    if !fields.isEmpty {
+                        for (i, text) in fields.enumerated() where i < out.note.fields.count { out.note.fields[i] = text }
+                    } else if let draft, draft.type == type, draft.fields.count == out.note.fields.count {
+                        out.note.fields = draft.fields
+                        out.note.tags = draft.tags
+                    }
+                }
+                return out
+            }
+            note = loaded.note
+            original = loaded.note
+            type = loaded.type
+            types = loaded.types
+            deck = loaded.deck
+            cards = loaded.cards
+            isLoaded = true
+            await show(focus: isAdding ? firstEmpty : nil)
+            scheduleCheck()
+        } catch {
+            app.show(error)
+        }
+    }
+
+    nonisolated private static func usualType(in deck: Int64, _ engine: Engine) throws -> Int64? {
+        let search = try engine.searchText { $0.deck = (try? engine.getDeck(.init(deck)).name) ?? "" }
+        guard let newest = try engine.searchNotes(search, column: "noteCrt", reverse: true).first else { return nil }
+        return try engine.getNote(.init(newest)).notetypeID
+    }
+
+    private var firstEmpty: Int { note.fields.firstIndex(of: "") ?? 0 }
+
+    private func show(focus: Int?) async {
+        // Names with spaces or accents are stored plainly in the note, but a web page needs them escaped.
+        let html = note.fields
+        let escaped = (try? await app.engine.perform { engine in try html.map { try engine.encodeIriPaths(.init($0)).val } }) ?? html
+        let fields = type.fields.enumerated().map { i, field in
+            EditorPage.Field(
+                name: field.name, html: escaped[safe: i] ?? "", plain: field.config.plainText, rtl: field.config.rtl,
+                size: field.config.fontSize, font: field.config.fontName, hint: field.config.description_p,
+                sticky: field.config.sticky, canPin: isAdding)
+        }
+        page.load(fields, night: night, focus: focus)
+    }
+
+    func theme(night: Bool) {
+        self.night = night
+        page.theme(night: night)
+    }
+
+    // MARK: Editing
+
+    private func changed(_ index: Int, _ html: String) {
+        guard index < note.fields.count else { return }
+        note.fields[index] = html
+        if isAdding { saveDraft() }
+        if index == 0 || type.config.kind == .cloze { scheduleCheck() }
+    }
+
+    var isChanged: Bool { note.fields != original.fields || note.tags != original.tags }
+    var hasContent: Bool { note.fields.enumerated().contains { !$1.isEmpty && type.fields[safe: $0]?.config.sticky != true } }
+    var isOcclusion: Bool { type.config.originalStockKind == .imageOcclusion }
+    var isCloze: Bool { type.config.kind == .cloze }
+
+    func setTags(_ tags: [String]) {
+        note.tags = tags
+        if isAdding { saveDraft() }
+    }
+
+    func setDeck(_ id: Int64) {
+        deck = id
+        guard !isAdding else { return saveDraft() }
+        let cards = cards
+        Task {
+            await app.change("Moved") { engine in
+                var request = Anki_Cards_SetDeckRequest()
+                request.cardIds = cards
+                request.deckID = id
+                try engine.setDeck(request)
+            }
+        }
+    }
+
+    /// Switch the kind of note while writing. Text stays with the field of the same name, or else in order.
+    func setType(_ id: Int64) async {
+        guard id != type.id else { return }
+        do {
+            let (new, blank) = try await app.engine.perform { (try $0.getNotetype(.init(id)), try $0.newNote(.init(id))) }
+            var fresh = blank
+            var left: [String] = []
+            for (field, text) in zip(type.fields, note.fields) where !text.isEmpty {
+                if let same = new.fields.firstIndex(where: { $0.name == field.name }) { fresh.fields[same] = text } else { left.append(text) }
+            }
+            for text in left { if let gap = fresh.fields.firstIndex(of: "") { fresh.fields[gap] = text } }
+            fresh.tags = note.tags
+            note = fresh
+            type = new
+            UserDefaults.standard.set(id, forKey: "lastNotetype")
+            await show(focus: firstEmpty)
+            scheduleCheck()
+        } catch { app.show(error) }
+    }
+
+    private func pin(_ index: Int, _ on: Bool) {
+        guard index < type.fields.count else { return }
+        type.fields[index].config.sticky = on
+        let type = type
+        Task { _ = try? await app.engine.perform { try $0.updateNotetype(type) } }
+    }
+
+    private func scheduleCheck() {
+        check?.cancel()
+        let note = note
+        check = Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled, let state = try? await app.engine.perform({ try $0.noteFieldsCheck(note).state }), !Task.isCancelled else { return }
+            hasDuplicate = state == .duplicate
+            page.warn(0, Self.message(state), duplicate: state == .duplicate)
+        }
+    }
+
+    private static func message(_ state: Anki_Notes_NoteFieldsCheckResponse.State) -> String {
+        switch state {
+        case .duplicate: "You already have a note like this."
+        case .notetypeNotCloze: "Gaps like {{c1::this}} only work with a Cloze note type."
+        case .fieldNotCloze: "This field does not make cards from gaps."
+        default: ""
+        }
+    }
+
+    /// The text Anki would search for to show the notes with the same first field.
+    func duplicateSearch() async -> String? {
+        let id = type.id, first = note.fields.first ?? ""
+        return try? await app.engine.perform { engine in
+            try engine.searchText {
+                $0.dupe.notetypeID = id
+                $0.dupe.firstField = first
+            }
+        }
+    }
+
+    // MARK: Saving
+
+    /// The note as Anki stores it: plain media names and no leftover markup in empty fields.
+    private func stored() async -> Anki_Notes_Note {
+        let note = note
+        return (try? await app.engine.perform { engine in
+            var copy = note
+            copy.fields = try note.fields.map { try engine.decodeIriPaths(.init($0)).val }
+            return copy
+        }) ?? note
+    }
+
+    func add() async -> Bool {
+        guard isAdding, !isSaving else { return false }
+        isSaving = true
+        defer { isSaving = false }
+        let note = await stored(), deck = deck
+        do {
+            let state = try await app.engine.perform { try $0.noteFieldsCheck(note).state }
+            if state == .empty {
+                page.warn(0, "Write something here first.")
+                page.focus(0)
+                return false
+            }
+            if state == .missingCloze {
+                page.warn(0, "Mark at least one gap: select a word, then tap […].")
+                return false
+            }
+            let (id, title) = try await app.engine.perform { engine in
+                var request = Anki_Notes_AddNoteRequest()
+                request.note = note
+                request.deckID = deck
+                return (try engine.addNote(request).noteID, engine.plainText(note.fields.first ?? ""))
+            }
+            added.insert(Added(id: id, title: title), at: 0)
+            Draft.clear()
+            UserDefaults.standard.set(type.id, forKey: "lastNotetype")
+            var fresh = try await app.engine.perform { [type] in try $0.newNote(.init(type.id)) }
+            for (i, field) in type.fields.enumerated() where field.config.sticky { fresh.fields[i] = self.note.fields[i] }
+            fresh.tags = note.tags
+            self.note = fresh
+            original = fresh
+            hasDuplicate = false
+            await show(focus: firstEmpty)
+            await app.refresh()
+            return true
+        } catch {
+            app.show(error)
+            return false
+        }
+    }
+
+    func save() async -> Bool {
+        guard !isAdding, isChanged, !isSaving else { return true }
+        isSaving = true
+        defer { isSaving = false }
+        let note = await stored()
+        let done = await app.change { engine in
+            var request = Anki_Notes_UpdateNotesRequest()
+            request.notes = [note]
+            try engine.updateNotes(request)
+        }
+        if done { original = self.note }
+        return done
+    }
+
+    func delete() async -> Bool {
+        let id = note.id
+        return await app.change("Note deleted", symbol: "trash.fill") { try $0.remove(notes: [id]) }
+    }
+
+    // MARK: Draft
+
+    /// What was typed but not added yet survives closing the screen or the app.
+    struct Draft: Codable {
+        var type: Int64
+        var deck: Int64
+        var fields: [String]
+        var tags: [String]
+
+        static func load() -> Draft? {
+            UserDefaults.standard.data(forKey: "draft").flatMap { try? JSONDecoder().decode(Draft.self, from: $0) }
+        }
+        static func clear() { UserDefaults.standard.removeObject(forKey: "draft") }
+    }
+
+    private func saveDraft() {
+        guard hasContent else { return Draft.clear() }
+        let draft = Draft(type: type.id, deck: deck, fields: note.fields, tags: note.tags)
+        UserDefaults.standard.set(try? JSONEncoder().encode(draft), forKey: "draft")
+    }
+
+    func clear() async {
+        Draft.clear()
+        for i in note.fields.indices where type.fields[safe: i]?.config.sticky != true { note.fields[i] = "" }
+        note.tags = []
+        await show(focus: 0)
+        scheduleCheck()
+    }
+
+    // MARK: Media
+
+    func insertImage(_ data: Data, type: UTType? = nil, into index: Int? = nil) async {
+        let index = index ?? page.focused ?? 0
+        guard let image = MediaMaker.image(data, type: type) else {
+            return app.show(EngineError(kind: .invalidInput, message: "This picture could not be read."))
+        }
+        await insert(image, into: index)
+    }
+
+    func insert(_ file: MediaMaker.File, into index: Int? = nil) async {
+        let index = index ?? page.focused ?? 0
+        do {
+            let (name, html) = try await app.engine.perform { engine in
+                let name = try engine.addMedia(file.data, name: file.name)
+                return (name, try engine.encodeIriPaths(.init(file.isImage ? "<img src=\"\(name)\">" : "[sound:\(name)]")).val)
+            }
+            page.insert(file.isImage ? html : "[sound:\(name)]", into: index)
+        } catch { app.show(error) }
+    }
+
+    /// Pictures pasted from a web page are copied into the collection, so the card also works offline.
+    private func keepRemoteImages(in index: Int) async {
+        guard let html = note.fields[safe: index] else { return }
+        var new = html
+        for match in html.matches(of: #/<img[^>]+src="(https?:[^"]+)"/#) {
+            let address = String(match.1)
+            guard let url = URL(string: address.replacing("&amp;", with: "&")),
+                  let (data, response) = try? await URLSession.shared.data(from: url),
+                  let image = MediaMaker.image(data, type: response.mimeType.flatMap { UTType(mimeType: $0) }),
+                  let name = try? await app.engine.perform({ try $0.addMedia(image.data, name: image.name) }) else { continue }
+            new = new.replacing(address, with: name)
+        }
+        guard new != html, note.fields[safe: index] == html else { return }
+        page.set(index, new)
+        changed(index, new)
+    }
+}

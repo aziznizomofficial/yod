@@ -1,0 +1,1 @@
+import{r as s}from"./BZ2QwkA_.mjs";import{a1 as a,a2 as n}from"./BWIvkHVA.mjs";function t(){return{isDark:document.documentElement.classList.contains("night-mode")}}let o=null;const r=a(t(),e=>{o=e});n(r);const m=new MutationObserver((e,i)=>{o(t())});m.observe(document.documentElement,{attributeFilter:["class"]});s("anki/theme",{pageTheme:r});export{r as p};

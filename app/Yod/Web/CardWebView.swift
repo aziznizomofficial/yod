@@ -1,0 +1,192 @@
+import SafariServices
+import SwiftUI
+import WebKit
+import YodCore
+
+/// Owns the web view that shows cards. One instance is kept for a whole study session, so cards appear at once.
+@Observable
+final class CardPage: NSObject {
+    enum Side: String { case question, answer }
+
+    @ObservationIgnored let webView: WKWebView
+    /// The colour behind the card, taken from its template so the whole screen can match.
+    private(set) var background: Color?
+    private(set) var backgroundIsDark = false
+    private(set) var shownSerial = 0
+
+    @ObservationIgnored var onTap: (CGPoint) -> Void = { _ in }
+    @ObservationIgnored var onPlay: (Side, Int) -> Void = { _, _ in }
+    @ObservationIgnored var onSubmitTyped: () -> Void = {}
+    @ObservationIgnored var onShown: (Side) -> Void = { _ in }
+    @ObservationIgnored var onReload: () -> Void = {}
+
+    private struct Setup: Encodable, Equatable, Sendable {
+        var night = false
+        var centered = true
+        var top = 0.0
+        var bottom = 0.0
+    }
+
+    @ObservationIgnored private var setup = Setup()
+    @ObservationIgnored private var isLoaded = false
+    @ObservationIgnored private var waiting: [() async -> Void] = []
+    @ObservationIgnored private var serial = 0
+
+    init(engine: Engine, media: URL) {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(LocalSite(engine: engine, media: media), forURLScheme: LocalSite.scheme)
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        config.websiteDataStore = .default()
+        webView = WKWebView(frame: .zero, configuration: config)
+        super.init()
+        config.userContentController.add(WeakMessageHandler(self), name: "yod")
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.keyboardDismissMode = .interactive
+        webView.allowsLinkPreview = false
+        #if DEBUG
+        webView.isInspectable = true
+        #endif
+        load()
+    }
+
+    private func load() {
+        isLoaded = false
+        webView.load(URLRequest(url: LocalSite.url("/_card.html")))
+    }
+
+    private func whenLoaded(_ work: @escaping () async -> Void) {
+        if isLoaded { Task { await work() } } else { waiting.append(work) }
+    }
+
+    func configure(night: Bool, centered: Bool, scale: Double, top: Double, bottom: Double) {
+        if webView.pageZoom != scale { webView.pageZoom = scale }
+        // Page zoom scales CSS pixels too, so undo it for the space under the bars.
+        let new = Setup(night: night, centered: centered, top: top / scale, bottom: bottom / scale)
+        webView.scrollView.verticalScrollIndicatorInsets = UIEdgeInsets(top: top, left: 0, bottom: bottom, right: 0)
+        guard new != setup else { return }
+        setup = new
+        if isLoaded { Task { await webView.run("yodCard.setup", new) } }
+    }
+
+    func showQuestion(_ card: RenderedCard) {
+        serial += 1
+        let serial = serial, style = bodyClass(card)
+        whenLoaded { [webView] in await webView.run("yodCard.question", card.question, card.answer, style, serial) }
+    }
+
+    func showAnswer(_ html: String, of card: RenderedCard) {
+        serial += 1
+        let serial = serial, style = bodyClass(card)
+        whenLoaded { [webView] in
+            await webView.run("yodCard.blur")
+            await webView.run("yodCard.answer", html, style, serial)
+        }
+    }
+
+    func typedAnswer() async -> String? { await webView.ask("yodCard.typed") }
+    func markPlaying(_ side: Side, _ index: Int?) {
+        guard isLoaded else { return }
+        Task { await webView.run("yodCard.playing", side == .question ? "q" : "a", index ?? -1) }
+    }
+
+    private func bodyClass(_ card: RenderedCard) -> String {
+        "card card\(card.ordinal + 1)" + (setup.night ? " nightMode night_mode" : "")
+    }
+}
+
+extension CardPage: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }
+        let value = body["value"]
+        switch type {
+        case "tap":
+            guard let point = value as? [String: Double] else { return }
+            onTap(CGPoint(x: point["x"] ?? 0.5, y: point["y"] ?? 0.5))
+        case "shown":
+            guard let info = value as? [String: Any], let number = info["serial"] as? Int else { return }
+            if let rgb = info["background"] as? [Double], rgb.count >= 3, rgb.count == 3 || rgb[3] > 0 {
+                background = Color(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255)
+                backgroundIsDark = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 128
+            }
+            shownSerial = number
+            if number == serial, let side = (info["side"] as? String).flatMap(Side.init) { onShown(side) }
+        case "command":
+            guard let command = value as? String else { return }
+            if command == "ans" { onSubmitTyped() }
+            let parts = command.split(separator: ":")
+            if parts.count == 3, parts[0] == "play", let index = Int(parts[2]) {
+                onPlay(parts[1] == "q" ? .question : .answer, index)
+            }
+        #if DEBUG
+        case "log": print("card page:", value ?? "")
+        #endif
+        default: break
+        }
+    }
+}
+
+extension CardPage: WKNavigationDelegate, WKUIDelegate {
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        Task {
+            await webView.run("yodCard.setup", setup)
+            isLoaded = true
+            let work = waiting
+            waiting = []
+            for job in work { await job() }
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = action.request.url else { return .cancel }
+        if url.scheme == LocalSite.scheme {
+            // Loading the page itself, or a link to a place inside it such as href="#".
+            return action.navigationType == .other || url.path() == webView.url?.path() ? .allow : .cancel
+        }
+        if action.targetFrame?.isMainFrame == false { return .allow } // an embedded video, for example
+        if action.navigationType == .linkActivated { Browser.open(url) }
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = action.request.url { Browser.open(url) }
+        return nil
+    }
+
+    /// iOS stops the web process when memory is short. Load the page again; the study screen redraws its card.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        load()
+        onReload()
+    }
+}
+
+/// Links from cards open in a sheet over the app, so studying continues where it was.
+enum Browser {
+    static func open(_ url: URL) {
+        guard let scheme = url.scheme?.lowercased() else { return }
+        guard ["http", "https"].contains(scheme) else {
+            if ["mailto", "tel", "shortcuts"].contains(scheme) { UIApplication.shared.open(url) }
+            return
+        }
+        topController?.present(SFSafariViewController(url: url), animated: true)
+    }
+
+    static var topController: UIViewController? {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
+        var top = scene?.keyWindow?.rootViewController
+        while let next = top?.presentedViewController { top = next }
+        return top
+    }
+}
+
+struct CardWebView: UIViewRepresentable {
+    let page: CardPage
+    func makeUIView(context: Context) -> WKWebView { page.webView }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}

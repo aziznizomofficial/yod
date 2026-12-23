@@ -1,0 +1,152 @@
+name: Yod
+options:
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    YOD_BUNDLE_ID: io.github.aziznizomofficial.yod
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+packages:
+  YodCore: { path: Packages/YodCore }
+targets:
+  Yod:
+    type: application
+    platform: iOS
+    sources:
+      - Yod
+      - Shared
+      - path: Resources/Assets.xcassets
+      - path: Resources/PrivacyInfo.xcprivacy
+      - { path: Resources/Web, type: folder, buildPhase: resources }
+      - { path: ../catalog/decks.json, buildPhase: resources }
+    dependencies:
+      - package: YodCore
+      - target: YodWidgets
+      - target: YodShare
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YOD_BUNDLE_ID)
+        PRODUCT_NAME: Yod
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) YOD_APP
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: Yod/Yod.entitlements
+    entitlements:
+      path: Yod/Yod.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(YOD_BUNDLE_ID)]
+    info:
+      path: Yod/Info.plist
+      properties:
+        CFBundleDisplayName: Yod
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YodAppGroup: group.$(YOD_BUNDLE_ID)
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        CADisableMinimumFrameDurationOnPhone: true
+        NSCameraUsageDescription: Take photos to add to your cards.
+        NSMicrophoneUsageDescription: Record audio for your cards, or your own voice to compare pronunciation.
+        UIBackgroundModes: [fetch, audio]
+        BGTaskSchedulerPermittedIdentifiers: [$(YOD_BUNDLE_ID).refresh]
+        CFBundleURLTypes:
+          - { CFBundleURLName: yod, CFBundleURLSchemes: [yod] }
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Anki deck
+            LSHandlerRank: Owner
+            LSItemContentTypes: [net.ankiweb.apkg, net.ankiweb.colpkg]
+          - CFBundleTypeName: Notes in plain text
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.comma-separated-values-text, public.tab-separated-values-text]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.ankiweb.apkg
+            UTTypeDescription: Anki deck
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [apkg], public.mime-type: [application/apkg] }
+          - UTTypeIdentifier: net.ankiweb.colpkg
+            UTTypeDescription: Anki collection
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [colpkg], public.mime-type: [application/colpkg] }
+  YodWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [YodWidgets, Shared, { path: Resources/Assets.xcassets }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YOD_BUNDLE_ID).widgets
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: YodWidgets/YodWidgets.entitlements
+        SKIP_INSTALL: YES
+    entitlements:
+      path: YodWidgets/YodWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(YOD_BUNDLE_ID)]
+    info:
+      path: YodWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Yod
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YodAppGroup: group.$(YOD_BUNDLE_ID)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  YodShare:
+    type: app-extension
+    platform: iOS
+    sources: [YodShare, { path: Shared, excludes: [Intents.swift] }, { path: Resources/Assets.xcassets }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(YOD_BUNDLE_ID).share
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: YodShare/YodShare.entitlements
+        SKIP_INSTALL: YES
+    entitlements:
+      path: YodShare/YodShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(YOD_BUNDLE_ID)]
+    info:
+      path: YodShare/Info.plist
+      properties:
+        CFBundleDisplayName: Yod
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        YodAppGroup: group.$(YOD_BUNDLE_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 6
+  YodUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [YodUITests]
+    dependencies: [{ target: Yod }]
+    settings:
+      base:
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(YOD_BUNDLE_ID).uitests
+        TEST_TARGET_NAME: Yod
+schemes:
+  Yod:
+    build: { targets: { Yod: all } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [YodUITests] }
+    archive: { config: Release }
