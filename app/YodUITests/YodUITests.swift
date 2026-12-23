@@ -13,6 +13,12 @@ final class YodUITests: XCTestCase {
         XCTAssert(app.navigationBars["Study"].waitForExistence(timeout: 40), "the home screen never came")
     }
 
+    /// The tabs are at the bottom of an iPhone and at the top of an iPad.
+    private func open(tab name: String) {
+        let bottom = app.tabBars.buttons[name]
+        (bottom.exists ? bottom : app.buttons[name].firstMatch).tap()
+    }
+
     /// Say what was on the screen when a step failed.
     nonisolated override func record(_ issue: XCTIssue) {
         nonisolated(unsafe) let test = self
@@ -147,7 +153,7 @@ final class YodUITests: XCTestCase {
         app.typeText("perro")
         app.navigationBars["New note"].buttons["Close"].tap()
 
-        app.tabBars.buttons["Browse"].tap()
+        open(tab: "Browse")
         let row = app.cells.firstMatch
         wait(row)
         row.tap()
@@ -163,7 +169,7 @@ final class YodUITests: XCTestCase {
         sleep(1)
 
         for expected in ["copy", "unfinished"] {
-            app.tabBars.buttons["Study"].tap()
+            open(tab: "Study")
             wait(app.buttons["Add note"])
             app.buttons["Add note"].tap()
             wait(app.navigationBars["New note"])
@@ -346,6 +352,19 @@ final class YodUITests: XCTestCase {
         wait(show)
     }
 
+    /// Yod speaks English. On a phone set to another language the texts that come from Anki do as well.
+    func testAnotherLanguage() {
+        launch("-AppleLanguages", "(uz)", "-AppleLocale", "uz_UZ")
+        button("Continue").tap()
+        let show = app.buttons["Show answer"]
+        wait(show)
+        show.tap()
+        button("Good, next in").tap()
+        wait(show)
+        app.buttons["Undo"].firstMatch.tap()
+        wait(app.staticTexts["Undone: answer card"])
+    }
+
     // MARK: Notes
 
     func testAddingANote() {
@@ -465,7 +484,7 @@ final class YodUITests: XCTestCase {
 
     func testBrowsing() {
         launch()
-        app.tabBars.buttons["Browse"].tap()
+        open(tab: "Browse")
         sleep(2)
         shot("browse")
         let search = app.searchFields.firstMatch
@@ -536,7 +555,7 @@ final class YodUITests: XCTestCase {
         shot("side-editor")
         app.navigationBars["New note"].buttons["Close"].tap()
         sleep(1)
-        app.tabBars.buttons["Stats"].tap()
+        open(tab: "Stats")
         sleep(2)
         shot("side-stats")
     }
@@ -544,7 +563,7 @@ final class YodUITests: XCTestCase {
     /// Needs the internet.
     func testGettingASeries() {
         launch()
-        app.tabBars.buttons["Discover"].tap()
+        open(tab: "Discover")
         let search = app.searchFields.firstMatch
         wait(search)
         search.tap()
@@ -563,7 +582,7 @@ final class YodUITests: XCTestCase {
         wait(app.buttons["Done"], 60)
         shot("series-added")
         app.buttons["Done"].tap()
-        app.tabBars.buttons["Study"].tap()
+        open(tab: "Study")
         let deck = app.staticTexts["Quran memorisation by surah"].firstMatch
         scroll(to: deck)
         wait(deck)
@@ -574,7 +593,7 @@ final class YodUITests: XCTestCase {
     /// Needs the internet.
     func testGettingADeck() {
         launch()
-        app.tabBars.buttons["Discover"].tap()
+        open(tab: "Discover")
         let search = app.searchFields.firstMatch
         wait(search)
         search.tap()
@@ -687,7 +706,7 @@ final class YodUITests: XCTestCase {
 
     func testStats() {
         launch()
-        app.tabBars.buttons["Stats"].tap()
+        open(tab: "Stats")
         sleep(3)
         shot("stats-1")
         for page in 2...6 {
@@ -699,7 +718,7 @@ final class YodUITests: XCTestCase {
 
     func testDiscover() {
         launch()
-        app.tabBars.buttons["Discover"].tap()
+        open(tab: "Discover")
         sleep(2)
         shot("discover")
         app.swipeUp()
@@ -785,7 +804,7 @@ final class YodUITests: XCTestCase {
         }
         app.buttons["Close"].firstMatch.tap()
         for tab in ["Stats", "Browse"] { // Browse last: its search field folds the other tabs away
-            app.tabBars.buttons[tab].tap()
+            open(tab: tab)
             sleep(4)
             shot(tab.lowercased())
         }
@@ -903,7 +922,7 @@ final class YodUITests: XCTestCase {
         app.activate()
         wait(app.staticTexts["1 shared note added"], 15)
         shot("share-added")
-        app.tabBars.buttons["Browse"].tap()
+        open(tab: "Browse")
         wait(app.staticTexts["Example Domain"].firstMatch)
         shot("share-found")
     }
@@ -943,7 +962,7 @@ final class YodUITests: XCTestCase {
         try check("New note")
         app.navigationBars["New note"].buttons.firstMatch.tap()
         for tab in ["Discover", "Stats"] {
-            app.tabBars.buttons[tab].tap()
+            open(tab: tab)
             sleep(2)
             try check(tab)
             if tab == "Stats" { for n in 2...5 { app.swipeUp(); try check("Stats \(n)") } }
@@ -960,7 +979,7 @@ final class YodUITests: XCTestCase {
             wait(app.navigationBars["Settings"])
         }
         app.navigationBars["Settings"].buttons["Done"].tap()
-        app.tabBars.buttons["Browse"].tap()
+        open(tab: "Browse")
         sleep(2)
         try check("Browse")
         XCTAssertEqual(found, [])
@@ -976,13 +995,13 @@ final class YodUITests: XCTestCase {
         shot("dark-answer")
         app.buttons["Close"].firstMatch.tap()
         wait(app.navigationBars["Study"])
-        app.tabBars.buttons["Stats"].tap()
+        open(tab: "Stats")
         sleep(3)
         shot("dark-stats")
-        app.tabBars.buttons["Discover"].tap()
+        open(tab: "Discover")
         sleep(2)
         shot("dark-discover")
-        app.tabBars.buttons["Browse"].tap()
+        open(tab: "Browse")
         sleep(2)
         shot("dark-browse")
     }

@@ -35,7 +35,7 @@ xcrun devicectl list devices --json-output $work/devices.json >/dev/null
 near=($(python3 - $work/devices.json <<'P'
 import json, sys
 for d in json.load(open(sys.argv[1]))["result"]["devices"]:
-    if d["hardwareProperties"].get("platform") == "iOS" and d["connectionProperties"].get("tunnelState") != "unavailable":
+    if d["hardwareProperties"].get("platform") in ("iOS", "iPadOS") and d["connectionProperties"].get("tunnelState") != "unavailable":
         print(d["hardwareProperties"]["udid"])
 P
 ))

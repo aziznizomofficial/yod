@@ -50,7 +50,7 @@ Yod runs Anki's own engine on the phone, compiled into the app. Scheduling, FSRS
 
 ## Put it on your iPhone
 
-Yod is not in the App Store. You need a Mac with Xcode 26, an iPhone with iOS 26 and an Apple ID; a free one is enough, but then iOS asks for a fresh build every seven days. The installer offers to do that by itself whenever the iPhone is near your Mac, and Yod reminds you the day before. Your cards stay when you install again.
+Yod is not in the App Store. You need a Mac with Xcode 26, an iPhone with iOS 26 and an Apple ID; a free one is enough, but then iOS asks for a fresh build every seven days. The installer offers to do that by itself whenever the iPhone is near your Mac, and Yod reminds you the day before. Your cards stay when you install again. An iPad works the same way.
 
 ```sh
 brew install xcodegen protobuf && curl https://sh.rustup.rs -sSf | sh

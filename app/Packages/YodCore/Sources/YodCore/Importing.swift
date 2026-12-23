@@ -36,7 +36,7 @@ public final class DeckSample: Sendable {
     /// Several files are the parts of one series. `report` hears which of them is being read, and may throw to stop.
     public init(_ sources: [URL], kind: DeckFile, report: (Int) throws -> Void = { _ in }) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Sample-\(UUID().uuidString)", directoryHint: .isDirectory)
-        let engine = try Engine(languages: Locale.preferredLanguages)
+        let engine = try Engine()
         let files = CollectionFiles(folder: folder)
         do {
             if kind == .collection {

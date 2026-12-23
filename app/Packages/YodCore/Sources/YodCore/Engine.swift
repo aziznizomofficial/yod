@@ -30,6 +30,7 @@ public final class Engine: @unchecked Sendable {
     private let handle: OpaquePointer
     private let queue = DispatchQueue(label: "yod.collection", qos: .userInitiated)
 
+    /// The language is that of Anki's messages, undo steps and new note types. Yod speaks English, whatever the phone is set to.
     public init(languages: [String] = ["en"]) throws {
         var config = Anki_Backend_BackendInit()
         config.preferredLangs = languages

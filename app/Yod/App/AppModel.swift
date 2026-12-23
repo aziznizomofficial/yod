@@ -49,7 +49,7 @@ final class AppModel {
 
     private init() {
         do {
-            engine = try Engine(languages: Locale.preferredLanguages)
+            engine = try Engine()
         } catch {
             fatalError("Anki engine: \(error.localizedDescription)")
         }
