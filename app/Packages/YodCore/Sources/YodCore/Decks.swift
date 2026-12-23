@@ -54,10 +54,27 @@ extension Engine {
         return label.isEmpty || label == Self.sessionStart ? nil : label
     }
 
-    /// Undo the last change, whenever it was, and say what it was. Nil when there is nothing to undo.
-    public func undoChange() throws -> String? {
+    /// Undo the last change, whenever it was, and say what it was. With a `name`, only if that change is still the last
+    /// one. Nil when nothing was undone.
+    public func undoChange(named name: String? = nil) throws -> String? {
         while try getUndoStatus().undo == Self.sessionStart { try undo() }
-        return try undoLabel() == nil ? nil : undo().operation
+        guard let label = try undoLabel(), name == nil || label == name else { return nil }
+        return try undo().operation
+    }
+
+    /// Run a change so that Undo takes all of it back at once, under this name. False when there is nothing to take back,
+    /// because nothing changed or Anki cannot undo it. A change that fails half-way is taken back right here.
+    public func asOneStep(_ name: String, _ work: (Engine) throws -> Void) throws -> Bool {
+        let mark = try addCustomUndoEntry(.init(name))
+        do { try work(self) } catch {
+            while let top = try? getUndoStatus().undo, !top.isEmpty, (try? undo()) != nil, top != name {}
+            throw error
+        }
+        guard try getUndoStatus().undo != name else {
+            try undo() // nothing but the mark itself
+            return false
+        }
+        return (try? mergeUndoEntries(mark)) != nil
     }
 
     // MARK: Cards outside a study session

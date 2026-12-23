@@ -44,10 +44,12 @@ extension Engine {
         (try? getConfigJson(.init("cardStateCustomizer"))).flatMap { try? JSONDecoder().decode(String.self, from: $0.json) } ?? ""
     }
 
-    /// The card with its answers as the script left them.
-    public func item(_ item: StudyItem, customizedBy reply: Data) throws -> StudyItem {
+    /// The card with its answers as the script left them. The key shows that the reply is the script's, not a card's.
+    public func item(_ item: StudyItem, customizedBy reply: Data, key: String) throws -> StudyItem {
         var item = item
-        item.queued.states = try Anki_Frontend_SetSchedulingStatesRequest(serializedBytes: reply).states
+        let request = try Anki_Frontend_SetSchedulingStatesRequest(serializedBytes: reply)
+        guard request.key == key else { throw EngineError(kind: .invalidInput, message: "This is not from the scheduling script.") }
+        item.queued.states = request.states
         item.intervals = try describeNextStates(item.queued.states).vals.map(\.strippingIsolates)
         return item
     }

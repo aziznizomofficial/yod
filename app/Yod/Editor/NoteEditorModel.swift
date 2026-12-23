@@ -6,7 +6,7 @@ import YodCore
 @Observable
 final class NoteEditorModel {
     enum Mode: Equatable {
-        case add(deck: Int64?, fields: [String])
+        case add(deck: Int64?, like: Anki_Notes_Note?)
         case edit(note: Int64)
     }
 
@@ -42,6 +42,7 @@ final class NoteEditorModel {
             Task { await self?.insertImage(data, type: UTType(mimeType: type), into: index) }
         }
         page.onRemoteImages = { [weak self] index in Task { await self?.keepRemoteImages(in: index) } }
+        page.onReload = { [weak self] in Task { if let self, self.isLoaded { await self.show(focus: self.page.focused) } } }
     }
 
     // MARK: Loading
@@ -56,7 +57,10 @@ final class NoteEditorModel {
     func load(night: Bool) async {
         guard !isLoaded else { return }
         self.night = night
-        let mode = mode, draft = Draft.load(), lastType = UserDefaults.standard.object(forKey: "lastNotetype") as? Int64
+        var draft: Draft?
+        if case .add(_, nil) = mode { draft = Draft.all.last } // a copy of another note is not the unfinished one
+        if let draft { draftID = draft.id }
+        let mode = mode, unfinished = draft, lastType = UserDefaults.standard.object(forKey: "lastNotetype") as? Int64
         do {
             let loaded = try await app.engine.perform { engine in
                 var out = Loaded()
@@ -69,23 +73,24 @@ final class NoteEditorModel {
                     if let card = try out.cards.first.map({ try engine.getCard(.init($0)) }) {
                         out.deck = card.originalDeckID != 0 ? card.originalDeckID : card.deckID
                     }
-                case .add(let wanted, let fields):
+                case .add(let wanted, let like):
                     let defaults = try engine.defaultsForAdding(.init())
                     // A deck keeps its own habit: the note type used there last wins over the one used last anywhere.
-                    var type = defaults.notetypeID
-                    if let wanted, let used = try Self.usualType(in: wanted, engine) { type = used }
-                    else if let lastType, out.types.contains(where: { $0.id == lastType }) { type = lastType }
-                    if fields.isEmpty, wanted == nil, let draft, out.types.contains(where: { $0.id == draft.type }) { type = draft.type }
+                    let exists = { [types = out.types] (id: Int64) in types.contains { $0.id == id } }
+                    let type = if let given = unfinished?.type ?? like?.notetypeID, exists(given) { given }
+                        else if let wanted, let used = try Self.usualType(in: wanted, engine) { used }
+                        else if let lastType, exists(lastType) { lastType }
+                        else { defaults.notetypeID }
                     out.type = try engine.getNotetype(.init(type))
                     out.note = try engine.newNote(.init(type))
-                    out.deck = wanted ?? draft?.deck ?? defaults.deckID
+                    out.deck = wanted ?? unfinished?.deck ?? defaults.deckID
                     if case .normal? = try? engine.getDeck(.init(out.deck)).kind {} else { out.deck = defaults.deckID }
-                    if !fields.isEmpty {
-                        for (i, text) in fields.enumerated() where i < out.note.fields.count { out.note.fields[i] = text }
-                    } else if let draft, draft.type == type, draft.fields.count == out.note.fields.count {
-                        out.note.fields = draft.fields
-                        out.note.tags = draft.tags
+                    // The note type may have lost fields since. What was written then goes into the last one.
+                    let texts = unfinished?.fields ?? like?.fields ?? [], count = out.note.fields.count
+                    for (i, text) in texts.enumerated() where !text.isEmpty {
+                        if i < count { out.note.fields[i] = text } else { out.note.fields[count - 1] += "<br>" + text }
                     }
+                    out.note.tags = unfinished?.tags ?? like?.tags ?? out.note.tags
                 }
                 return out
             }
@@ -253,14 +258,17 @@ final class NoteEditorModel {
                 page.warn(0, "Mark at least one gap: select a word, then tap […].")
                 return false
             }
-            let (id, title) = try await app.engine.perform { engine in
+            let (id, title, canUndo) = try await app.engine.perform { engine in
                 var request = Anki_Notes_AddNoteRequest()
                 request.note = note
                 request.deckID = deck
-                return (try engine.addNote(request).noteID, engine.plainText(note.fields.first ?? ""))
+                var id: Int64 = 0
+                let canUndo = try engine.asOneStep("Note added") { [request] in id = try $0.addNote(request).noteID }
+                return (id, engine.plainText(note.fields.first ?? ""), canUndo)
             }
+            app.toast = Toast(text: "Note added", undo: canUndo ? "Note added" : nil)
             added.insert(Added(id: id, title: title), at: 0)
-            Draft.clear()
+            Draft.remove(draftID)
             UserDefaults.standard.set(type.id, forKey: "lastNotetype")
             var fresh = try await app.engine.perform { [type] in try $0.newNote(.init(type.id)) }
             for (i, field) in type.fields.enumerated() where field.config.sticky { fresh.fields[i] = self.note.fields[i] }
@@ -298,27 +306,30 @@ final class NoteEditorModel {
 
     // MARK: Draft
 
-    /// What was typed but not added yet survives closing the screen or the app.
-    struct Draft: Codable {
+    /// What was typed but not added yet survives closing the screen or the app. A note that arrives from elsewhere does
+    /// not push out an unfinished one: each has its own draft, and the screen for new notes opens with the latest.
+    struct Draft: Codable, Identifiable {
+        var id: UUID
         var type: Int64
         var deck: Int64
         var fields: [String]
         var tags: [String]
 
-        static func load() -> Draft? {
-            UserDefaults.standard.data(forKey: "draft").flatMap { try? JSONDecoder().decode(Draft.self, from: $0) }
+        static var all: [Draft] {
+            get { UserDefaults.standard.data(forKey: "drafts").flatMap { try? JSONDecoder().decode([Draft].self, from: $0) } ?? [] }
+            set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: "drafts") }
         }
-        static func clear() { UserDefaults.standard.removeObject(forKey: "draft") }
+        static func remove(_ id: UUID) { all.removeAll { $0.id == id } }
     }
+    @ObservationIgnored private var draftID = UUID()
 
     private func saveDraft() {
-        guard hasContent else { return Draft.clear() }
-        let draft = Draft(type: type.id, deck: deck, fields: note.fields, tags: note.tags)
-        UserDefaults.standard.set(try? JSONEncoder().encode(draft), forKey: "draft")
+        let others = Draft.all.filter { $0.id != draftID }
+        Draft.all = hasContent ? others + [Draft(id: draftID, type: type.id, deck: deck, fields: note.fields, tags: note.tags)] : others
     }
 
     func clear() async {
-        Draft.clear()
+        Draft.remove(draftID)
         for i in note.fields.indices where type.fields[safe: i]?.config.sticky != true { note.fields[i] = "" }
         note.tags = []
         await show(focus: 0)

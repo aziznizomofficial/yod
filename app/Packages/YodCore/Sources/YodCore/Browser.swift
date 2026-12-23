@@ -49,19 +49,26 @@ extension Engine {
         mode.value = notes
         try setConfigBool(mode)
         var columns = Anki_Generic_StringList()
-        columns.vals = ["question", "answer", "deck", "cardDue"]
+        columns.vals = ["noteFld", "deck", "cardDue"]
         try setActiveBrowserColumns(columns)
     }
 
-    public func browserItem(_ id: Int64) throws -> BrowserItem {
+    /// The line for a card, or for a note and its first card.
+    public func browserItem(_ id: Int64, isNote: Bool) throws -> BrowserItem {
         var request = Anki_Generic_Int64()
         request.val = id
         let row = try browserRowForId(request)
-        guard row.cells.count == 4 else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
-        return BrowserItem(
-            id: id, question: row.cells[0].text, answer: row.cells[1].text,
-            deck: row.cells[2].text, due: row.cells[3].text.strippingIsolates,
-            color: row.color, questionIsRTL: row.cells[0].text.looksRTL, answerIsRTL: row.cells[1].text.looksRTL)
+        guard row.cells.count == 3 else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
+        // Anki has columns for both sides, but they run the lines of a card together: "a bookLesson 7".
+        let stored = try getCard(.init(isNote ? cardsOfNote(.init(id)).cids.first ?? 0 : id)), card = try? CardRenderer.render(self, card: stored)
+        func line(_ text: String?) -> String { text?.split(separator: "\n").joined(separator: " · ") ?? "" }
+        var question = line(card?.questionText)
+        if question.isEmpty { question = row.cells[0].text } // a picture, for example, goes by the name of its file
+        let answer = line(card?.answerText)
+        // For a new card Anki gives its place in the queue, such as "New #1204".
+        let due = stored.ctype == 0 && stored.queue == 0 ? "New" : row.cells[2].text.strippingIsolates
+        return BrowserItem(id: id, question: question, answer: answer, deck: row.cells[1].text, due: due,
+                           color: row.color, questionIsRTL: question.looksRTL, answerIsRTL: answer.looksRTL)
     }
 
     public func noteIDs(ofCards cards: [Int64]) throws -> [Int64] {

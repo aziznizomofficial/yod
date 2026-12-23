@@ -20,8 +20,10 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
     private let media: URL
     private let allowsEngine: Bool
     private var running: Set<ObjectIdentifier> = []
-    /// Called after a page changed the collection through the engine.
-    var onEngineCall: (String) -> Void = { _ in }
+    /// Calls that change the collection, by name, and what the change is called in Undo.
+    var steps: [String: String] = [:]
+    /// Called after one of them, with whether there is something to take back.
+    var onStep: (_ name: String, _ canUndo: Bool) -> Void = { _, _ in }
     /// Calls the app answers itself, by name.
     var answers: [String: (Data) -> Data] = [:]
 
@@ -36,6 +38,7 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
         var type = "application/octet-stream"
         var body = Data()
         var isMedia = false
+        var canUndo = false
     }
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
@@ -47,14 +50,14 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
         let name = String(path).decodingPercentLeniently
         let call = request.httpMethod == "POST" && name.hasPrefix("/_anki/") ? String(name.dropFirst("/_anki/".count)) : nil
         let body = call == nil ? Data() : Self.body(of: request)
-        let engine = engine, media = media, allowsEngine = allowsEngine
+        let engine = engine, media = media, allowsEngine = allowsEngine, step = call.flatMap { steps[$0] }
 
         Task {
             let reply: Reply
             if let call, let answer = answers[call] {
                 reply = Reply(type: "application/binary", body: answer(body))
             } else if let call {
-                reply = allowsEngine ? await Self.run(call, body, engine) : Reply(status: 403, type: "text/plain")
+                reply = allowsEngine ? await Self.run(call, body, as: step, engine) : Reply(status: 403, type: "text/plain")
             } else {
                 reply = await Task.detached(priority: .userInitiated) { Self.file(name, media: media, pages: allowsEngine) }.value
             }
@@ -68,7 +71,7 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
             task.didReceive(HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!)
             task.didReceive(reply.body)
             task.didFinish()
-            if let call, reply.status == 200 { onEngineCall(call) }
+            if let step, reply.status == 200 { onStep(step, reply.canUndo) }
         }
     }
 
@@ -120,9 +123,15 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
     }
 
     /// Through the queue like everything else, so that a page never gets between two steps that belong together.
-    private static func run(_ call: String, _ body: Data, _ engine: Engine) async -> Reply {
+    private static func run(_ call: String, _ body: Data, as step: String?, _ engine: Engine) async -> Reply {
         do {
-            return Reply(type: "application/binary", body: try await engine.perform { try $0.callPageMethod(call, body) })
+            return try await engine.perform { engine in
+                var reply = Reply(type: "application/binary")
+                if let step { reply.canUndo = try engine.asOneStep(step) { reply.body = try $0.callPageMethod(call, body) } } else {
+                    reply.body = try engine.callPageMethod(call, body)
+                }
+                return reply
+            }
         } catch {
             return Reply(status: 500, type: "text/plain", body: Data(error.localizedDescription.utf8))
         }

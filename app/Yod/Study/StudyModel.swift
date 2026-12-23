@@ -67,7 +67,11 @@ final class StudyModel {
     private(set) var phase = Phase.loading
     private(set) var item: StudyItem?
     private(set) var side = CardPage.Side.question
-    private(set) var session = Session()
+    /// Every answer of this session, with the number of the step that Undo would take back.
+    private var answers: [(step: UInt32, passed: Bool, seconds: Double)] = []
+    var session: Session {
+        Session(answered: answers.count, passed: answers.count(where: \.passed), seconds: answers.reduce(0) { $0 + $1.seconds })
+    }
     private(set) var finish = Finish()
     private(set) var undoTitle: String?
     private(set) var isAutoAdvancing = false
@@ -78,11 +82,14 @@ final class StudyModel {
     private var stoppedClock: Double?
     var clock: Double { min(stoppedClock ?? stopwatch.seconds, Double(item?.options.maxAnswerSeconds ?? 60)) }
 
+    /// When the card or its side last changed. The second half of a double tap is not meant for what is there now.
+    @ObservationIgnored private var changed = ContinuousClock.now
     @ObservationIgnored private var isBusy = false
     @ObservationIgnored private var isPaused = false
     @ObservationIgnored private var typed: String?
-    @ObservationIgnored private var customizing: Task<Void, Never>?
-    @ObservationIgnored private var customizingFailed = false
+    /// The scheduling script that is running now.
+    @ObservationIgnored private var script: UUID?
+    @ObservationIgnored private var scriptFailed = false
     /// Waits on the finished screen for the next card that is still being learned.
     @ObservationIgnored private var comeback: Task<Void, Never>?
     @ObservationIgnored private var autoTimer: Task<Void, Never>?
@@ -128,7 +135,7 @@ final class StudyModel {
     func switchDeck(to deck: Int64) async {
         self.deck = deck
         UserDefaults.standard.set(deck, forKey: "lastDeck")
-        session = Session()
+        answers = []
         item = nil
         await start()
     }
@@ -167,38 +174,49 @@ final class StudyModel {
             }
             return
         }
-        let stays = keepSide && side == .answer && item.id == self.item?.id
+        let old = keepSide && phase == .studying && item.id == self.item?.id ? self.item : nil
         self.item = item
         customize(item)
         phase = .studying
-        if stays {
+        if old?.card == item.card { return } // a flag or a mark: nothing on the card itself is new
+        if old != nil, side == .answer {
             Task { await showAnswer(item) }
-        } else {
-            side = .question
-            typed = nil
-            audio.forgetRecording()
-            page.showQuestion(item.card)
-            stopwatch = Stopwatch(running: !isPaused)
-            stoppedClock = nil
-            playSounds()
+            return
         }
+        side = .question
+        changed = .now
+        typed = nil
+        audio.forgetRecording()
+        page.showQuestion(item.card)
+        stopwatch = Stopwatch(running: !isPaused)
+        stoppedClock = nil
+        playSounds()
     }
 
     /// Run the scheduling script from Anki's deck options, if there is one, while the person looks at the card.
     private func customize(_ item: StudyItem) {
-        customizing = nil
+        script = nil
         guard !item.customScheduling.isEmpty else { return }
-        customizing = Task {
+        let id = UUID()
+        script = id
+        Task {
+            defer { if script == id { script = nil } }
             do {
-                let states = try item.statesWithContext()
-                guard let reply = try await page.runScheduling(item.customScheduling, statesWithContext: states) else { return }
-                let new = try await app.engine.perform { try $0.item(item, customizedBy: reply) }
-                if self.item?.id == item.id { self.item = new }
-            } catch where !customizingFailed {
-                customizingFailed = true
+                let key = UUID().uuidString
+                guard let reply = try await page.runScheduling(item.customScheduling, statesWithContext: item.statesWithContext(), key: key) else { return }
+                let new = try await app.engine.perform { try $0.item(item, customizedBy: reply, key: key) }
+                if script == id { self.item = new }
+            } catch where !scriptFailed {
+                scriptFailed = true
                 say("The custom scheduling script failed. This card is scheduled as usual.")
             } catch {}
         }
+    }
+
+    /// Give that script a moment, but never let it hold up an answer for long.
+    private func waitForScript() async {
+        let limit = ContinuousClock.now + .seconds(1)
+        while script != nil, .now < limit { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
     /// Go on after the app was away. A widget may have answered cards, a sync may have brought changes, or a new day
@@ -222,7 +240,14 @@ final class StudyModel {
     /// Read the queue again after something outside an answer changed it.
     func reload(keepSide: Bool = false) async {
         while isBusy { try? await Task.sleep(for: .milliseconds(20)) }
-        do { present(try await app.engine.perform(Self.next), keepSide: keepSide) } catch { app.show(error) }
+        let deck = deck
+        do {
+            let next = try await app.engine.perform { engine in
+                try engine.select(deck: deck) // an editor may have left another one behind
+                return try Self.next(engine)
+            }
+            present(next, keepSide: keepSide)
+        } catch { app.show(error) }
     }
 
     private func redraw() {
@@ -240,11 +265,12 @@ final class StudyModel {
     }
 
     func reveal() {
-        guard phase == .studying, side == .question, !isBusy, let item else { return }
+        guard phase == .studying, side == .question, !isBusy, changed.duration(to: .now) > .milliseconds(150), let item else { return }
         isBusy = true
         Task {
             if item.card.typed != nil { typed = await page.typedAnswer() }
             side = .answer
+            changed = .now
             if item.options.stopTimerOnAnswer { stoppedClock = stopwatch.seconds }
             await showAnswer(item)
             playSounds()
@@ -252,8 +278,9 @@ final class StudyModel {
         }
     }
 
-    func grade(_ rating: Rating) {
-        guard phase == .studying, side == .answer, !isBusy, let item else { return }
+    /// False when the answer was not taken. Nobody can read an answer and judge it within a third of a second.
+    @discardableResult func grade(_ rating: Rating) -> Bool {
+        guard phase == .studying, side == .answer, !isBusy, changed.duration(to: .now) > .milliseconds(350), let item else { return false }
         isBusy = true
         autoTimer?.cancel()
         audio.stop()
@@ -262,15 +289,13 @@ final class StudyModel {
         Task {
             defer { isBusy = false }
             do {
-                await customizing?.value
+                await waitForScript()
                 let answer = (self.item ?? item).queued.answer(rating, milliseconds: UInt32(seconds * 1000), at: now)
-                let next = try await app.engine.perform { engine in
+                let (step, next) = try await app.engine.perform { engine in
                     try engine.answerCard(answer)
-                    return try Self.next(engine)
+                    return (try engine.getUndoStatus().lastStep, try Self.next(engine))
                 }
-                session.answered += 1
-                session.seconds += seconds
-                if rating != .again { session.passed += 1 }
+                answers.append((step, rating != .again, seconds))
                 if answer.newState.isLeech { say("You keep forgetting this one. It is tagged “leech”.") }
                 present(next)
             } catch {
@@ -279,6 +304,7 @@ final class StudyModel {
                 await reload()
             }
         }
+        return true
     }
 
     func undo() {
@@ -288,11 +314,9 @@ final class StudyModel {
         Task {
             defer { isBusy = false }
             do {
-                let (title, next) = try await app.engine.perform { engine in
-                    (try engine.undo().operation, try Self.next(engine))
-                }
-                if session.answered > 0 { session.answered -= 1; session.passed = min(session.passed, session.answered) }
-                say("Undone: \(title.lowercased())")
+                let (undone, next) = try await app.engine.perform { (try $0.undo(), try Self.next($0)) }
+                answers.removeAll { $0.step == undone.counter }
+                say("Undone: \(undone.operation.midSentence)")
                 present(next)
             } catch {
                 app.show(error)
@@ -307,18 +331,20 @@ final class StudyModel {
     }
 
     func perform(_ gesture: Settings.Gesture) {
+        let ratings: [Settings.Gesture: Rating] = [.again: .again, .hard: .hard, .good: .good, .easy: .easy]
+        if let rating = ratings[gesture] {
+            if side == .question { reveal() } else { grade(rating) }
+            return
+        }
+        guard let item else { return }
         switch gesture {
-        case .none: break
-        case .again: side == .question ? reveal() : grade(.again)
-        case .hard: side == .question ? reveal() : grade(.hard)
-        case .good: side == .question ? reveal() : grade(.good)
-        case .easy: side == .question ? reveal() : grade(.easy)
         case .undo: undo()
-        case .bury: bury(wholeNote: false)
-        case .suspend: suspend(wholeNote: false)
-        case .mark: toggleMark()
+        case .bury: bury(item, wholeNote: false)
+        case .suspend: suspend(item, wholeNote: false)
+        case .mark: toggleMark(item)
         case .replay: replay()
         case .edit: editRequested = true
+        case .none, .again, .hard, .good, .easy: break
         }
     }
     var editRequested = false
@@ -344,44 +370,22 @@ final class StudyModel {
         }
     }
 
-    func bury(wholeNote: Bool) {
-        guard let card = item?.queued.card else { return }
-        act(wholeNote ? "Note put off until tomorrow" : "Card put off until tomorrow") {
-            try $0.buryOrSuspend(cards: wholeNote ? [] : [card.id], notes: wholeNote ? [card.noteID] : [], .buryUser)
+    // A menu or a question may stay open while the next card comes, so each of these says which card it is about.
+
+    func bury(_ item: StudyItem, wholeNote: Bool) { putAway(item, wholeNote: wholeNote, .buryUser, "put off until tomorrow") }
+    func suspend(_ item: StudyItem, wholeNote: Bool) { putAway(item, wholeNote: wholeNote, .suspend, "suspended") }
+
+    private func putAway(_ item: StudyItem, wholeNote: Bool, _ mode: Anki_Scheduler_BuryOrSuspendCardsRequest.Mode, _ done: String) {
+        act("\(wholeNote ? "Note" : "Card") \(done)") {
+            try $0.buryOrSuspend(cards: wholeNote ? [] : [item.id], notes: wholeNote ? [item.card.noteID] : [], mode)
         }
     }
 
-    func suspend(wholeNote: Bool) {
-        guard let card = item?.queued.card else { return }
-        act(wholeNote ? "Note suspended" : "Card suspended") {
-            try $0.buryOrSuspend(cards: wholeNote ? [] : [card.id], notes: wholeNote ? [card.noteID] : [], .suspend)
-        }
-    }
-
-    func forget() {
-        guard let id = item?.id else { return }
-        act("Card starts again as new") { try $0.forget(cards: [id]) }
-    }
-
-    func setDue(_ days: String) {
-        guard let id = item?.id else { return }
-        act("Due date changed") { try $0.setDue(cards: [id], days: days) }
-    }
-
-    func deleteNote() {
-        guard let id = item?.card.noteID else { return }
-        act("Note deleted") { try $0.remove(notes: [id]) }
-    }
-
-    func setFlag(_ flag: CardFlag) {
-        guard let id = item?.id else { return }
-        act(nil, keepSide: true) { try $0.setFlag(flag, cards: [id]) }
-    }
-
-    func toggleMark() {
-        guard let item else { return }
-        act(nil, keepSide: true) { try $0.setMarked(!item.isMarked, note: item.card.noteID) }
-    }
+    func forget(card: Int64) { act("Card starts again as new") { try $0.forget(cards: [card]) } }
+    func setDue(_ days: String, card: Int64) { act("Due date changed") { try $0.setDue(cards: [card], days: days) } }
+    func delete(note: Int64) { act("Note deleted") { try $0.remove(notes: [note]) } }
+    func setFlag(_ flag: CardFlag, card: Int64) { act(nil, keepSide: true) { try $0.setFlag(flag, cards: [card]) } }
+    func toggleMark(_ item: StudyItem) { act(nil, keepSide: true) { try $0.setMarked(!item.isMarked, note: item.card.noteID) } }
 
     // MARK: Sound
 
@@ -429,13 +433,14 @@ final class StudyModel {
         guard seconds > 0 else { return }
         let side = side, id = item?.id
         autoTimer = Task {
-            try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled, isAutoAdvancing, self.side == side, item?.id == id else { return }
+            // Under a menu, a sheet or a question the card waits.
+            repeat { try? await Task.sleep(for: .seconds(max(0.5, seconds))) } while !Task.isCancelled && page.isCovered
+            guard !Task.isCancelled, isAutoAdvancing, self.side == side, let item, item.id == id else { return }
             if side == .question {
                 options.questionAction == .showAnswer ? reveal() : say("Time is up")
             } else {
                 switch options.answerAction {
-                case .buryCard, .UNRECOGNIZED: bury(wholeNote: false)
+                case .buryCard, .UNRECOGNIZED: bury(item, wholeNote: false)
                 case .answerAgain: grade(.again)
                 case .answerGood: grade(.good)
                 case .answerHard: grade(.hard)

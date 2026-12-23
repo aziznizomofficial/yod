@@ -16,11 +16,12 @@ struct StudyView: View {
     @State private var drag = 0.0
     @State private var isDrawing = false
     @State private var sheet: Sheet?
-    @State private var confirmsDelete = false
+    /// The note that the question on screen is about to delete.
+    @State private var deleting: Int64?
     @State private var gradeFeedback = 0
 
     enum Sheet: Identifiable {
-        case info(Int64), edit(Int64), due, options(Int64), customStudy(Int64)
+        case info(Int64), edit(Int64), due(Int64), options(Int64), customStudy(Int64)
         var id: String { "\(self)" }
     }
 
@@ -51,8 +52,9 @@ struct StudyView: View {
             }
             .onChange(of: model.item?.id) { isDrawing = false }
             .sheet(item: $sheet) { sheetView($0) }
-            .confirmationDialog("Delete this note and all its cards?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-                Button("Delete note", role: .destructive) { model.deleteNote() }
+            .confirmationDialog("Delete this note and all its cards?", isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
+                                titleVisibility: .visible, presenting: deleting) { note in
+                Button("Delete note", role: .destructive) { model.delete(note: note) }
             }
             .sensoryFeedback(trigger: gradeFeedback) { _, _ in app.settings.haptics ? .impact(weight: .light) : nil }
             .persistentSystemOverlays(.hidden)
@@ -206,13 +208,13 @@ struct StudyView: View {
             if let item = model.item {
                 ControlGroup {
                     Button("Edit", systemImage: "pencil") { sheet = .edit(item.card.noteID) }
-                    Button(item.isMarked ? "Unmark" : "Mark", systemImage: item.isMarked ? "star.slash" : "star") { model.toggleMark() }
+                    Button(item.isMarked ? "Unmark" : "Mark", systemImage: item.isMarked ? "star.slash" : "star") { model.toggleMark(item) }
                     Button("Info", systemImage: "info.circle") { sheet = .info(item.id) }
                 }
                 Menu("Flag", systemImage: "flag") {
                     ForEach(CardFlag.allCases) { flag in
                         Button(flag.title, systemImage: item.flag == flag ? "checkmark" : flag == .none ? "flag.slash" : "flag.fill") {
-                            model.setFlag(flag)
+                            model.setFlag(flag, card: item.id)
                         }.tint(flag.color)
                     }
                 }
@@ -235,21 +237,21 @@ struct StudyView: View {
                 }
                 Section {
                     Menu("Bury until tomorrow", systemImage: "moon.zzz") {
-                        Button("This card") { model.bury(wholeNote: false) }
-                        Button("Whole note") { model.bury(wholeNote: true) }
+                        Button("This card") { model.bury(item, wholeNote: false) }
+                        Button("Whole note") { model.bury(item, wholeNote: true) }
                     }
                     Menu("Suspend", systemImage: "pause.circle") {
-                        Button("This card") { model.suspend(wholeNote: false) }
-                        Button("Whole note") { model.suspend(wholeNote: true) }
+                        Button("This card") { model.suspend(item, wholeNote: false) }
+                        Button("Whole note") { model.suspend(item, wholeNote: true) }
                     }
-                    Button("Change due date…", systemImage: "calendar") { sheet = .due }
-                    Button("Start again as new", systemImage: "arrow.counterclockwise") { model.forget() }
+                    Button("Change due date…", systemImage: "calendar") { sheet = .due(item.id) }
+                    Button("Start again as new", systemImage: "arrow.counterclockwise") { model.forget(card: item.id) }
                 }
                 Section {
                     Button("Deck options", systemImage: "slider.horizontal.3") {
                         sheet = .options(item.queued.card.originalDeckID != 0 ? item.queued.card.originalDeckID : item.queued.card.deckID)
                     }
-                    Button("Delete note", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    Button("Delete note", systemImage: "trash", role: .destructive) { deleting = item.card.noteID }
                 }
             }
         } label: {
@@ -273,8 +275,7 @@ struct StudyView: View {
                 .transition(.opacity)
             } else {
                 AnswerBar(intervals: model.item?.intervals ?? [], buttons: app.settings.answerButtons) {
-                    gradeFeedback += 1
-                    model.grade($0)
+                    if model.grade($0) { gradeFeedback += 1 }
                 }
                 .transition(.opacity)
             }
@@ -323,7 +324,7 @@ struct StudyView: View {
         switch sheet {
         case .info(let id): CardInfoView(card: id)
         case .edit(let id): NoteEditorView(mode: .edit(note: id)) { Task { await model.reload(keepSide: true) } }
-        case .due: DueDateView(count: 1) { model.setDue($0) }
+        case .due(let id): DueDateView(count: 1) { model.setDue($0, card: id) }
         case .options(let id): DeckOptionsView(deck: id) { Task { await model.reload(keepSide: true) } }
         case .customStudy(let id): CustomStudyView(deck: id) { deck in Task { await model.switchDeck(to: deck) } }
         }
@@ -339,7 +340,7 @@ struct StudyView: View {
     /// For iPad and keyboards: the same keys as Anki on a computer.
     private var keyboardShortcuts: some View {
         Group {
-            Button("Show answer or Good") { model.side == .question ? model.reveal() : model.grade(.good) }.keyboardShortcut(.space, modifiers: [])
+            Button("Show answer or Good") { model.perform(.good) }.keyboardShortcut(.space, modifiers: [])
             ForEach(Array(Rating.buttons.enumerated()), id: \.offset) { i, rating in
                 Button(rating.title) { model.grade(rating) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: [])
             }

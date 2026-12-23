@@ -162,7 +162,7 @@ private struct EditorScreen: View {
         ToolbarItem(placement: .confirmationAction) {
             if model.isAdding {
                 let isReady = model.hasContent && !model.isSaving && !model.isOcclusion
-                Button { Task { if await model.add() { addedCount += 1; app.toast = Toast(text: "Note added", canUndo: true) } } } label: {
+                Button { Task { if await model.add() { addedCount += 1 } } } label: {
                     Text("Add").foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary)) // in a bar the system picks black on violet
                 }
                 .buttonStyle(.glassProminent)
@@ -186,7 +186,7 @@ private struct EditorScreen: View {
             if let card = model.cards.first { Button("Card info", systemImage: "info.circle") { sheet = .info(card) } }
             Button("Change note type", systemImage: "arrow.triangle.swap") { sheet = .changeType }
             Button("Copy to a new note", systemImage: "plus.square.on.square") {
-                let request = AppModel.AddRequest(deck: model.deck, fields: model.note.fields)
+                let request = AppModel.AddRequest(deck: model.deck, like: model.note)
                 dismiss()
                 Task {
                     try? await Task.sleep(for: .milliseconds(450)) // one sheet has to leave before the next can come

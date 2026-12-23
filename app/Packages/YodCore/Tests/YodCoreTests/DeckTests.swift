@@ -60,6 +60,48 @@ import Testing
         #expect(try box.engine.searchCards("deck:A").count == 1 && box.engine.searchNotes("").count == 1)
     }
 
+    // MARK: One step for Undo
+
+    @Test func aChangeOfSeveralPartsIsOneStep() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["old", "1"])
+        let done = try box.engine.asOneStep("Two notes added") { engine in
+            for word in ["a", "b"] { try engine.addNote([word, ""], type: engine.plainNotetype(), deck: 1) }
+        }
+        #expect(try done && box.engine.searchNotes("").count == 3 && box.engine.undoLabel() == "Two notes added")
+        #expect(try box.engine.undoChange(named: "Two notes added") == "Two notes added")
+        #expect(try box.engine.searchNotes("").count == 1)
+    }
+
+    @Test func aChangeThatChangesNothingIsNoStep() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["old", "1"])
+        let before = try box.engine.undoLabel()
+        #expect(try !box.engine.asOneStep("Deck created") { _ = try $0.deck(named: "Default") })
+        #expect(try box.engine.undoLabel() == before && box.engine.undoChange(named: "Deck created") == nil)
+        #expect(try box.engine.searchNotes("").count == 1, "the note from before is not touched")
+    }
+
+    @Test func aChangeThatFailsHalfWayLeavesNothingBehind() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["old", "1"])
+        let before = try box.engine.undoLabel()
+        #expect(throws: EngineError.self) {
+            try box.engine.asOneStep("Moved") { engine in
+                try engine.addNote(["new", ""], type: engine.plainNotetype(), deck: 1)
+                try engine.getNote(.init(1))
+            }
+        }
+        #expect(try box.engine.searchNotes("").count == 1 && box.engine.undoLabel() == before)
+    }
+
+    @Test func aMessageOnlyTakesBackItsOwnChange() throws {
+        let box = try Sandbox()
+        #expect(try box.engine.asOneStep("Note added") { try $0.addNote(["a", ""], type: $0.plainNotetype(), deck: 1) })
+        try box.add("Basic", ["later", "1"])
+        #expect(try box.engine.undoChange(named: "Note added") == nil && box.engine.searchNotes("").count == 2)
+    }
+
     @Test func undoWithNothingToUndo() throws {
         let box = try Sandbox()
         #expect(try box.engine.undoLabel() == nil && box.engine.undoChange() == nil)

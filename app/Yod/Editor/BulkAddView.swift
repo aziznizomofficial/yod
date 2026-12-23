@@ -12,9 +12,14 @@ struct BulkAddView: View {
 
     struct Row: Identifiable, Equatable {
         let id = UUID()
+        /// As it was read, before any change by hand.
+        var source: [String]
         var fields: [String]
         var isOn = true
         var isDuplicate = false
+
+        /// The same for a line however it is split.
+        static func key(_ source: [String]) -> String { source.joined().filter { $0.isLetter || $0.isNumber } }
     }
 
     @State private var types: [Anki_Notetypes_NotetypeNameId] = []
@@ -23,6 +28,7 @@ struct BulkAddView: View {
     @State private var separator = BulkText.Separator.dash
     @State private var isSwapped = false
     @State private var rows: [Row] = []
+    @State private var removed: Set<String> = []
     @State private var tags: [String] = []
     @State private var sheet: Sheet?
     @State private var photo: PhotosPickerItem?
@@ -75,14 +81,14 @@ struct BulkAddView: View {
             split()
         }
         .onChange(of: separator) { split() }
-        .onChange(of: isSwapped) { split() }
+        .onChange(of: isSwapped) { for i in rows.indices where rows[i].fields.count > 1 { rows[i].fields.swapAt(0, 1) } }
         .task(id: type) {
             types = (try? await app.engine.perform { try $0.getNotetypeNames().entries }) ?? []
             let id = type
             fieldNames = (try? await app.engine.perform { try $0.getFieldNames(.init(id)).vals }) ?? fieldNames
             split()
         }
-        .task(id: rows.map(\.fields.first)) { await findDuplicates() }
+        .task(id: [String(type)] + rows.map { $0.fields.first ?? "" }) { await findDuplicates() }
     }
 
     // MARK: Parts
@@ -140,7 +146,10 @@ struct BulkAddView: View {
                 }
                 .opacity(row.isOn ? 1 : 0.45)
             }
-            .onDelete { rows.remove(atOffsets: $0) }
+            .onDelete { gone in
+                removed.formUnion(gone.map { Row.key(rows[$0].source) })
+                rows.remove(atOffsets: gone)
+            }
         } header: {
             Text("\(chosen.count) of \(rows.count) notes")
         }
@@ -148,11 +157,19 @@ struct BulkAddView: View {
 
     // MARK: Work
 
+    /// Read the text again. Lines that were there before keep what was done to them by hand.
     private func split() {
-        rows = BulkText.rows(text, separator: separator, columns: max(1, fieldNames.count)).map { fields in
-            var fields = fields
+        if text.isEmpty { removed = [] }
+        var before = Dictionary(grouping: rows) { Row.key($0.source) }
+        rows = BulkText.rows(text, separator: separator, columns: max(1, fieldNames.count)).compactMap { source in
+            let key = Row.key(source)
+            if removed.contains(key) { return nil }
+            var fields = source
             if isSwapped, fields.count > 1 { fields.swapAt(0, 1) }
-            return Row(fields: fields)
+            guard var row = before[key]?.first else { return Row(source: source, fields: fields) }
+            before[key]?.removeFirst()
+            if row.source != source { (row.source, row.fields) = (source, fields) }
+            return row
         }
     }
 

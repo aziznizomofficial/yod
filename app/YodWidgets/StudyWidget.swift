@@ -34,9 +34,9 @@ struct StudyProvider: AppIntentTimelineProvider {
     private func entry(_ settings: StudyWidgetSettings) -> StudyEntry {
         let snapshot = SharedStore.load(), chosen = settings.deck.map { Int64($0.id) }
         let card = snapshot?.cards[chosen ?? Snapshot.automatic]
-        let flip = SharedStore.loadFlip()
-        if let card, flip?.card != card.id { SharedStore.save(.init(card: card.id, isOpen: false)) } // starts the clock for this card
-        return StudyEntry(date: .now, card: card, isOpen: card != nil && flip?.card == card?.id && flip?.isOpen == true,
+        let flip = card.flatMap { SharedStore.flips[$0.id] }
+        if let card, flip == nil { SharedStore.flips[card.id] = .init() } // starts the clock for this card
+        return StudyEntry(date: .now, card: card, isOpen: flip?.isOpen == true,
                           due: chosen == nil ? snapshot?.due : snapshot?.decks.first { $0.id == chosen }?.due, deck: chosen)
     }
 }

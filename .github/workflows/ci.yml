@@ -23,8 +23,9 @@ jobs:
       - run: brew install xcodegen
       # Left out: testSyncing needs a server, testWidget a widget on the Home Screen, testSharing the internet.
       - run: >
-          OUT=$PWD/build/screens tools/walk.sh testStudying testFinishingADeck testAddingANote testAddingMany testImportingADeck testBrowsing
-          testStats testDiscover testSettings testDeckActions testLookingAhead testStartingEmpty testDark
+          OUT=$PWD/build/screens tools/walk.sh testStudying testImpatientTaps testFinishingADeck testAddingANote testAddingMany
+          testUnfinishedNotes testMessages testShortMemory testImportingADeck testBrowsing testStats testDiscover testSettings
+          testDeckActions testLookingAhead testStartingEmpty testDark
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens, path: "build/screens/*.*", retention-days: 14 }

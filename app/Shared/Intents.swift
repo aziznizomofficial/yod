@@ -81,9 +81,7 @@ struct FlipCardIntent: AppIntent {
     init(card: Int64) { self.card = Int(card) }
 
     func perform() async throws -> some IntentResult {
-        let id = Int64(card)
-        let since = SharedStore.loadFlip().flatMap { $0.card == id ? $0.date : nil } ?? .now
-        SharedStore.save(.init(card: id, isOpen: true, date: since))
+        SharedStore.flips[Int64(card), default: .init()].isOpen = true
         return .result()
     }
 }

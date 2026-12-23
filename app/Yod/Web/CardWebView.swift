@@ -40,6 +40,7 @@ final class CardPage: NSObject {
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var waiting: [() async -> Void] = []
     @ObservationIgnored private var serial = 0
+    @ObservationIgnored private let touches = TouchClock()
 
     init(engine: Engine, media: URL) {
         let config = WKWebViewConfiguration()
@@ -60,8 +61,9 @@ final class CardPage: NSObject {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.keyboardDismissMode = .interactive
         webView.allowsLinkPreview = false
+        webView.addGestureRecognizer(touches)
         #if DEBUG
-        webView.isInspectable = true
+        Demo.watch(webView)
         #endif
         load()
     }
@@ -73,6 +75,12 @@ final class CardPage: NSObject {
 
     private func whenLoaded(_ work: @escaping () async -> Void) {
         if isLoaded { Task { await work() } } else { waiting.append(work) }
+    }
+
+    /// Something lies on top of the card: a sheet, a question, a web page.
+    var isCovered: Bool {
+        let owner = sequence(first: webView as UIResponder, next: \.next).first { $0 is UIViewController } as? UIViewController
+        return owner?.presentedViewController != nil
     }
 
     func configure(night: Bool, centered: Bool, scale: Double, top: Double, bottom: Double) {
@@ -101,14 +109,15 @@ final class CardPage: NSObject {
     }
 
     /// Let the collection's own scheduling script adjust what each answer does. Returns what it hands back.
-    func runScheduling(_ script: String, statesWithContext: Data) async throws -> Data? {
+    func runScheduling(_ script: String, statesWithContext: Data, key: String) async throws -> Data? {
+        if !isLoaded { await withCheckedContinuation { done in waiting.append { done.resume() } } }
         var reply: Data?
         site.answers = ["getSchedulingStatesWithContext": { _ in statesWithContext },
                         "setSchedulingStates": { reply = $0; return Data() }]
         defer { site.answers = [:] }
         // On lines of its own, because a script may end with a comment.
         _ = try await webView.callAsyncJavaScript("""
-            await anki.mutateNextCardStates("yod", async (states, customData, ctx) => {
+            await anki.mutateNextCardStates("\(key)", async (states, customData, ctx) => {
             \(script)
             });
             """, contentWorld: .page)
@@ -170,18 +179,18 @@ extension CardPage: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard let url = action.request.url else { return .cancel }
-        if url.scheme == LocalSite.scheme {
-            // Loading the page itself, or a link to a place inside it such as href="#".
-            return action.navigationType == .other || url.path() == webView.url?.path() ? .allow : .cancel
-        }
         if action.targetFrame?.isMainFrame == false { return .allow } // an embedded video, for example
-        if action.navigationType == .linkActivated { Browser.open(url) }
+        if url.scheme == LocalSite.scheme {
+            // Only the page itself, once, or a link to a place inside it such as href="#". No card may leave it.
+            return url.path() == "/_card.html" && (!isLoaded || url.fragment() != nil) ? .allow : .cancel
+        }
+        if action.navigationType == .linkActivated { Browser.open(url, asks: !touches.isRecent) }
         return .cancel
     }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { Browser.open(url) }
+        if let url = action.request.url { Browser.open(url, asks: !touches.isRecent) }
         return nil
     }
 
@@ -192,14 +201,34 @@ extension CardPage: WKNavigationDelegate, WKUIDelegate {
     }
 }
 
+/// Knows when the card was last touched, and takes no part in what the touch does.
+private final class TouchClock: UIGestureRecognizer {
+    private var last = ContinuousClock.Instant?.none
+    var isRecent: Bool { last.map { $0.duration(to: .now) < .seconds(1) } ?? false }
+
+    init() {
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesEnded = false
+    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { last = .now }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        last = .now
+        state = .failed
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
+}
+
 /// Links from cards open in a sheet over the app, so studying continues where it was.
 enum Browser {
-    static func open(_ url: URL) {
+    /// Scripts can press links too. With `asks`, or for addresses that lead to other apps, people decide.
+    static func open(_ url: URL, asks: Bool = false) {
         guard let scheme = url.scheme?.lowercased() else { return }
-        if ["http", "https"].contains(scheme) {
-            topController?.present(SFSafariViewController(url: url), animated: true)
+        let isWeb = ["http", "https"].contains(scheme)
+        if isWeb, !asks { return showPage(url) }
+        if isWeb {
+            UIAlertController("Open this page?", String(url.absoluteString.prefix(200)), actions: [("Open", { showPage(url) })]).showWhenPossible()
         } else {
-            // Dictionaries and Shortcuts have addresses of their own. Scripts can press links too, so people decide.
             UIAlertController("Open another app?", String(url.absoluteString.prefix(200)), actions: [("Open", {
                 UIApplication.shared.open(url) { opened in
                     if !opened { AppModel.shared.toast = Toast(text: "No app opens “\(scheme)” links", symbol: "questionmark.app", isError: true) }
@@ -207,6 +236,8 @@ enum Browser {
             })]).showWhenPossible()
         }
     }
+
+    private static func showPage(_ url: URL) { topController?.present(SFSafariViewController(url: url), animated: true) }
 
     static var topController: UIViewController? {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }

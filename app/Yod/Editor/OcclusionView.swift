@@ -71,11 +71,10 @@ struct OcclusionView: View {
             case .edit(let id): String(id)
             }
             let page = AnkiPage(engine: app.engine, media: app.files.media, path: "/image-occlusion/\(target)", night: scheme == .dark)
-            page.onCall = { method in
-                guard ["addImageOcclusionNote", "updateImageOcclusionNote"].contains(method) else { return }
+            page.onStep = { name, canUndo in
                 Task {
                     await app.refresh()
-                    app.toast = Toast(text: method.hasPrefix("add") ? "Note added" : "Note saved", canUndo: true)
+                    app.toast = Toast(text: name, undo: canUndo ? name : nil)
                     onSaved()
                     dismiss()
                 }
@@ -89,7 +88,7 @@ struct OcclusionView: View {
 @Observable
 final class AnkiPage: NSObject, WKNavigationDelegate {
     @ObservationIgnored let webView: WKWebView
-    @ObservationIgnored var onCall: (String) -> Void = { _ in }
+    @ObservationIgnored var onStep: (_ name: String, _ canUndo: Bool) -> Void = { _, _ in }
 
     init(engine: Engine, media: URL, path: String, night: Bool) {
         let config = WKWebViewConfiguration()
@@ -97,13 +96,14 @@ final class AnkiPage: NSObject, WKNavigationDelegate {
         config.setURLSchemeHandler(site, forURLScheme: LocalSite.scheme)
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
-        site.onEngineCall = { [weak self] in self?.onCall($0) }
+        site.steps = ["addImageOcclusionNote": "Note added", "updateImageOcclusionNote": "Note saved"]
+        site.onStep = { [weak self] in self?.onStep($0, $1) }
         site.answers["saveCustomColours"] = { _ in Data() } // colours picked before, which iOS remembers itself
         webView.navigationDelegate = self
         webView.isOpaque = false
         webView.backgroundColor = .clear
         #if DEBUG
-        webView.isInspectable = true
+        Demo.watch(webView)
         #endif
         webView.load(URLRequest(url: LocalSite.url(path + (night ? "#night" : ""))))
     }

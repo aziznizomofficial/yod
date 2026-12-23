@@ -52,7 +52,9 @@ import Testing
         reply.states = question.states
         reply.states.easy.normal.review.scheduledDays = 9
         reply.states.easy.customData = #"{"v":1}"#
-        let changed = try box.engine.item(item, customizedBy: reply.serializedData())
+        reply.key = "a"
+        #expect(throws: EngineError.self) { try box.engine.item(item, customizedBy: reply.serializedData(), key: "b") }
+        let changed = try box.engine.item(item, customizedBy: reply.serializedData(), key: "a")
         #expect(changed.intervals.last == "9d" && changed.intervals.first == item.intervals.first)
         try box.engine.answerCard(changed.queued.answer(.easy, milliseconds: 1500))
         let card = try box.engine.getCard(.init(item.id))
@@ -101,10 +103,19 @@ import Testing
         try box.add("Basic", ["كِتَابٌ", "kitob"], deck: "Arabic")
         try box.engine.prepareBrowser(notes: false)
         let id = try #require(box.engine.searchCards("", column: BrowserSort.created.rawValue, reverse: true).first)
-        let item = try box.engine.browserItem(id)
+        let item = try box.engine.browserItem(id, isNote: false)
         #expect(item.question == "كِتَابٌ" && item.questionIsRTL)
         #expect(item.answer == "kitob" && !item.answerIsRTL)
         #expect(item.deck == "Arabic")
+    }
+
+    @Test func theLinesOfACardStayApartInTheList() throws {
+        let box = try Sandbox()
+        let id = try box.add("Basic", ["<img src=\"a house.png\">", "<div class=x>uy</div><p>Lesson 7</p>"])
+        try box.engine.prepareBrowser(notes: true)
+        let item = try box.engine.browserItem(id, isNote: true)
+        #expect(item.question == "a house.png" && item.answer == "uy · Lesson 7")
+        #expect(throws: EngineError.self) { try box.engine.browserItem(1, isNote: true) }
     }
 
     @Test(arguments: BrowserSort.allCases) func everySortOrderWorks(_ sort: BrowserSort) throws {
@@ -170,9 +181,11 @@ struct RealCollectionTests {
             })
         }
         try box.engine.prepareBrowser(notes: false)
-        let search = try clock.measure { _ = try box.engine.searchCards("a", column: "noteCrt", reverse: true) }
-        print("home \(home), activity \(activity), first card \(first), answer \(answers.max() ?? .zero) worst, search \(search)")
-        #expect(home < .milliseconds(400))
+        var found: [Int64] = []
+        let search = try clock.measure { found = try box.engine.searchCards("a", column: "noteCrt", reverse: true) }
+        let rows = try clock.measure { for id in found.prefix(100) { _ = try box.engine.browserItem(id, isNote: false) } }
+        print("home \(home), activity \(activity), first card \(first), answer \(answers.max() ?? .zero) worst, search \(search), 100 rows \(rows)")
+        #expect(home < .milliseconds(400) && rows < .milliseconds(400))
         #expect((answers.max() ?? .zero) < .milliseconds(200))
     }
 }

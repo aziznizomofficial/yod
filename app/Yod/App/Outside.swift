@@ -45,6 +45,8 @@ extension AppModel {
             cards[key] = copy
         }
         removeOldPictures(keeping: Set(cards.values.compactMap(\.picture)))
+        let shown = Set(cards.values.map(\.id)), flips = SharedStore.flips
+        if !flips.keys.allSatisfy(shown.contains) { SharedStore.flips = flips.filter { shown.contains($0.key) } }
         return cards
     }
 
@@ -74,12 +76,15 @@ extension AppModel {
         await open()
         guard phase == .ready else { return }
         // Nobody stares at a widget for an hour: time with a card counts up to 20 seconds.
-        let looked = SharedStore.loadFlip().flatMap { $0.card == card ? -$0.date.timeIntervalSinceNow : nil } ?? 0
+        let looked = SharedStore.flips[card].map { -$0.date.timeIntervalSinceNow } ?? 0
         let time = UInt32(min(20, max(1, looked)) * 1000)
         let rating: Rating = [.again, .hard, .good, .easy][grade.index]
         do {
             let counted = try await engine.perform { try $0.answer(card: card, in: deck, rating, milliseconds: time) }
-            if counted { UserDefaults.standard.set(deck, forKey: "lastDeck") }
+            if counted {
+                UserDefaults.standard.set(deck, forKey: "lastDeck")
+                SharedStore.flips[card] = nil // it may be back in a minute, and then with its question
+            }
             await refresh()
             await publish() // before iOS puts the app back to sleep
             await session?.rejoin()

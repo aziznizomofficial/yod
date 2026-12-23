@@ -78,14 +78,16 @@ nonisolated enum SharedStore {
     static func load() -> Snapshot? { read("snapshot.json") }
     static func save(_ snapshot: Snapshot) { write(snapshot, "snapshot.json") }
 
-    /// Which widget card shows its answer, and since when it has been looked at.
+    /// Whether a card on a widget shows its answer, and since when it has been looked at.
     struct Flip: Codable, Equatable, Sendable {
-        var card: Int64
-        var isOpen: Bool
+        var isOpen = false
         var date = Date.now
     }
-    static func loadFlip() -> Flip? { read("flip.json") }
-    static func save(_ flip: Flip) { write(flip, "flip.json") }
+    /// By card, as several widgets may show different ones.
+    static var flips: [Int64: Flip] {
+        get { read("flips.json") ?? [:] }
+        set { write(newValue, "flips.json") }
+    }
 
     private static func read<T: Decodable>(_ name: String) -> T? {
         folder.flatMap { try? Data(contentsOf: $0.appending(path: name)) }.flatMap { try? JSONDecoder().decode(T.self, from: $0) }

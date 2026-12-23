@@ -132,7 +132,8 @@ final class BrowseModel {
 
     func row(_ id: Int64) async -> BrowserItem? {
         if let row = rows[id] { return row }
-        let row = try? await app.engine.perform { try $0.browserItem(id) }
+        let isNote = showsNotes
+        let row = try? await app.engine.perform { try $0.browserItem(id, isNote: isNote) }
         if let row { rows[id] = row }
         return row
     }
@@ -196,17 +197,18 @@ final class BrowseModel {
 
     func replace(_ find: String, with replacement: String, matchCase: Bool, regex: Bool) async {
         let chosen = Array(selection), notesMode = showsNotes
-        do {
-            let count = try await app.engine.perform { engine in
+        await app.apply { engine in
+            var count = 0
+            let canUndo = try engine.asOneStep("Find and replace") { engine in
                 var request = Anki_Search_FindAndReplaceRequest()
                 request.nids = notesMode ? chosen : try engine.noteIDs(ofCards: chosen)
                 request.search = find
                 request.replacement = replacement
                 request.matchCase = matchCase
                 request.regex = regex
-                return try engine.findAndReplace(request).count
+                count = Int(try engine.findAndReplace(request).count)
             }
-            await app.change(count == 1 ? "1 note changed" : "\(count) notes changed", undo: count > 0) { _ in }
-        } catch { app.show(error) }
+            return Toast(text: count == 1 ? "1 note changed" : "\(count) notes changed", undo: canUndo ? "Find and replace" : nil)
+        }
     }
 }

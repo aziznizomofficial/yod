@@ -5,7 +5,8 @@ struct Toast: Identifiable, Equatable {
     var id = UUID()
     var text: String
     var symbol = "checkmark.circle.fill"
-    var canUndo = false
+    /// The step that the Undo button takes back. Without one there is no button.
+    var undo: String?
     var isError = false
 }
 
@@ -64,8 +65,8 @@ private struct ToastView: View {
                 HStack(spacing: 10) {
                     Image(systemName: toast.symbol).foregroundStyle(toast.isError ? .orange : Palette.accent)
                     Text(toast.text).font(.subheadline.weight(.medium)).lineLimit(3)
-                    if toast.canUndo {
-                        Button("Undo") { Task { await model.undo() } }.font(.subheadline.bold()).padding(.leading, 4)
+                    if let step = toast.undo {
+                        Button("Undo") { Task { await model.undo(step) } }.font(.subheadline.bold()).padding(.leading, 4)
                     }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 13)
@@ -76,9 +77,9 @@ private struct ToastView: View {
                 .padding(.horizontal, 20).padding(.bottom, 74)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .id(toast.id)
-                .task {
+                .task(id: toast.id) {
                     AccessibilityNotification.Announcement(toast.text).post()
-                    try? await Task.sleep(for: .seconds(toast.isError ? 5 : toast.canUndo ? 4 : 2.4))
+                    try? await Task.sleep(for: .seconds(toast.isError ? 5 : toast.undo != nil ? 4 : 2.4))
                     if !Task.isCancelled, model.toast?.id == toast.id { model.toast = nil }
                 }
             }

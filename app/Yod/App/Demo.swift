@@ -1,6 +1,7 @@
 #if DEBUG
 import SQLite3
 import UIKit
+import WebKit
 import YodCore
 
 /// A made-up collection for tests and screenshots, used when the app is started with `-demo`. It lives in the
@@ -22,9 +23,32 @@ nonisolated enum Demo {
         CommandLine.arguments.firstIndex(of: "-open").flatMap { CommandLine.arguments[safe: $0 + 1] }.flatMap(URL.init)
     }
 
+    /// What iOS does when memory is short: every web page loses its process. A walk asks for it from outside the app.
+    @MainActor private static let webViews = NSHashTable<WKWebView>.weakObjects()
+    @MainActor static func watch(_ webView: WKWebView) {
+        webView.isInspectable = true
+        webViews.add(webView)
+        guard isOn, webViews.count == 1 else { return }
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
+            DispatchQueue.main.async { for view in Demo.webViews.allObjects { view.perform(NSSelectorFromString("_killWebContentProcess")) } }
+        }, "yod.end-web-pages" as CFString, nil, .deliverImmediately)
+    }
+
     static func clear() {
         try? FileManager.default.removeItem(at: files.folder)
         Keychain.save(nil)
+        for key in ["drafts", "lastDeck", "lastNotetype", "lookupLanguage"] { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    /// `-transfer <folder>` copies the collection in a folder of the Mac to where deploy/install.sh would put it.
+    static func deliver(to transfer: URL) throws {
+        guard let source = UserDefaults.standard.string(forKey: "transfer") else { return }
+        try? FileManager.default.createDirectory(at: transfer, withIntermediateDirectories: true)
+        for name in ["collection.media", "collection.anki2"] {
+            let target = transfer.appending(path: name)
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.copyItem(at: URL(filePath: source).appending(path: name), to: target)
+        }
     }
 
     static func fill(_ engine: Engine) throws {

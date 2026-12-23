@@ -39,8 +39,155 @@ final class YodUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
     }
 
+    /// A field of the note editor, which is a web page.
+    private func field(_ name: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
+    }
+
     private func wait(_ element: XCUIElement, _ seconds: Double = 20, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssert(element.waitForExistence(timeout: seconds), "missing: \(element)", file: file, line: line)
+    }
+
+    // MARK: Things that went wrong once
+
+    /// The second tap of a double tap must not answer the card that the first one turns over. And a message offers Undo
+    /// only for what it is about.
+    func testImpatientTaps() {
+        launch("-open", "yod://study")
+        let show = app.buttons["Show answer"], good = button("Good, next in"), undo = app.buttons.matching(NSPredicate(format: "label == 'Undo'"))
+        wait(show)
+        for x in [0.15, 0.62, 0.9] {
+            sleep(1)
+            show.coordinate(withNormalizedOffset: .init(dx: x, dy: 0.5)).doubleTap()
+            sleep(1)
+            XCTAssert(good.exists, "a double tap at \(x) answered the card")
+            XCTAssertFalse(undo.firstMatch.isEnabled, "nothing was answered yet")
+            app.buttons["Close"].firstMatch.tap()
+            button("Continue").tap()
+            wait(show)
+        }
+        show.tap()
+        wait(good)
+        sleep(1)
+        good.tap()
+        wait(show)
+
+        let before = undo.count
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Deck options"].tap()
+        wait(app.navigationBars.buttons["Save"])
+        app.navigationBars.buttons["Save"].tap()
+        wait(app.staticTexts["Options saved"])
+        shot("options-unchanged")
+        XCTAssertEqual(undo.count, before, "saving the same options again is nothing to undo")
+        sleep(4)
+        XCTAssertFalse(app.staticTexts["Options saved"].exists)
+        undo.firstMatch.tap()
+        wait(app.staticTexts["Undone: answer card"])
+    }
+
+    /// Each message goes away by itself, also when it took the place of another one.
+    func testMessages() {
+        launch()
+        for text in ["uno", "dos"] {
+            if text == "uno" { app.buttons["Add note"].tap() }
+            wait(field("Front"))
+            sleep(1)
+            app.typeText(text)
+            app.navigationBars["New note"].buttons["Add"].tap()
+            wait(app.staticTexts["Note added"])
+        }
+        app.buttons["Undo"].firstMatch.tap()
+        wait(app.staticTexts["Undone: note added"])
+        shot("message-undone")
+        sleep(4)
+        XCTAssertFalse(app.staticTexts["Undone: note added"].exists, "the message stayed")
+    }
+
+    /// When memory is short, iOS ends the processes of web pages. The card, and the note being written, come back.
+    func testShortMemory() {
+        func endWebPages() {
+            CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("yod.end-web-pages" as CFString), nil, nil, true)
+            sleep(4)
+        }
+        launch("-open", "yod://study")
+        wait(app.buttons["Show answer"])
+        sleep(1)
+        let card = app.webViews.staticTexts.firstMatch.label
+        endWebPages()
+        shot("memory-card")
+        XCTAssertEqual(app.webViews.staticTexts.firstMatch.label, card)
+        app.buttons["Close"].firstMatch.tap()
+
+        app.buttons["Add note"].tap()
+        wait(field("Front"))
+        sleep(1)
+        app.typeText("perro")
+        endWebPages()
+        shot("memory-note")
+        XCTAssert(app.webViews.staticTexts["perro"].exists || field("Front").value as? String == "perro", "the note being written is gone")
+        app.typeText("s") // and the keyboard is still there for it
+        sleep(1)
+        shot("memory-typed")
+    }
+
+    /// An unfinished note is what the editor opens with, whichever deck it is opened from, and a copy of another note
+    /// does not push it out.
+    func testUnfinishedNotes() {
+        launch()
+        app.buttons["Add note"].tap()
+        wait(field("Front"))
+        sleep(1)
+        app.typeText("perro")
+        app.navigationBars["New note"].buttons["Close"].tap()
+
+        app.tabBars.buttons["Browse"].tap()
+        let row = app.cells.firstMatch
+        wait(row)
+        row.tap()
+        wait(app.navigationBars.buttons["More"].firstMatch)
+        sleep(1)
+        app.navigationBars.buttons["More"].firstMatch.tap()
+        app.buttons["Copy to a new note"].tap()
+        wait(app.navigationBars["New note"])
+        sleep(2)
+        shot("copy")
+        app.typeText("!")
+        app.navigationBars["New note"].buttons["Close"].tap()
+        sleep(1)
+
+        for expected in ["copy", "unfinished"] {
+            app.tabBars.buttons["Study"].tap()
+            wait(app.buttons["Add note"])
+            app.buttons["Add note"].tap()
+            wait(app.navigationBars["New note"])
+            sleep(2)
+            shot("draft-\(expected)")
+            if expected == "copy" { app.navigationBars["New note"].buttons["Add"].tap(); sleep(1) }
+            app.navigationBars["New note"].buttons["Close"].tap()
+            sleep(1)
+        }
+    }
+
+    // MARK: The seven days of a free signature
+
+    /// The day before, a quiet notification comes without anyone having been asked. On the last day the home screen says it.
+    func testRunningOut() {
+        launch("-expires", "\(86_400 + 40)")
+        XCTAssertFalse(app.staticTexts["Yod opens until"].exists)
+        XCUIDevice.shared.press(.home)
+        sleep(45)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        home.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: .init(dx: 0.3, dy: 0.9)))
+        sleep(1) // quiet ones are further down, among the older notifications
+        home.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: home.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.3)))
+        wait(home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'needs a fresh copy by tomorrow'")).firstMatch)
+        shot("renew-notification")
+        XCUIDevice.shared.press(.home)
+
+        launch("-expires", "\(20 * 3600)")
+        wait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Yod opens until'")).firstMatch)
+        shot("renew-home")
     }
 
     // MARK: Studying
@@ -110,12 +257,12 @@ final class YodUITests: XCTestCase {
         launch()
         app.buttons["Add note"].tap()
         wait(app.navigationBars["New note"])
-        let front = app.webViews.textViews["Front"].exists ? app.webViews.textViews["Front"] : app.webViews.otherElements["Front"].firstMatch
+        let front = field("Front")
         wait(front)
         front.tap()
         app.typeText("perro")
         shot("editor")
-        let back = app.webViews.textViews["Back"].exists ? app.webViews.textViews["Back"] : app.webViews.otherElements["Back"].firstMatch
+        let back = field("Back")
         back.tap()
         app.typeText("dog")
         app.navigationBars["New note"].buttons["Add"].tap()
@@ -139,6 +286,15 @@ final class YodUITests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         sleep(1)
         shot("many-list")
+        // What is left out or changed by hand stays that way when the text is read again.
+        app.buttons["Included"].firstMatch.tap()
+        wait(button("Add 2"))
+        app.cells.containing(.textField, identifier: nil).element(boundBy: 0).swipeUp()
+        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Swap'")).firstMatch.switches.firstMatch.tap()
+        wait(button("Add 2"))
+        sleep(1)
+        shot("many-swapped")
+        app.buttons["Left out"].firstMatch.tap()
         button("Add 3").tap()
         wait(app.staticTexts["3 notes added"])
         shot("many-added")
@@ -149,7 +305,7 @@ final class YodUITests: XCTestCase {
         launch()
         app.buttons["Add note"].tap()
         wait(app.navigationBars["New note"])
-        let front = app.webViews.textViews["Front"].exists ? app.webViews.textViews["Front"] : app.webViews.otherElements["Front"].firstMatch
+        let front = field("Front")
         wait(front)
         front.tap()
         app.typeText("ventana")
@@ -412,6 +568,49 @@ final class YodUITests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
             sleep(1)
         }
+    }
+
+    /// Bring a whole collection along from a computer, the way deploy/install.sh does it. Needs one to bring:
+    ///
+    ///     TEST_RUNNER_YOD_COLLECTION=<folder with collection.anki2 and collection.media> tools/walk.sh testBringingACollection
+    func testBringingACollection() throws {
+        guard let folder = ProcessInfo.processInfo.environment["YOD_COLLECTION"] else { throw XCTSkip("no collection given") }
+        launch("-empty", "-transfer", folder)
+        shot("empty")
+        XCUIDevice.shared.press(.home)
+        sleep(5) // nothing is taken while files may still be arriving
+        app.activate()
+        wait(app.staticTexts["Your cards are here"], 60)
+        shot("arrived")
+        app.buttons["Not now"].tap()
+        let study = button("Continue")
+        wait(study)
+        sleep(2)
+        shot("home")
+        study.tap()
+        for number in 1...3 {
+            let show = app.buttons["Show answer"]
+            wait(show)
+            sleep(1)
+            shot("question-\(number)")
+            show.tap()
+            wait(button("Good, next in"))
+            sleep(1)
+            shot("answer-\(number)")
+            button("Good, next in").tap()
+        }
+        app.buttons["Close"].firstMatch.tap()
+        for tab in ["Stats", "Browse"] { // Browse last: its search field folds the other tabs away
+            app.tabBars.buttons[tab].tap()
+            sleep(4)
+            shot(tab.lowercased())
+        }
+        let search = app.searchFields.firstMatch
+        wait(search)
+        search.tap()
+        search.typeText("kitob")
+        sleep(3)
+        shot("search")
     }
 
     /// Needs a throwaway sync server with the account demo/demo:

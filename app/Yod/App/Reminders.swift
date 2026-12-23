@@ -15,6 +15,10 @@ enum Reminders {
             content.title = "Yod needs a fresh copy by tomorrow"
             content.body = "Connect this iPhone to your Mac and run deploy/install.sh again. Your cards stay."
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: end.timeIntervalSinceNow - 86_400, repeats: false)
+            // Nobody has to be asked for the quiet kind, which only goes to the list of notifications.
+            if await center.notificationSettings().authorizationStatus == .notDetermined {
+                _ = try? await center.requestAuthorization(options: [.provisional, .alert, .sound, .badge])
+            }
             try? await center.add(UNNotificationRequest(identifier: "renew", content: content, trigger: trigger))
         }
         guard settings.remind else { return }

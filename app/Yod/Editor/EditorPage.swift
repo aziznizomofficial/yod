@@ -26,6 +26,8 @@ final class EditorPage: NSObject {
     @ObservationIgnored var onPin: (Int, Bool) -> Void = { _, _ in }
     @ObservationIgnored var onImage: (Int, String, Data) -> Void = { _, _, _ in }
     @ObservationIgnored var onRemoteImages: (Int) -> Void = { _ in }
+    /// The page is empty again, because iOS ended its process while memory was short.
+    @ObservationIgnored var onReload: () -> Void = {}
 
     @ObservationIgnored private var isReady = false
     @ObservationIgnored private var waiting: [() async -> Void] = []
@@ -42,7 +44,7 @@ final class EditorPage: NSObject {
         webView.scrollView.keyboardDismissMode = .interactive
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         #if DEBUG
-        webView.isInspectable = true
+        Demo.watch(webView)
         #endif
         webView.load(URLRequest(url: LocalSite.url("/_editor.html")))
     }
@@ -98,6 +100,7 @@ extension EditorPage: WKScriptMessageHandler {
         let value = body["value"], info = value as? [String: Any], index = info?["index"] as? Int
         switch type {
         case "ready":
+            if isReady { onReload() }
             isReady = true
             let work = waiting
             waiting = []

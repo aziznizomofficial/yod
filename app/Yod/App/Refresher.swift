@@ -3,7 +3,8 @@ import UIKit
 
 /// Keeps the collection, the widgets and the reminders fresh while the app is closed.
 enum Refresher {
-    nonisolated static let id = (Bundle.main.bundleIdentifier ?? "yod") + ".refresh"
+    /// From the Info.plist, because a tool that signs the app anew may change its bundle identifier but not this list.
+    nonisolated static let id = (Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String])?.first ?? "yod.refresh"
 
     static func schedule() {
         let request = BGAppRefreshTaskRequest(identifier: id)

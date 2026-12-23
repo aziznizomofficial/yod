@@ -121,6 +121,7 @@ struct CustomStudyView: View {
     private func start() async {
         isWorking = true
         defer { isWorking = false }
+        amount = min(max(1, amount), 9999) // the text box takes anything
         var request = Anki_Scheduler_CustomStudyRequest()
         request.deckID = deck
         switch kind {

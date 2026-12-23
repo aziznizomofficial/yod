@@ -32,7 +32,7 @@ final class AppModel {
 
     enum BrowseRequest: Equatable { case deck(String), search(String) }
     struct StudyRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64 }
-    struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var fields: [String] = [] }
+    struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var like: Anki_Notes_Note? }
     struct ImportRequest: Identifiable, Equatable { var id = UUID(); var url: URL; var title: String? }
 
     private var openTask: Task<Void, Never>?
@@ -81,7 +81,7 @@ final class AppModel {
                 try await engine.perform { try $0.open(files) }
                 await adoptTransfer()
                 #if DEBUG
-                if Demo.isOn { try await engine.perform { try Demo.fill($0) } }
+                if Demo.isOn { try await engine.perform { [transfer] in try Demo.fill($0); try Demo.deliver(to: transfer.folder) } }
                 #endif
                 await refresh()
                 phase = .ready
@@ -163,18 +163,26 @@ final class AppModel {
 
     // MARK: Changing
 
-    /// Run a change off the main thread, then refresh. Shows the error, or `message` with an Undo button.
+    /// Run a change off the main thread, then refresh. Shows the error, or `message` with an Undo button if there is
+    /// something to take back.
     @discardableResult
-    func change(_ message: String? = nil, symbol: String = "checkmark.circle.fill", undo: Bool = true,
-                _ work: @escaping @Sendable (Engine) throws -> Void) async -> Bool {
+    func change(_ message: String? = nil, symbol: String = "checkmark.circle.fill", _ work: @escaping @Sendable (Engine) throws -> Void) async -> Bool {
+        await apply { engine in
+            guard let message else { try work(engine); return nil }
+            return Toast(text: message, symbol: symbol, undo: try engine.asOneStep(message, work) ? message : nil)
+        }
+    }
+
+    /// The same for changes whose message depends on what came out.
+    @discardableResult func apply(_ work: @escaping @Sendable (Engine) throws -> Toast?) async -> Bool {
         do {
-            try await engine.perform(work)
+            let message = try await engine.perform(work)
+            await refresh()
+            if let message { toast = message }
         } catch {
             show(error)
             return false
         }
-        await refresh()
-        if let message { toast = Toast(text: message, symbol: symbol, canUndo: undo) }
         if settings.autoSync, study == nil { sync.syncSoon(media: settings.syncMedia) }
         return true
     }
@@ -190,12 +198,14 @@ final class AppModel {
         } catch { show(error) }
     }
 
-    func undo() async {
+    /// Take back the last change, or the one called `step` as long as nothing else was changed after it.
+    func undo(_ step: String? = nil) async {
         do {
-            let undone = try await engine.perform { try $0.undoChange() }
+            let undone = try await engine.perform { try $0.undoChange(named: step) }
             await refresh()
-            toast = undone.map { Toast(text: "Undone: \($0.lowercased())", symbol: "arrow.uturn.backward.circle.fill") }
-                ?? Toast(text: "There is nothing to undo", symbol: "arrow.uturn.backward.circle")
+            await session?.reload(keepSide: true)
+            toast = undone.map { Toast(text: "Undone: \($0.midSentence)", symbol: "arrow.uturn.backward.circle.fill") }
+                ?? Toast(text: step == nil ? "There is nothing to undo" : "Too late to undo this alone", symbol: "arrow.uturn.backward.circle")
         } catch {
             show(error)
         }
@@ -298,4 +308,6 @@ final class AppModel {
 
 extension String {
     var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
+    /// Anki writes "Answer Card", which looks odd in the middle of a sentence. Names inside other texts stay as they are.
+    var midSentence: String { split(separator: " ").allSatisfy { $0.first?.isUppercase == true } ? lowercased() : lowercasedFirst }
 }

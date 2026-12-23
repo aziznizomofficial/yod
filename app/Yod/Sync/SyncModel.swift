@@ -98,7 +98,7 @@ final class SyncModel {
         let task = Task { await run(media: media) }
         current = task
         await task.value
-        current = nil
+        if current == task { current = nil } // a later one may have begun in the meantime
     }
 
     /// Sync shortly after the last of several edits.
@@ -190,7 +190,7 @@ final class SyncModel {
         }
         current = task
         await task.value
-        current = nil
+        if current == task { current = nil } // a later one may have begun in the meantime
     }
 
     private func replaceOneSide(upload: Bool, mediaUSN: Int32?) async throws {

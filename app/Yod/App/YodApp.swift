@@ -49,7 +49,7 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.2), value: model.phase)
         .fullScreenCover(item: $model.study) { StudyView(deck: $0.deck) }
-        .sheet(item: $model.adding) { NoteEditorView(mode: .add(deck: $0.deck, fields: $0.fields)) }
+        .sheet(item: $model.adding) { NoteEditorView(mode: .add(deck: $0.deck, like: $0.like)) }
         .sheet(item: $model.importing) { ImportView(request: $0) }
         .background(ToastWindow.Anchor(model: model))
         .task { await model.open() }
