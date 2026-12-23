@@ -4,9 +4,11 @@ import Foundation
 public struct StudyItem: Sendable, Identifiable {
     public var queued: Anki_Scheduler_QueuedCards.QueuedCard
     public var card: RenderedCard
-    /// Next intervals for Again, Hard, Good, Easy.
+    /// Next intervals for Again, Hard, Good, Easy. Empty when Anki's preferences say not to show them.
     public var intervals: [String]
     public var counts: Counts
+    /// Whether Anki's preferences say to show how many cards are left.
+    public var showsCounts: Bool
     public var isMarked: Bool
     public var options: StudyOptions
     /// JavaScript from "Custom scheduling" in Anki's deck options, which adjusts what each answer does. Mostly empty.
@@ -55,11 +57,13 @@ extension Engine {
         request.fetchLimit = 1
         let queue = try getQueuedCards(request)
         guard let queued = queue.cards.first else { return nil }
+        let shown = try getPreferences().reviewing
         return StudyItem(
             queued: queued,
             card: try CardRenderer.render(self, card: queued.card),
-            intervals: try describeNextStates(queued.states).vals.map(\.strippingIsolates),
+            intervals: shown.showIntervalsOnButtons ? try describeNextStates(queued.states).vals.map(\.strippingIsolates) : [],
             counts: Counts(new: Int(queue.newCount), learning: Int(queue.learningCount), review: Int(queue.reviewCount)),
+            showsCounts: shown.showRemainingDueCounts,
             isMarked: try getNote(.init(queued.card.noteID)).tags.contains { $0.lowercased() == "marked" },
             options: try studyOptions(for: queued.card),
             customScheduling: customScheduling())

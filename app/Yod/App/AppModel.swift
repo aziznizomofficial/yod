@@ -99,6 +99,7 @@ final class AppModel {
                 if Demo.isOn, CommandLine.arguments.contains("-import") { importing = ImportRequest(files: [Demo.package]) }
                 if let place = Demo.place { handle(place) }
                 Demo.turn()
+                Demo.copy()
                 #endif
                 await collectSharedNotes()
             } catch {

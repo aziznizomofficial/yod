@@ -50,7 +50,7 @@ extension Engine {
         let request = try Anki_Frontend_SetSchedulingStatesRequest(serializedBytes: reply)
         guard request.key == key else { throw EngineError(kind: .invalidInput, message: "This is not from the scheduling script.") }
         item.queued.states = request.states
-        item.intervals = try describeNextStates(item.queued.states).vals.map(\.strippingIsolates)
+        if !item.intervals.isEmpty { item.intervals = try describeNextStates(item.queued.states).vals.map(\.strippingIsolates) }
         return item
     }
 }

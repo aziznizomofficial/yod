@@ -82,7 +82,7 @@ extension Engine {
         case .modified: return text.isoDay.map { "Edited \($0.dayText(now: now))" } ?? text
         case .lapses: return text == "0" ? "Never forgotten" : "Forgotten \(text)×"
         case .reviews: return text == "1" ? "1 review" : "\(text) reviews"
-        case .interval, .ease: return isNew ? "New" : text.isEmpty ? "Learning" : text
+        case .interval, .ease: return isNew ? "New" : cards.contains { $0.ctype > 1 } ? text : "Learning"
         case .created, .due, .sortField, .deck: break
         }
         let active = cards.filter { $0.queue >= 0 }

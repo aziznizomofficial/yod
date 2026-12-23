@@ -35,10 +35,7 @@ final class ImportModel {
         title = request.title ?? request.files[0].deletingPathExtension().lastPathComponent
     }
 
-    isolated deinit {
-        stop.isWanted.store(true, ordering: .relaxed)
-        try? FileManager.default.removeItem(at: folder)
-    }
+    isolated deinit { try? FileManager.default.removeItem(at: folder) }
 
     // MARK: Reading
 
@@ -55,7 +52,9 @@ final class ImportModel {
                 step = .reading("Looking inside…")
                 options = try await app.engine.perform { try $0.getImportAnkiPackagePresets() }
                 let report = report { [weak self] in self?.step = .reading($0) }
-                sample = try await Task.detached(priority: .userInitiated) { [files] in try DeckSample(files, kind: kind, report: report) }.value
+                sample = try await withTaskCancellationHandler {
+                    try await Task.detached(priority: .userInitiated) { [files] in try DeckSample(files, kind: kind, report: report) }.value
+                } onCancel: { [stop] in stop.isWanted.store(true, ordering: .relaxed) } // the page was closed
                 // Somebody else's progress is no use to you, but your own is. A deck without any needs no question.
                 if sample?.studied == 0 { options.withScheduling = false }
             }
@@ -71,10 +70,12 @@ final class ImportModel {
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             let place = folder.appending(path: "\(n)", directoryHint: .isDirectory), target = place.appending(path: url.lastPathComponent)
+            // A download is Yod's own already. It only moves, so that nothing stays behind.
+            let isOwn = url.path().hasPrefix(FileManager.default.temporaryDirectory.path())
             try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
             var failure: NSError?, problem: (any Error)?
             NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &failure) { url in
-                do { try FileManager.default.copyItem(at: url, to: target) } catch { problem = error }
+                do { try isOwn ? FileManager.default.moveItem(at: url, to: target) : FileManager.default.copyItem(at: url, to: target) } catch { problem = error }
             }
             if let error = failure ?? problem { throw error }
             return target

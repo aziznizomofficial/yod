@@ -5,6 +5,7 @@
     let boxes = [];
     let current = -1;
     let savedRange = null;
+    let plainPaste = false;
 
     /** Anki stores an empty field as "", while an emptied box still holds a <br>. */
     const clean = (html) => (/^(<br>|<div><br><\/div>|\s)*$/.test(html) ? "" : html);
@@ -81,18 +82,29 @@
     /** Keep meaning (bold, lists, links), drop the look of the page the text came from. */
     const KEEP = new Set(["B", "STRONG", "I", "EM", "U", "S", "SUB", "SUP", "BR", "P", "DIV", "UL", "OL", "LI", "A", "IMG", "TABLE", "TBODY", "THEAD", "TR", "TD", "TH", "RUBY", "RT", "RP", "CODE", "PRE", "BLOCKQUOTE", "H1", "H2", "H3", "H4"]);
     const DROP = new Set(["SCRIPT", "STYLE", "META", "LINK", "TITLE", "HEAD", "IFRAME", "OBJECT"]);
+    /** "Paste without formatting" leaves lines and pictures, as in Anki. */
+    const PLAIN = new Set(["BR", "P", "DIV", "IMG"]);
+    const LINES = new Set(["LI", "TR", "H1", "H2", "H3", "H4", "BLOCKQUOTE", "PRE"]);
     function sanitize(html) {
         const doc = new DOMParser().parseFromString(html, "text/html");
         const walk = (node) => {
             for (const child of [...node.childNodes]) {
                 if (child.nodeType === 8) child.remove();
                 if (child.nodeType !== 1) continue;
-                if (DROP.has(child.tagName)) { child.remove(); continue; }
+                // WebKit marks the end of what was copied with a line break of its own.
+                if (DROP.has(child.tagName) || child.className === "Apple-interchange-newline") { child.remove(); continue; }
                 walk(child);
                 const allowed = child.tagName === "A" ? ["href"] : child.tagName === "IMG" ? ["src", "alt"] : [];
                 for (const { name } of [...child.attributes]) if (!allowed.includes(name)) child.removeAttribute(name);
                 if (child.tagName === "A" && !/^https?:/i.test(child.getAttribute("href") ?? "")) child.removeAttribute("href");
-                if (!KEEP.has(child.tagName)) child.replaceWith(...child.childNodes);
+                if ((plainPaste ? PLAIN : KEEP).has(child.tagName)) continue;
+                if (plainPaste && LINES.has(child.tagName)) {
+                    const line = doc.createElement("div");
+                    line.append(...child.childNodes);
+                    child.replaceWith(line);
+                } else {
+                    child.replaceWith(...child.childNodes, ...(/^T[DH]$/.test(child.tagName) ? [" "] : []));
+                }
             }
         };
         walk(doc.body);
@@ -122,8 +134,9 @@
     }
 
     window.editor = {
-        load(fields, night) {
+        load(fields, night, plain) {
             document.documentElement.classList.toggle("night", night);
+            plainPaste = plain;
             const main = document.getElementById("fields");
             main.textContent = "";
             current = -1;

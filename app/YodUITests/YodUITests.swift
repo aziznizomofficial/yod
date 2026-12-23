@@ -293,7 +293,7 @@ final class YodUITests: XCTestCase {
         sleep(6)
         app.navigationBars.buttons.firstMatch.tap()
         wait(show, 2)
-        wait(easy, 10)
+        wait(easy, 7) // the sound goes on for longer, and this deck does not wait for it
         app.buttons["More"].firstMatch.tap()
         app.buttons["Stop auto advance"].tap()
 
@@ -753,6 +753,53 @@ final class YodUITests: XCTestCase {
             app.navigationBars[row].buttons.firstMatch.tap()
             wait(app.navigationBars["Settings"])
         }
+    }
+
+    /// A switch has to do what it says, not only move.
+    func testSwitches() {
+        launch("-copied")
+        app.buttons["Settings"].tap()
+        wait(app.navigationBars["Settings"])
+        for (page, names) in [("Answers and gestures", ["Show the next date on each button", "Show how many cards are left"]), ("Writing and search", ["Paste without formatting"])] {
+            scroll(to: app.buttons[page])
+            app.buttons[page].tap()
+            for name in names {
+                let row = app.switches[name]
+                wait(row)
+                let before = row.value as? String
+                row.switches.firstMatch.tap()
+                XCTAssertNotEqual(row.value as? String, before, "\(name) did not move")
+            }
+            app.navigationBars[page].buttons.firstMatch.tap()
+            wait(app.navigationBars["Settings"])
+        }
+        app.navigationBars["Settings"].buttons["Done"].tap()
+
+        button("Continue").tap()
+        let show = app.buttons["Show answer"]
+        wait(show)
+        XCTAssertFalse(button("Left today").exists, "it still says how many cards are left")
+        show.tap()
+        wait(app.buttons["Good"]) // and no longer "Good, next in 10m"
+        sleep(1)
+        shot("quiet")
+        app.buttons["Close"].firstMatch.tap()
+
+        wait(app.buttons["Add note"])
+        app.buttons["Add note"].tap()
+        let front = app.webViews.textViews["Front"].firstMatch
+        wait(front)
+        front.tap()
+        front.press(forDuration: 1.2)
+        wait(app.menuItems["Paste"])
+        app.menuItems["Paste"].tap()
+        sleep(1)
+        app.buttons["More tools"].tap()
+        app.buttons["Edit this field as HTML"].tap()
+        let html = app.webViews.textViews.matching(NSPredicate(format: "value CONTAINS 'dos'")).firstMatch
+        wait(html)
+        XCTAssertEqual((html.value as? String)?.replacing("\n", with: ""), "<div>uno</div><div>dos</div>")
+        shot("pasted")
     }
 
     func testDeckActions() {

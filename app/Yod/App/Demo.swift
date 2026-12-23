@@ -42,6 +42,12 @@ nonisolated enum Demo {
         }
     }
 
+    /// `-copied` leaves a formatted list on the clipboard.
+    @MainActor static func copy() {
+        guard CommandLine.arguments.contains("-copied") else { return }
+        UIPasteboard.general.setItems([["public.html": Data("<ul><li>uno</li><li><b>dos</b></li></ul>".utf8), "public.utf8-plain-text": "uno dos"]])
+    }
+
     static func clear() {
         try? FileManager.default.removeItem(at: files.folder)
         Keychain.save(nil)
@@ -118,7 +124,7 @@ nonisolated enum Demo {
     }
 
     /// `-special` adds cards that do more than show text: a link, a hint, a sound and a typed answer. Their deck goes on by
-    /// itself after three seconds when asked to, and a script changes the interval of Easy.
+    /// itself after three seconds when asked to, in the middle of the sound, and a script changes the interval of Easy.
     private static func addSpecialCards(_ engine: Engine) throws {
         var type = try engine.getNotetype(engine.getNotetypeIdByName(.init("Basic")))
         type.id = 0
@@ -139,6 +145,7 @@ nonisolated enum Demo {
         preset.id = 0
         preset.name = "Special cards"
         preset.config.secondsToShowQuestion = 3
+        preset.config.waitForAudio = false
         request.targetDeckID = deck
         request.configs = [preset]
         request.limits = current.currentDeck.limits
@@ -147,19 +154,19 @@ nonisolated enum Demo {
         try engine.updateDeckConfigs(request)
     }
 
-    /// One second of a quiet 440 hertz tone.
+    /// Twenty seconds of a quiet 440 hertz tone.
     private static func tone() -> Data {
-        var file = Data("RIFF".utf8)
+        var file = Data("RIFF".utf8), length = 20 * 8000
         func number(_ value: UInt32, bytes: Int = 4) { for i in 0..<bytes { file.append(UInt8(truncatingIfNeeded: value >> (8 * UInt32(i)))) } }
-        number(36 + 8000)
+        number(UInt32(36 + length))
         file.append(Data("WAVEfmt ".utf8))
         number(16)
         for value: UInt32 in [1, 1] { number(value, bytes: 2) } // plain samples, one channel
         for value: UInt32 in [8000, 8000] { number(value) } // samples and bytes a second
         for value: UInt32 in [1, 8] { number(value, bytes: 2) } // bytes and bits a sample
         file.append(Data("data".utf8))
-        number(8000)
-        for n in 0..<8000 { file.append(UInt8(128 + 24 * sin(Double(n) / 8000 * 440 * 2 * Double.pi))) }
+        number(UInt32(length))
+        for n in 0..<length { file.append(UInt8(128 + 24 * sin(Double(n) / 8000 * 440 * 2 * Double.pi))) }
         return file
     }
 

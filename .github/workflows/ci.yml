@@ -25,7 +25,7 @@ jobs:
       - run: >
           OUT=$PWD/build/screens tools/walk.sh testStudying testImpatientTaps testSpecialCards testFinishingADeck testReachingTheGoal
           testAddingANote testAddingMany testUnfinishedNotes testMessages testAnotherLanguage testShortMemory testImportingADeck testBrowsing testStats
-          testDiscover testSettings testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
+          testDiscover testSettings testSwitches testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens, path: "build/screens/*.*", retention-days: 14 }

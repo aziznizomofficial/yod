@@ -72,9 +72,9 @@ public final class DeckSample: Sendable {
         }
     }
 
-    /// Samples left behind when the app was stopped in the middle of an import.
+    /// Files of the last run that are of no use any more, like the sample of a deck when the app was stopped in the middle of an import.
     public static func removeLeftovers() {
-        let mine = ["Sample-", "Import-", "Download-", "Web-", "Export"]
+        let mine = ["Sample-", "Import-", "Download-", "Web-", "Export", "picture-"]
         let items = (try? FileManager.default.contentsOfDirectory(at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
         // The list is made at once, so that nothing which appears from now on is touched.
         let old = items.filter { item in mine.contains { item.lastPathComponent.hasPrefix($0) } }

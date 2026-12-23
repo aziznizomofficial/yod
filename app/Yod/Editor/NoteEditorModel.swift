@@ -123,14 +123,16 @@ final class NoteEditorModel {
         lookupFields = [:]
         // Names with spaces or accents are stored plainly in the note, but a web page needs them escaped.
         let html = note.fields
-        let escaped = (try? await app.engine.perform { engine in try html.map { try engine.encodeIriPaths(.init($0)).val } }) ?? html
+        let (escaped, plainPaste) = (try? await app.engine.perform { engine in
+            (try html.map { try engine.encodeIriPaths(.init($0)).val }, try engine.getPreferences().editing.pasteStripsFormatting)
+        }) ?? (html, false)
         let fields = type.fields.enumerated().map { i, field in
             EditorPage.Field(
                 name: field.name, html: escaped[safe: i] ?? "", plain: field.config.plainText, rtl: field.config.rtl,
                 size: field.config.fontSize, font: field.config.fontName, hint: field.config.description_p,
                 sticky: field.config.sticky, canPin: isAdding)
         }
-        page.load(fields, night: night, focus: focus)
+        page.load(fields, night: night, plainPaste: plainPaste, focus: focus)
     }
 
     func theme(night: Bool) {

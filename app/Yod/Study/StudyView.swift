@@ -159,7 +159,7 @@ struct StudyView: View {
                     .labelStyle(.iconOnly)
                     .buttonStyle(BarButton())
                 Spacer(minLength: 0)
-                if let counts = model.item?.counts { CountsPill(counts: counts, queue: model.item!.queued.queue) }
+                if let item = model.item, item.showsCounts { CountsPill(counts: item.counts, queue: item.queued.queue) }
                 Spacer(minLength: 0)
                 GlassEffectContainer(spacing: 0) {
                     HStack(spacing: 0) {
@@ -453,10 +453,11 @@ struct AnswerBar: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(buttons == .four ? Rating.buttons : [.again, .good], id: \.self) { rating in
+                let interval = intervals[safe: rating.rawValue]
                 Button { grade(rating) } label: {
                     VStack(spacing: 1) {
                         Text(rating.title).font(.body.weight(.bold)).foregroundStyle(rating.textColor)
-                        if let interval = intervals[safe: rating.rawValue], !interval.isEmpty {
+                        if let interval {
                             Text(interval).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(.primary.opacity(0.7))
                         }
                     }
@@ -470,7 +471,7 @@ struct AnswerBar: View {
                 // Good is right most of the time, so it stands out a little.
                 .glassEffect(.regular.tint(rating.color.opacity(rating == .good ? 0.26 : 0.14)).interactive(), in: .rect(cornerRadius: 22))
                 .glassEffectID(rating, in: glass)
-                .accessibilityLabel("\(rating.title), next in \(intervals[safe: rating.rawValue] ?? "")")
+                .accessibilityLabel(interval.map { "\(rating.title), next in \($0)" } ?? rating.title)
             }
         }
     }

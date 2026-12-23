@@ -121,7 +121,6 @@ final class StudyModel {
             audio.play([track])
         }
         audio.onTrack = { [weak self] in self?.page.markPlaying($0?.side ?? .question, $0?.index) }
-        audio.onFinish = { [weak self] in self?.scheduleAutoAdvance() }
     }
 
     var progress: Double {
@@ -434,8 +433,8 @@ final class StudyModel {
             readAloud()
         } else {
             audio.stop()
-            scheduleAutoAdvance()
         }
+        scheduleAutoAdvance()
     }
 
     func readAloud() {
@@ -459,7 +458,7 @@ final class StudyModel {
         autoTimer = Task {
             // Under a menu, a sheet or a question the card waits, and then gets its whole time again.
             var seen = 0.0
-            while seen < seconds, !Task.isCancelled {
+            while seen < seconds || options.waitForAudio && audio.isPlaying, !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(200))
                 seen = page.isCovered ? 0 : seen + 0.2
             }
@@ -491,7 +490,7 @@ final class StudyModel {
         isPaused = false
         guard phase == .studying else { return }
         stopwatch.resume()
-        if !audio.isPlaying { scheduleAutoAdvance() }
+        scheduleAutoAdvance()
     }
 
     func close() {

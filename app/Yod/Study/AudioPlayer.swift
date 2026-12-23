@@ -15,7 +15,6 @@ final class AudioPlayer: NSObject {
 
     private(set) var isPlaying = false
     @ObservationIgnored var onTrack: (Track?) -> Void = { _ in }
-    @ObservationIgnored var onFinish: () -> Void = {}
 
     @ObservationIgnored private let media: URL
     @ObservationIgnored private let settings: Settings
@@ -37,11 +36,19 @@ final class AudioPlayer: NSObject {
     init(media: URL, settings: Settings) {
         self.media = media
         self.settings = settings
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(soundWasTaken), name: AVAudioSession.interruptionNotification, object: nil)
+    }
+
+    /// A call or an alarm ends a sound without a word, and a card may be waiting for its end.
+    @objc nonisolated private func soundWasTaken(_ note: Notification) {
+        guard note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue else { return }
+        Task { @MainActor in self.stop() }
     }
 
     func play(_ tracks: [Track]) {
         stop()
-        guard !tracks.isEmpty else { return onFinish() }
+        guard !tracks.isEmpty else { return }
         queue = tracks
         begin { $0.next() }
     }
@@ -76,7 +83,6 @@ final class AudioPlayer: NSObject {
         guard !queue.isEmpty else {
             isPlaying = false
             onTrack(nil)
-            onFinish()
             return
         }
         let track = queue.removeFirst()
@@ -121,7 +127,7 @@ final class AudioPlayer: NSObject {
 
     /// Read text aloud. A card often mixes languages, so every line gets a voice of its own.
     func read(_ text: String) {
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else { return stop() }
         play(text.split(separator: "\n").map(String.init).map { line in
             Track(sound: .speech(text: line, language: Self.language(of: line), voices: [], speed: 1), side: .question, index: -1)
         })

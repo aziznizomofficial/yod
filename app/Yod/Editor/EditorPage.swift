@@ -53,11 +53,11 @@ final class EditorPage: NSObject {
         if isReady { Task { await work() } } else { waiting.append(work) }
     }
 
-    func load(_ fields: [Field], night: Bool, focus: Int?) {
+    func load(_ fields: [Field], night: Bool, plainPaste: Bool, focus: Int?) {
         focused = nil
         whenReady { [weak self] in
             guard let self else { return }
-            await webView.run("editor.load", fields, night)
+            await webView.run("editor.load", fields, night, plainPaste)
             if let focus { await self.focusNow(focus) }
         }
     }

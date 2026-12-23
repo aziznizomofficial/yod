@@ -20,6 +20,24 @@ import Testing
         #expect(again.flag == .blue && !again.isMarked)
     }
 
+    @Test func theStudyScreenFollowsAnkisPreferences() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["question", "answer"])
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        #expect(try box.engine.nextStudyItem()?.showsCounts == true)
+        var preferences = try box.engine.getPreferences()
+        preferences.reviewing.showIntervalsOnButtons = false
+        preferences.reviewing.showRemainingDueCounts = false
+        try box.engine.setPreferences(preferences)
+        let quiet = try #require(try box.engine.nextStudyItem())
+        #expect(quiet.intervals.isEmpty && !quiet.showsCounts)
+        // A scheduling script changes the answers, not what is shown.
+        var reply = Anki_Frontend_SetSchedulingStatesRequest()
+        reply.states = quiet.queued.states
+        reply.key = "a"
+        #expect(try box.engine.item(quiet, customizedBy: reply.serializedData(), key: "a").intervals.isEmpty)
+    }
+
     /// Data saved by an older Anki or an add-on may break today's rules. It stays as it is unless a script changes it.
     @Test func aCardWithOldCustomDataCanBeAnswered() throws {
         let box = try Sandbox()
@@ -140,6 +158,12 @@ import Testing
         #expect(try detail("late", .reviews) == "0 reviews" && detail("new", .interval) == "New")
         #expect(try detail("later", .interval).contains("1"), "Anki's own words, such as 1.33 months")
         #expect(try detail("later", .modified) == "Edited \(Date.now.dayText())" && detail("later", .created) == "Due \(day)")
+        // In its first steps a card has no interval yet.
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        while let item = try box.engine.nextStudyItem(), item.id != (try card("new")) { try box.engine.buryOrSuspend(cards: [item.id], .suspend) }
+        let first = try #require(try box.engine.nextStudyItem())
+        try box.engine.answerCard(first.queued.answer(.again, milliseconds: 900))
+        #expect(try [BrowserSort.due, .interval, .ease].map { try detail("new", $0) } == ["Learning", "Learning", "Learning"])
     }
 
     /// A note stands in the list for all its cards, so what the line says must be true for them together.
