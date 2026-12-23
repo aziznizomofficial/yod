@@ -84,7 +84,10 @@ final class EditorPage: NSObject {
         }
     }
 
+    func append(_ html: String, to index: Int) { whenReady { [webView] in await webView.run("editor.append", index, html) } }
+
     func keepCaret() async { await webView.run("editor.keepCaret") }
+    func word() async -> String { await webView.ask("editor.word") ?? "" }
     func text() async -> String { await webView.ask("editor.text") ?? "" }
     func blur() { Task { await webView.run("editor.blur") } }
 }
@@ -133,16 +136,23 @@ final class BareWebView: WKWebView {
     required init?(coder: NSCoder) { fatalError("not used") }
 
     /// WebKit only opens the keyboard after a tap in the page. The first field of a new note should be ready to type in,
-    /// so focus set by our own script counts as a tap. Does nothing if a future WebKit renames the method.
+    /// so focus set by our own script counts as a tap. Does nothing if a future WebKit renames or changes the method.
     private static var isPatched = false
     private static func letPagesOpenTheKeyboard() {
         guard !isPatched else { return }
         isPatched = true
         let selector = sel_getUid("_elementDidFocus:userIsInteracting:blurPreviousNode:activityStateChanges:userObject:")
         guard let content = NSClassFromString("WKContentView"), let method = class_getInstanceMethod(content, selector) else { return }
-        typealias Original = @convention(c) (AnyObject, Selector, UnsafeRawPointer, Bool, Bool, AnyObject, AnyObject?) -> Void
+        let kinds = (2..<method_getNumberOfArguments(method)).map { i in
+            let kind = method_copyArgumentType(method, i)
+            defer { free(kind) }
+            return kind.map { String(cString: $0) } ?? ""
+        }
+        guard kinds.count == 5, kinds[0].contains("^"), kinds[1] == "B", kinds[2] == "B", kinds[3].contains("ActivityState"), kinds[4] == "@" else { return }
+        // The fourth is a set of flags. As a plain number it goes through untouched.
+        typealias Original = @convention(c) (AnyObject, Selector, UnsafeRawPointer, Bool, Bool, UInt, AnyObject?) -> Void
         let original = unsafeBitCast(method_getImplementation(method), to: Original.self)
-        let patched: @convention(block) (AnyObject, UnsafeRawPointer, Bool, Bool, AnyObject, AnyObject?) -> Void = { me, info, byUser, blur, changes, object in
+        let patched: @convention(block) (AnyObject, UnsafeRawPointer, Bool, Bool, UInt, AnyObject?) -> Void = { me, info, byUser, blur, changes, object in
             let isEditor = (me as? UIView)?.superview?.superview is BareWebView
             original(me, selector, info, byUser || isEditor, blur, changes, object)
         }

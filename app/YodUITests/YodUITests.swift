@@ -123,6 +123,80 @@ final class YodUITests: XCTestCase {
         shot("editor-added")
     }
 
+    func testAddingMany() {
+        launch()
+        app.buttons["Add note"].tap()
+        wait(app.navigationBars["New note"])
+        app.navigationBars["New note"].buttons["More"].tap()
+        wait(app.buttons["Add many at once"])
+        app.buttons["Add many at once"].tap()
+        wait(app.navigationBars["Add many"])
+        let list = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        list.tap()
+        list.typeText("mesa - table\nsilla - chair\nventana - window")
+        wait(button("Add 3"))
+        shot("many")
+        app.buttons["Done"].firstMatch.tap()
+        sleep(1)
+        shot("many-list")
+        button("Add 3").tap()
+        wait(app.staticTexts["3 notes added"])
+        shot("many-added")
+    }
+
+    /// Needs the internet.
+    func testLookingUpAWord() {
+        launch()
+        app.buttons["Add note"].tap()
+        wait(app.navigationBars["New note"])
+        let front = app.webViews.textViews["Front"].exists ? app.webViews.textViews["Front"] : app.webViews.otherElements["Front"].firstMatch
+        wait(front)
+        front.tap()
+        app.typeText("ventana")
+        app.buttons["Look up"].tap()
+        wait(app.navigationBars["Look up"])
+        let add = app.cells.buttons["Add"].firstMatch
+        wait(add, 40)
+        sleep(4)
+        shot("lookup")
+        add.tap()
+        sleep(1)
+        shot("lookup-added")
+        app.swipeUp()
+        sleep(1)
+        shot("lookup-more")
+        app.navigationBars["Look up"].buttons["Done"].tap()
+        sleep(1)
+        shot("lookup-done")
+    }
+
+    func testHidingPartsOfAPicture() {
+        launch()
+        app.buttons["Add note"].tap()
+        wait(app.navigationBars["New note"])
+        app.buttons["Basic"].firstMatch.tap()
+        wait(app.buttons["Image Occlusion"])
+        app.buttons["Image Occlusion"].tap()
+        wait(app.buttons["Choose a picture"])
+        shot("occlusion-start")
+        app.buttons["Choose a picture"].tap()
+        let picture = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo,'")).firstMatch
+        wait(picture, 30)
+        sleep(1)
+        picture.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap() // the photo picker belongs to the system
+        wait(app.navigationBars["Hide parts of a picture"])
+        sleep(4)
+        let page = app.webViews.firstMatch
+        let corner = page.coordinate(withNormalizedOffset: .init(dx: 0.35, dy: 0.4))
+        corner.press(forDuration: 0.1, thenDragTo: page.coordinate(withNormalizedOffset: .init(dx: 0.6, dy: 0.5)))
+        sleep(1)
+        shot("occlusion-drawn")
+        app.navigationBars["Hide parts of a picture"].buttons["Save"].tap()
+        wait(app.staticTexts["Note added"])
+        sleep(1)
+        shot("occlusion-saved")
+    }
+
     func testBrowsing() {
         launch()
         app.tabBars.buttons["Browse"].tap()
@@ -157,6 +231,100 @@ final class YodUITests: XCTestCase {
         app.buttons["Done"].tap()
         wait(app.navigationBars["Study"])
         wait(app.staticTexts["Rivers"])
+    }
+
+    /// Needs the internet.
+    func testGettingADeck() {
+        launch()
+        app.tabBars.buttons["Discover"].tap()
+        let search = app.searchFields.firstMatch
+        wait(search)
+        search.tap()
+        search.typeText("quran\n")
+        sleep(1)
+        shot("get-search")
+        app.staticTexts["Quran memorisation by surah"].tap()
+        wait(app.buttons["Get"].firstMatch)
+        shot("get-deck")
+        app.buttons["Get"].firstMatch.tap()
+        wait(app.buttons["Add to my collection"], 90)
+        sleep(1)
+        shot("get-look-inside")
+        app.buttons["Add to my collection"].tap()
+        wait(button("Study "), 60)
+        shot("get-done")
+        button("Study ").tap()
+        wait(app.buttons["Show answer"])
+        sleep(1)
+        shot("get-studying")
+        app.buttons["Show answer"].tap()
+        sleep(1)
+        shot("get-answer")
+    }
+
+    func testGoingBackToABackup() {
+        launch()
+        openBackups()
+        app.buttons["Back up now"].tap()
+        wait(app.staticTexts["Backed up"])
+        app.navigationBars["Backups"].buttons.firstMatch.tap()
+        app.navigationBars["Settings"].buttons["Done"].tap()
+
+        let deck = app.staticTexts["Chemical elements"].firstMatch
+        wait(deck)
+        deck.press(forDuration: 1.1)
+        app.buttons["Delete"].firstMatch.tap()
+        wait(app.buttons["Delete deck"])
+        shot("backup-delete-deck")
+        app.buttons["Delete deck"].firstMatch.tap()
+        XCTAssert(deck.waitForNonExistence(timeout: 8))
+
+        openBackups()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS '2026' OR label CONTAINS '20'")).element(boundBy: 0).tap()
+        wait(app.buttons["Restore this backup"])
+        shot("backup-restore")
+        app.buttons["Restore this backup"].firstMatch.tap()
+        wait(app.staticTexts["Backup restored"], 30)
+        app.navigationBars["Backups"].buttons.firstMatch.tap()
+        app.navigationBars["Settings"].buttons["Done"].tap()
+        wait(deck)
+        shot("backup-restored")
+    }
+
+    private func openBackups() {
+        app.buttons["Settings"].tap()
+        wait(app.navigationBars["Settings"])
+        for _ in 0..<4 where !app.buttons["Backups"].isHittable { app.swipeUp(velocity: .slow) }
+        app.buttons["Backups"].tap()
+        wait(app.navigationBars["Backups"])
+    }
+
+    func testChangingACardsLook() {
+        launch()
+        app.buttons["Settings"].tap()
+        wait(app.navigationBars["Settings"])
+        for _ in 0..<4 where !app.buttons["Note types"].isHittable { app.swipeUp(velocity: .slow) }
+        app.buttons["Note types"].tap()
+        button("Word").tap()
+        wait(app.navigationBars["Word"])
+        shot("type")
+        app.buttons["Card 1"].tap()
+        sleep(2)
+        shot("type-front")
+        app.buttons["Back"].firstMatch.tap()
+        sleep(1)
+        shot("type-back")
+    }
+
+    func testStudyingMore() {
+        launch()
+        app.buttons["More"].tap()
+        app.buttons["New filtered deck"].tap()
+        sleep(1)
+        shot("filtered")
+        app.navigationBars.buttons["Create"].firstMatch.tap()
+        sleep(2)
+        shot("filtered-made")
     }
 
     func testLookingAhead() {

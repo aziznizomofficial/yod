@@ -111,7 +111,11 @@ final class NoteEditorModel {
 
     private var firstEmpty: Int { note.fields.firstIndex(of: "") ?? 0 }
 
+    /// Where meanings and sentences for this note went before.
+    @ObservationIgnored private var lookupFields: [String: Int] = [:]
+
     private func show(focus: Int?) async {
+        lookupFields = [:]
         // Names with spaces or accents are stored plainly in the note, but a web page needs them escaped.
         let html = note.fields
         let escaped = (try? await app.engine.perform { engine in try html.map { try engine.encodeIriPaths(.init($0)).val } }) ?? html
@@ -177,7 +181,8 @@ final class NoteEditorModel {
             note = fresh
             type = new
             UserDefaults.standard.set(id, forKey: "lastNotetype")
-            await show(focus: firstEmpty)
+            await show(focus: isOcclusion ? nil : firstEmpty)
+            if isOcclusion { page.blur() }
             scheduleCheck()
         } catch { app.show(error) }
     }
@@ -320,6 +325,26 @@ final class NoteEditorModel {
         scheduleCheck()
     }
 
+    // MARK: Looking words up
+
+    /// What the dictionary says belongs beside the word, not into it: a field that is still empty, and from then on
+    /// new lines in the same one.
+    func add(_ found: LookupView.Insertion) async {
+        let word = note.fields.firstIndex { !$0.isEmpty } ?? 0
+        func place(_ kind: String, named names: Regex<Substring>? = nil) -> Int {
+            let gaps = note.fields.indices.filter { $0 > word && note.fields[$0].isEmpty }
+            let fitting = names.flatMap { names in gaps.first { type.fields[$0].name.firstMatch(of: names) != nil } }
+            let place = lookupFields[kind] ?? fitting ?? gaps.first ?? note.fields.lastIndex { !$0.isEmpty } ?? word
+            lookupFields[kind] = place
+            return place
+        }
+        switch found {
+        case .meaning(let text): page.append(text.htmlEscaped, to: place("meaning"))
+        case .sentence(let text): page.append(text.htmlEscaped, to: place("sentence", named: #/(?i)example|sentence|misol|gap/#))
+        case .audio(let file): if let html = await store(file) { page.append(html, to: word) }
+        }
+    }
+
     // MARK: Media
 
     func insertImage(_ data: Data, type: UTType? = nil, into index: Int? = nil) async {
@@ -332,13 +357,20 @@ final class NoteEditorModel {
 
     func insert(_ file: MediaMaker.File, into index: Int? = nil) async {
         let index = index ?? page.focused ?? 0
+        if let html = await store(file) { page.insert(html, into: index) }
+    }
+
+    /// Put a file into the collection. The result is what a field needs to show or play it.
+    private func store(_ file: MediaMaker.File) async -> String? {
         do {
-            let (name, html) = try await app.engine.perform { engine in
+            return try await app.engine.perform { engine in
                 let name = try engine.addMedia(file.data, name: file.name)
-                return (name, try engine.encodeIriPaths(.init(file.isImage ? "<img src=\"\(name)\">" : "[sound:\(name)]")).val)
+                return file.isImage ? try engine.encodeIriPaths(.init("<img src=\"\(name)\">")).val : "[sound:\(name)]"
             }
-            page.insert(file.isImage ? html : "[sound:\(name)]", into: index)
-        } catch { app.show(error) }
+        } catch {
+            app.show(error)
+            return nil
+        }
     }
 
     /// Pictures pasted from a web page are copied into the collection, so the card also works offline.

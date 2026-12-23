@@ -20,7 +20,13 @@
    "MATH150.apkg": "MATH150",
    "trig%20functions.apkg": "Trigonometric functions",
    "zzOld%20decks__CS201.apkg": "CS201 (older set)",
-   "zzOld%20decks__CS234.apkg": "CS234 (older set)"
+   "zzOld%20decks__CS234.apkg": "CS234 (older set)",
+   "zzOld%20decks__CS240%20summer.apkg": "CS240, summer (older)",
+   "zzOld%20decks__CS286.apkg": "CS286 (older)",
+   "zzOld%20decks__CS286__CMIS108%209-7-2018.apkg": "CS286 and CMIS108, September 2018",
+   "zzOld%20decks__CS286__CMIS108.apkg": "CS286 and CMIS108 (older)",
+   "zzOld%20decks__CS301.apkg": "CS301 (older)",
+   "zzOld%20decks__iOS_Swift.apkg": "iOS and Swift (older)"
   }
  },
  "0xzerolight/inceput": {
@@ -425,7 +431,8 @@
    "Ahlan_wa_Sahlan_second_edition.apkg": "Ahlan wa Sahlan, 2nd edition",
    "Mastering.Arabic.1.apkg": "Mastering Arabic 1",
    "Programming.-.basic.apkg": "Programming basics",
-   "Programming.-.general.apkg": "General programming"
+   "Programming.-.general.apkg": "General programming",
+   "DevOps.apkg": "DevOps"
   }
  },
  "bonorca/the-only-french-deck": {
@@ -491,7 +498,13 @@
    "wordfront-en-zh-CN.apkg": "English words, Chinese meanings",
    "wordfront-es-de.apkg": "Spanish words, German meanings",
    "wordfront-es-en.apkg": "Spanish words, English meanings",
-   "wordfront-es-es.apkg": "Spanish words, Spanish meanings"
+   "wordfront-es-es.apkg": "Spanish words, Spanish meanings",
+   "wordfront-es-fr.apkg": "Spanish words, French meanings",
+   "wordfront-es-zh-CN.apkg": "Spanish words, Chinese meanings",
+   "wordfront-fr-de.apkg": "French words, German meanings",
+   "wordfront-fr-en.apkg": "French words, English meanings",
+   "wordfront-fr-es.apkg": "French words, Spanish meanings",
+   "wordfront-fr-fr.apkg": "French words, French meanings"
   }
  },
  "carrabre/japanese-tea-kanji-anki": {
@@ -665,7 +678,14 @@
    "Board%20Colours.apkg": "Board colours",
    "Computers.apkg": "Computing",
    "Found%20Online%201.apkg": "Collected online, part 1",
-   "International%20Code%20of%20Signals%20%28ICS%29.apkg": "International Code of Signals"
+   "International%20Code%20of%20Signals%20%28ICS%29.apkg": "International Code of Signals",
+   "American%20Sign%20Language/Alphabet.apkg": "American Sign Language, alphabet",
+   "British%20Sign%20Language%20%28BSL%29/Alphabet.apkg": "British Sign Language, alphabet",
+   "American%20Sign%20Language/Numbers.apkg": "American Sign Language, numbers",
+   "British%20Sign%20Language%20%28BSL%29/Numbers.apkg": "British Sign Language, numbers",
+   "Global.apkg": "World facts",
+   "My%20Old%20Junior%20Certificate%20Quizlet%20Notes.apkg": "Junior Certificate notes",
+   "Standard%20Galactic%20%28Minecraft%20Enchanting%20Table%29.apkg": "Standard Galactic (Minecraft)"
   }
  },
  "CY83R-3X71NC710N/Anki-Deck-Creator": {
@@ -1296,7 +1316,11 @@
    "MDB1-WS-25-26-en.apkg": "MDB1, winter 2025/26 (English)",
    "MDB2-WS-25-26-en.apkg": "MDB2, winter 2025/26 (English)",
    "MDB3-SS-25-de.apkg": "MDB3, summer 2025 (German)",
-   "MDB3-SS-25-en.apkg": "MDB3, summer 2025 (English)"
+   "MDB3-SS-25-en.apkg": "MDB3, summer 2025 (English)",
+   "MDB5-SS-25-de.apkg": "MDB5, summer 2025 (German)",
+   "MDB5-SS-25-en.apkg": "MDB5, summer 2025 (English)",
+   "MDB6-SS-25-de.apkg": "MDB6, summer 2025 (German)",
+   "MDB6-SS-25-en.apkg": "MDB6, summer 2025 (English)"
   }
  },
  "jasonhaak/wi-uni-muenster-flashcards": {
@@ -1529,7 +1553,17 @@
    "fran%C3%A7ais.apkg": "French and literature",
    "info.apkg": "Computer science",
    "maths.apkg": "Mathematics",
-   "physique.apkg": "Physics"
+   "physique.apkg": "Physics",
+   "1e-annee/info.apkg": "Computer science, year 1",
+   "2e-annee/info.apkg": "Computer science, year 2",
+   "1e-annee/maths.apkg": "Mathematics, year 1",
+   "2e-annee/maths.apkg": "Mathematics, year 2",
+   "1e-annee/physique.apkg": "Physics, year 1",
+   "2e-annee/physique.apkg": "Physics, year 2",
+   "1e-annee/chimie.apkg": "Chemistry, year 1",
+   "2e-annee/chimie.apkg": "Chemistry, year 2",
+   "1e-annee/français.apkg": "French and literature, year 1",
+   "2e-annee/français.apkg": "French and literature, year 2"
   }
  },
  "lee-thomp/gothic-introduction-anki-decks": {
@@ -1718,17 +1752,43 @@
    "all_essays_hanji_front.apkg": "All essays (characters)",
    "khah-tah-chhia_hanji_front.apkg": "Bicycle essay (characters)",
    "khah-tah-chhia_vocab_hanji_front.apkg": "Bicycle essay words (characters)",
-   "maryknoll_book1_all_hanji_front.apkg": "Maryknoll book 1, all (characters)",
-   "maryknoll_book1_all_poj_front.apkg": "Maryknoll book 1, all (romanised)",
-   "maryknoll_book1_lesson10_vocab_hanji_front.apkg": "Maryknoll 1, lesson 10 (characters)",
-   "maryknoll_book1_lesson10_vocab_poj_front.apkg": "Maryknoll 1, lesson 10 (romanised)",
-   "maryknoll_book1_lesson11_vocab_hanji_front.apkg": "Maryknoll 1, lesson 11 (characters)",
-   "maryknoll_book1_lesson11_vocab_poj_front.apkg": "Maryknoll 1, lesson 11 (romanised)",
-   "maryknoll_book1_lesson12_vocab_hanji_front.apkg": "Maryknoll 1, lesson 12 (characters)",
-   "maryknoll_book1_lesson12_vocab_poj_front.apkg": "Maryknoll 1, lesson 12 (romanised)",
-   "maryknoll_book1_lesson13_vocab_hanji_front.apkg": "Maryknoll 1, lesson 13 (characters)",
-   "maryknoll_book1_lesson13_vocab_poj_front.apkg": "Maryknoll 1, lesson 13 (romanised)",
-   "maryknoll_book1_lesson1_vocab_hanji_front.apkg": "Maryknoll 1, lesson 1 (characters)"
+   "maryknoll_book1_all_hanji_front.apkg": "Maryknoll book 1, all lessons (characters)",
+   "maryknoll_book1_all_poj_front.apkg": "Maryknoll book 1, all lessons (romanised)",
+   "maryknoll_book1_lesson10_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 10 (characters)",
+   "maryknoll_book1_lesson10_vocab_poj_front.apkg": "Maryknoll book 1, lesson 10 (romanised)",
+   "maryknoll_book1_lesson11_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 11 (characters)",
+   "maryknoll_book1_lesson11_vocab_poj_front.apkg": "Maryknoll book 1, lesson 11 (romanised)",
+   "maryknoll_book1_lesson12_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 12 (characters)",
+   "maryknoll_book1_lesson12_vocab_poj_front.apkg": "Maryknoll book 1, lesson 12 (romanised)",
+   "maryknoll_book1_lesson13_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 13 (characters)",
+   "maryknoll_book1_lesson13_vocab_poj_front.apkg": "Maryknoll book 1, lesson 13 (romanised)",
+   "maryknoll_book1_lesson1_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 1 (characters)",
+   "maryknoll_book1_lesson1_vocab_poj_front.apkg": "Maryknoll book 1, lesson 1 (romanised)",
+   "maryknoll_book1_lesson2_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 2 (characters)",
+   "maryknoll_book1_lesson2_vocab_poj_front.apkg": "Maryknoll book 1, lesson 2 (romanised)",
+   "maryknoll_book1_lesson3_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 3 (characters)",
+   "maryknoll_book1_lesson3_vocab_poj_front.apkg": "Maryknoll book 1, lesson 3 (romanised)",
+   "maryknoll_book1_lesson4_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 4 (characters)",
+   "maryknoll_book1_lesson4_vocab_poj_front.apkg": "Maryknoll book 1, lesson 4 (romanised)",
+   "maryknoll_book1_lesson5_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 5 (characters)",
+   "maryknoll_book1_lesson5_vocab_poj_front.apkg": "Maryknoll book 1, lesson 5 (romanised)",
+   "maryknoll_book1_lesson6_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 6 (characters)",
+   "maryknoll_book1_lesson6_vocab_poj_front.apkg": "Maryknoll book 1, lesson 6 (romanised)",
+   "maryknoll_book1_lesson7_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 7 (characters)",
+   "maryknoll_book1_lesson7_vocab_poj_front.apkg": "Maryknoll book 1, lesson 7 (romanised)",
+   "maryknoll_book1_lesson8_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 8 (characters)",
+   "maryknoll_book1_lesson8_vocab_poj_front.apkg": "Maryknoll book 1, lesson 8 (romanised)",
+   "maryknoll_book1_lesson9_vocab_hanji_front.apkg": "Maryknoll book 1, lesson 9 (characters)",
+   "maryknoll_book1_lesson9_vocab_poj_front.apkg": "Maryknoll book 1, lesson 9 (romanised)",
+   "maryknoll_book2_all_hanji_front.apkg": "Maryknoll book 2, all lessons (characters)",
+   "maryknoll_book2_all_poj_front.apkg": "Maryknoll book 2, all lessons (romanised)",
+   "maryknoll_book2_lesson14_vocab_hanji_front.apkg": "Maryknoll book 2, lesson 14 (characters)",
+   "maryknoll_book2_lesson14_vocab_poj_front.apkg": "Maryknoll book 2, lesson 14 (romanised)",
+   "maryknoll_book2_lesson15_vocab_hanji_front.apkg": "Maryknoll book 2, lesson 15 (characters)",
+   "maryknoll_book2_lesson15_vocab_poj_front.apkg": "Maryknoll book 2, lesson 15 (romanised)",
+   "maryknoll_book2_lesson16_vocab_hanji_front.apkg": "Maryknoll book 2, lesson 16 (characters)",
+   "maryknoll_book2_lesson16_vocab_poj_front.apkg": "Maryknoll book 2, lesson 16 (romanised)",
+   "maryknoll_book2_lesson17_vocab_hanji_front.apkg": "Maryknoll book 2, lesson 17 (characters)"
   }
  },
  "mgonzalezo/NCA-AIIO-Preparation": {
@@ -1884,7 +1944,25 @@
    "Fundamentos%20de%20Redes.apkg": "Network fundamentals",
    "Geometr%C3%ADa%203.apkg": "Geometry 3",
    "Geometr%C3%ADa%20Global%20de%20Curvas%20y%20Superficies.apkg": "Global geometry of curves",
-   "Inferencia%20Estad%C3%ADstica.apkg": "Statistical inference"
+   "Inferencia%20Estad%C3%ADstica.apkg": "Statistical inference",
+   "Ingenier%C3%ADa%20de%20Servidores.apkg": "Server engineering",
+   "Modelos%20de%20Computaci%C3%B3n%20Avanzados.apkg": "Advanced models of computation",
+   "Modelos%20de%20Computaci%C3%B3n.apkg": "Models of computation",
+   "Modelos%20Matem%C3%A1ticos%201.apkg": "Mathematical models 1",
+   "Modelos%20Matem%C3%A1ticos%202.apkg": "Mathematical models 2",
+   "M%C3%A9todos%20Num%C3%A9ricos%202.apkg": "Numerical methods 2",
+   "Probabilidad.apkg": "Probability",
+   "Procesadores%20de%20Lenguajes.apkg": "Language processors",
+   "Sistemas%20Concurrentes.apkg": "Concurrent systems",
+   "Topolog%C3%ADa%201.apkg": "Topology 1",
+   "Topolog%C3%ADa%202.apkg": "Topology 2",
+   "T%C3%A9cnicas%20de%20los%20Sistemas%20Inteligentes.apkg": "Intelligent systems",
+   "Variable%20Compleja%201.apkg": "Complex analysis 1",
+   "Variable%20Compleja%202.apkg": "Complex analysis 2",
+   "%C3%81lgebra%201.apkg": "Algebra 1",
+   "%C3%81lgebra%202.apkg": "Algebra 2",
+   "%C3%81lgebra%203.apkg": "Algebra 3",
+   "%C3%81lgebra%20Conmutativa%20Computacional.apkg": "Computational commutative algebra"
   }
  },
  "mxggle/anki-jlpt-n1-grammar-example-sentences": {
@@ -2107,7 +2185,19 @@
   "category": "Maths & science",
   "languages": [
    "German"
-  ]
+  ],
+  "files": {
+   "An1I/deck.apkg": "Analysis 1",
+   "An2I/deck.apkg": "Analysis 2",
+   "AutoSpr/deck.apkg": "Automata and languages",
+   "CN1/deck.apkg": "Computer networks 1",
+   "CN2/deck.apkg": "Computer networks 2",
+   "CySec/deck.apkg": "Cyber security",
+   "DMI/deck.apkg": "Discrete mathematics",
+   "Dbs1/deck.apkg": "Databases 1",
+   "DigCod/deck.apkg": "Digital coding",
+   "FP/deck.apkg": "Functional programming"
+  }
  },
  "OmOstarter/anki-card-maker": {
   "skip": true
@@ -2548,15 +2638,41 @@
    "ordkort-norsk-ar-body.apkg": "Body",
    "ordkort-norsk-ar-city.apkg": "City",
    "ordkort-norsk-ar-clothes.apkg": "Clothes",
-   "ordkort-norsk-ar-colors.apkg": "Colors",
+   "ordkort-norsk-ar-colors.apkg": "Colours",
    "ordkort-norsk-ar-cooking.apkg": "Cooking",
    "ordkort-norsk-ar-core.apkg": "Core words",
    "ordkort-norsk-ar-culture.apkg": "Culture",
-   "ordkort-norsk-ar-doctor.apkg": "Doctor",
+   "ordkort-norsk-ar-doctor.apkg": "At the doctor",
    "ordkort-norsk-ar-family.apkg": "Family",
    "ordkort-norsk-ar-feelings.apkg": "Feelings",
    "ordkort-norsk-ar-food.apkg": "Food",
-   "ordkort-norsk-ar-greetings.apkg": "Greetings"
+   "ordkort-norsk-ar-greetings.apkg": "Greetings",
+   "ordkort-norsk-ar-hobby.apkg": "Hobbies",
+   "ordkort-norsk-ar-home.apkg": "Home",
+   "ordkort-norsk-ar-nature.apkg": "Nature",
+   "ordkort-norsk-ar-numbers.apkg": "Numbers",
+   "ordkort-norsk-ar-official.apkg": "Official matters",
+   "ordkort-norsk-ar-phrases.apkg": "Phrases",
+   "ordkort-norsk-ar-preps.apkg": "Prepositions",
+   "ordkort-norsk-ar-questions.apkg": "Questions",
+   "ordkort-norsk-ar-shopping.apkg": "Shopping",
+   "ordkort-norsk-ar-study.apkg": "Study",
+   "ordkort-norsk-ar-tech.apkg": "Technology",
+   "ordkort-norsk-ar-time.apkg": "Time",
+   "ordkort-norsk-ar-travel.apkg": "Travel",
+   "ordkort-norsk-ar-verbs.apkg": "Verbs",
+   "ordkort-norsk-ar-work.apkg": "Work",
+   "ordkort-norsk-ar.apkg": "All topics",
+   "ordkort-norsk-en-adjectives.apkg": "Adjectives (English)",
+   "ordkort-norsk-en-animals.apkg": "Animals (English)",
+   "ordkort-norsk-en-body.apkg": "Body (English)",
+   "ordkort-norsk-en-city.apkg": "City (English)",
+   "ordkort-norsk-en-clothes.apkg": "Clothes (English)",
+   "ordkort-norsk-en-colors.apkg": "Colours (English)",
+   "ordkort-norsk-en-cooking.apkg": "Cooking (English)",
+   "ordkort-norsk-en-core.apkg": "Core words (English)",
+   "ordkort-norsk-en-culture.apkg": "Culture (English)",
+   "ordkort-norsk-en-doctor.apkg": "At the doctor (English)"
   }
  },
  "Sirush/Jiten": {
@@ -3146,7 +3262,13 @@
    "Frans__Unit%C3%A9%2011%20-%20Qui%20est%20qui_.apkg": "French unit 11",
    "Frans__Unit%C3%A9%2012%20-%20Il%20est%20quelle%20heure_.apkg": "French unit 12",
    "Frans__Unit%C3%A9%2013%20-%20Tu%20as%20quel%20%C3%A2ge_.apkg": "French unit 13",
-   "Frans__Unit%C3%A9%2014%20-%20Qu%27est-ce%20que%20tu%20aimes%20porter_.apkg": "French unit 14"
+   "Frans__Unit%C3%A9%2014%20-%20Qu%27est-ce%20que%20tu%20aimes%20porter_.apkg": "French unit 14",
+   "Frans__Unit%C3%A9%2015%20-%20Il%20a%20les%20cheveux%20noirs%21.apkg": "French unit 15",
+   "Frans__Unit%C3%A9%2016%20-%20Quelle%20est%20ton%20adresse_.apkg": "French unit 16",
+   "Frans__Unit%C3%A9%2017%20-%20%C3%80%20pied%2C%20%C3%A0%20v%C3%A9lo%2C%20en%20tram%20....apkg": "French unit 17",
+   "Frans__Unit%C3%A9%2018%20-%20Voici%20votre%20maison%20de%20vacances%21.apkg": "French unit 18",
+   "Frans__Unit%C3%A9%2019%20-%20Qu%E2%80%99est-ce%20que%20tu%20aimes%20faire_.apkg": "French unit 19",
+   "Frans__Unit%C3%A9%2020%20-%20Je%20m%E2%80%99appelle%20Fanny%21.apkg": "French unit 20"
   }
  },
  "Vishal3698/gh-600-study-guide": {
@@ -3296,7 +3418,31 @@
    "sourate_10_%D9%8A%D9%88%D9%86%D8%B3.apkg": "Surah 10: Yunus",
    "sourate_110_%D8%A7%D9%84%D9%86%D8%B5%D8%B1.apkg": "Surah 110: An-Nasr",
    "sourate_111_%D8%A7%D9%84%D9%85%D8%B3%D8%AF.apkg": "Surah 111: Al-Masad",
-   "sourate_112_%D8%A7%D9%84%D8%A5%D8%AE%D9%84%D8%A7%D8%B5.apkg": "Surah 112: Al-Ikhlas"
+   "sourate_112_%D8%A7%D9%84%D8%A5%D8%AE%D9%84%D8%A7%D8%B5.apkg": "Surah 112: Al-Ikhlas",
+   "sourate_11_%D9%87%D9%88%D8%AF.apkg": "Surah 11: Hud",
+   "sourate_12_%D9%8A%D9%88%D8%B3%D9%81.apkg": "Surah 12: Yusuf",
+   "sourate_13_%D8%A7%D9%84%D8%B1%D8%B9%D8%AF.apkg": "Surah 13: Ar-Rad",
+   "sourate_14_%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85.apkg": "Surah 14: Ibrahim",
+   "sourate_15_%D8%A7%D9%84%D8%AD%D8%AC%D8%B1.apkg": "Surah 15: Al-Hijr",
+   "sourate_16_%D8%A7%D9%84%D9%86%D8%AD%D9%84.apkg": "Surah 16: An-Nahl",
+   "sourate_17_%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1.apkg": "Surah 17: Al-Isra",
+   "sourate_18_%D8%A7%D9%84%D9%83%D9%87%D9%81.apkg": "Surah 18: Al-Kahf",
+   "sourate_19_%D9%85%D8%B1%D9%8A%D9%85.apkg": "Surah 19: Maryam",
+   "sourate_1_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9.apkg": "Surah 1: Al-Fatihah",
+   "sourate_20_%D8%B7%D9%87.apkg": "Surah 20: Ta-Ha",
+   "sourate_21_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1.apkg": "Surah 21: Al-Anbiya",
+   "sourate_22_%D8%A7%D9%84%D8%AD%D8%AC.apkg": "Surah 22: Al-Hajj",
+   "sourate_23_%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.apkg": "Surah 23: Al-Muminun",
+   "sourate_24_%D8%A7%D9%84%D9%86%D9%88%D8%B1.apkg": "Surah 24: An-Nur",
+   "sourate_25_%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86.apkg": "Surah 25: Al-Furqan",
+   "sourate_26_%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D8%A1.apkg": "Surah 26: Ash-Shuara",
+   "sourate_27_%D8%A7%D9%84%D9%86%D9%85%D9%84.apkg": "Surah 27: An-Naml",
+   "sourate_28_%D8%A7%D9%84%D9%82%D8%B5%D8%B5.apkg": "Surah 28: Al-Qasas",
+   "sourate_29_%D8%A7%D9%84%D8%B9%D9%86%D9%83%D8%A8%D9%88%D8%AA.apkg": "Surah 29: Al-Ankabut",
+   "sourate_2_%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9.apkg": "Surah 2: Al-Baqarah",
+   "sourate_30_%D8%A7%D9%84%D8%B1%D9%88%D9%85.apkg": "Surah 30: Ar-Rum",
+   "sourate_31_%D9%84%D9%82%D9%85%D8%A7%D9%86.apkg": "Surah 31: Luqman",
+   "sourate_32_%D8%A7%D9%84%D8%B3%D8%AC%D8%AF%D8%A9.apkg": "Surah 32: As-Sajdah"
   }
  },
  "xiety/AnkiPoetry": {
@@ -3359,7 +3505,29 @@
    "english-vocabulary-he.apkg": "English vocabulary for Hebrew",
    "gat-prep-ar.apkg": "GAT exam prep (Arabic)",
    "history-dates-figures-de.apkg": "History dates and people (German)",
-   "history-dates-figures-en.apkg": "History dates and people"
+   "history-dates-figures-en.apkg": "History dates and people",
+   "history-dates-figures-es.apkg": "History dates and people (Spanish)",
+   "history-dates-figures-fr.apkg": "History dates and people (French)",
+   "history-dates-figures-he.apkg": "History dates and people (Hebrew)",
+   "it-core-vocabulary-it.apkg": "Italian core vocabulary",
+   "it-orthography-rules-it.apkg": "Italian spelling rules",
+   "ko-core-vocabulary-ko.apkg": "Korean core vocabulary",
+   "ko-orthography-rules-ko.apkg": "Korean spelling rules",
+   "math-definitions-de.apkg": "Maths definitions (German)",
+   "math-definitions-en.apkg": "Maths definitions",
+   "math-definitions-es.apkg": "Maths definitions (Spanish)",
+   "math-definitions-fr.apkg": "Maths definitions (French)",
+   "math-definitions-he.apkg": "Maths definitions (Hebrew)",
+   "neuroanatomy-terms-he.apkg": "Neuroanatomy terms (Hebrew)",
+   "psychometric-prep-he.apkg": "Psychometric exam prep (Hebrew)",
+   "pt-core-vocabulary-pt.apkg": "Portuguese core vocabulary",
+   "pt-orthography-rules-pt.apkg": "Portuguese spelling rules",
+   "ru-core-vocabulary-ru.apkg": "Russian core vocabulary",
+   "science-terms-de.apkg": "Science terms (German)",
+   "science-terms-en.apkg": "Science terms",
+   "science-terms-es.apkg": "Science terms (Spanish)",
+   "science-terms-fr.apkg": "Science terms (French)",
+   "science-terms-he.apkg": "Science terms (Hebrew)"
   }
  },
  "ystkc/Anki-Cereanilla": {

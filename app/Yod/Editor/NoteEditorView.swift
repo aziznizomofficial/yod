@@ -24,7 +24,6 @@ struct NoteEditorView: View {
                 Color(.systemGroupedBackground).ignoresSafeArea()
             }
         }
-        .modifier(ToastHost())
         .task {
             if model == nil { model = NoteEditorModel(app: app, mode: mode) }
             await model?.load(night: scheme == .dark)
@@ -162,9 +161,12 @@ private struct EditorScreen: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             if model.isAdding {
-                Button("Add") { Task { if await model.add() { addedCount += 1; app.toast = Toast(text: "Note added", canUndo: true) } } }
-                    .buttonStyle(.glassProminent)
-                    .disabled(!model.hasContent || model.isSaving || model.isOcclusion)
+                let isReady = model.hasContent && !model.isSaving && !model.isOcclusion
+                Button { Task { if await model.add() { addedCount += 1; app.toast = Toast(text: "Note added", canUndo: true) } } } label: {
+                    Text("Add").foregroundStyle(isReady ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary)) // in a bar the system picks black on violet
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(!isReady)
             } else {
                 Button("Save", systemImage: "checkmark", action: save).disabled(model.isSaving)
             }
@@ -205,12 +207,7 @@ private struct EditorScreen: View {
         case .recorder: RecorderView { file in Task { await model.insert(file) } }
         case .drawing: DrawingView { data in Task { await model.insertImage(data, type: .png) } }
         case .speech(let text): SpeechView(text: text) { file in Task { await model.insert(file) } }
-        case .lookup(let text): LookupView(query: text) { insertion in
-            switch insertion {
-            case .text(let text): model.page.insert(text.htmlEscaped)
-            case .audio(let file): Task { await model.insert(file) }
-            }
-        }
+        case .lookup(let text): LookupView(query: text) { found in Task { await model.add(found) } }
         case .occlusion(let mode): OcclusionView(mode: mode, deck: model.deck) {
             onSaved()
             if case .edit = mode { dismiss() } else { addedCount += 1 }
@@ -243,7 +240,9 @@ private struct EditorScreen: View {
             case .recorder: sheet = .recorder
             case .drawing: sheet = .drawing
             case .speech: sheet = .speech(await model.page.text())
-            case .lookup: sheet = .lookup(await model.page.text())
+            case .lookup:
+                sheet = .lookup(await model.page.word())
+                model.page.blur()
             }
         }
     }

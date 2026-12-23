@@ -62,7 +62,6 @@ struct SettingsView: View {
                 }
             }
         }
-        .modifier(ToastHost())
         .task {
             anki = try? await app.engine.perform { try $0.getPreferences() }
             saved = anki

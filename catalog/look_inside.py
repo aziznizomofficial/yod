@@ -112,7 +112,7 @@ def main():
         words = curated.get(deck["id"], {})
         if words.get("skip"):
             continue
-        files = []
+        files, seen = [], set()
         for f in deck["files"]:
             inside = known.get(f["url"])
             if inside and ("error" in inside or inside["cards"] < FEWEST_CARDS):
@@ -121,10 +121,15 @@ def main():
             if inside:
                 sample = [[tidy(side) for side in card] for card in inside["sample"]]
                 f |= {"notes": inside["notes"], "cards": inside["cards"], "sample": [card for card in sample if all(card)]}
-            f["title"] = words.get("files", {}).get(f["url"].split("/")[-1], f["title"])
-            files.append(f)
+            names, path = words.get("files", {}), f["url"].split("/")
+            f["title"] = names.get("/".join(path[-2:])) or names.get(path[-1]) or f["title"]  # the folder tells namesakes apart
+            if (f["title"], f["size"]) not in seen:  # some repositories hold the same file twice
+                files.append(f)
+            seen.add((f["title"], f["size"]))
         if not files:
             continue
+        if not any("/releases/" in f["url"] for f in files):  # those are in the order of their downloads
+            files.sort(key=lambda f: [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", f["title"])])
         text = " ".join(" ".join(s) for f in files for s in f.get("sample", []))
         for category, language, letters in SCRIPTS:
             if len(re.findall(letters, text)) > 12:

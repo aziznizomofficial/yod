@@ -137,6 +137,14 @@ final class AudioPlayer: NSObject {
         return recognizer.dominantLanguage?.rawValue ?? AVSpeechSynthesisVoice.currentLanguageCode()
     }
 
+    /// English names of the languages this word may be from, likeliest first.
+    static func likelyLanguages(of word: String) -> [String] {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(word)
+        let codes = [language(of: word)] + recognizer.languageHypotheses(withMaximum: 4).sorted { $0.value > $1.value }.map(\.key.rawValue)
+        return codes.compactMap { Locale(identifier: "en").localizedString(forLanguageCode: $0) }
+    }
+
     static func canRead(_ text: String) -> Bool {
         text.split(separator: "\n").contains { Voices.shared.best(for: language(of: String($0))) != nil }
     }

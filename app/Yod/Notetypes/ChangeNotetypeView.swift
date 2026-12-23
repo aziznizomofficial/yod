@@ -49,7 +49,6 @@ struct ChangeNotetypeView: View {
             .confirmationDialog("The next sync will replace the whole collection on AnkiWeb with this one. Changes made on other devices since the last sync would be lost.",
                                 isPresented: $confirms, titleVisibility: .visible) { Button("Change anyway") { change() } }
         }
-        .modifier(ToastHost())
         .task {
             types = (try? await app.engine.perform { try $0.getNotetypeNames().entries }) ?? []
             target = from

@@ -135,7 +135,7 @@ struct DiscoverView: View {
             Button { openAnkiWeb(search) } label: { Label("Search AnkiWeb for “\(search)”", systemImage: "globe") }
         }
         let hits = hits
-        Section(hits.isEmpty ? "" : "\(hits.count) open decks") { ForEach(hits) { EntryRow(entry: $0) } }
+        Section(hits.isEmpty ? "" : hits.count == 1 ? "1 open deck" : "\(hits.count) open decks") { ForEach(hits) { EntryRow(entry: $0) } }
     }
 }
 

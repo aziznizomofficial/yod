@@ -41,7 +41,6 @@ struct FilteredDeckView: View {
                 }
             }
         }
-        .modifier(ToastHost())
         .task {
             let deck = deck
             do { (draft, orders) = try await app.engine.perform { (try $0.getOrCreateFilteredDeck(.init(deck)), try $0.filteredDeckOrderLabels().vals.map(\.strippingIsolates)) } }

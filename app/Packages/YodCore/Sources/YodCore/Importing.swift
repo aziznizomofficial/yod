@@ -83,6 +83,8 @@ public final class DeckSample: Sendable {
 /// How an import went, in numbers and with the notes it touched.
 public struct ImportSummary: Sendable, Equatable {
     public var added: [Int64] = []
+    /// How many cards the new notes brought.
+    public var cards = 0
     public var updated: [Int64] = []
     /// Already there, so nothing changed.
     public var same = 0
@@ -111,7 +113,7 @@ extension Engine {
         var request = Anki_ImportExport_ImportAnkiPackageRequest()
         request.packagePath = file.path(percentEncoded: false)
         request.options = options
-        return try summary(importAnkiPackage(request))
+        return try counting { try importAnkiPackage(request) }
     }
 
     public func importText(_ file: URL, _ metadata: Anki_ImportExport_CsvMetadata) throws -> ImportSummary {
@@ -119,11 +121,13 @@ extension Engine {
         request.path = file.path(percentEncoded: false)
         request.metadata = metadata
         request.metadata.preview = []
-        return try summary(importCsv(request))
+        return try counting { try importCsv(request) }
     }
 
-    private func summary(_ response: Anki_ImportExport_ImportResponse) throws -> ImportSummary {
-        var summary = ImportSummary(response.log)
+    private func counting(_ run: () throws -> Anki_ImportExport_ImportResponse) throws -> ImportSummary {
+        let before = try searchCards("").count
+        var summary = try ImportSummary(run().log)
+        summary.cards = try searchCards("").count - before
         summary.deck = try? topDeck(ofNotes: summary.touched)
         return summary
     }

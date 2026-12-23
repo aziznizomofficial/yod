@@ -1,14 +1,6 @@
 import SwiftUI
 import YodCore
 
-struct Toast: Identifiable, Equatable {
-    var id = UUID()
-    var text: String
-    var symbol = "checkmark.circle.fill"
-    var canUndo = false
-    var isError = false
-}
-
 /// The one open collection and everything the screens share about it.
 @Observable
 final class AppModel {

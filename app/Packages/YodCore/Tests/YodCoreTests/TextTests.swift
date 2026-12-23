@@ -74,4 +74,24 @@ import Testing
         let json = #"{"data":[{"id":1,"text":"الكتاب علمي.","translations":[{"text":"The book is scientific."}]},{"id":2,"text":"x","translations":[]}]}"#
         #expect(try Lookup.parseSentences(Data(json.utf8)) == [.init(id: 1, text: "الكتاب علمي.", translation: "The book is scientific.")])
     }
+
+    @Test func likelyLanguagesComeFirst() {
+        let found = ["Asturian", "Spanish", "Chavacano", "Italian", "Spanish"]
+        #expect(Lookup.order(found, likely: []) == ["Spanish", "Italian", "Asturian", "Chavacano"])
+        #expect(Lookup.order(found, likely: ["Catalan", "Italian"]) == ["Italian", "Spanish", "Asturian", "Chavacano"])
+    }
+
+    @Test func meaningsKeepTheDictionarysOrder() throws {
+        let json = #"{"es":[{"partOfSpeech":"Verb","language":"Spanish","definitions":[{"definition":"to go"}]},{"partOfSpeech":"Noun","language":"Spanish","definitions":[{"definition":"way"},{"definition":""}]}]}"#
+        #expect(try Lookup.parseMeanings(Data(json.utf8)).map(\.texts) == [["to go"], ["way"]])
+    }
+
+    @Test func translationsComeInTheReadersLanguages() {
+        #expect(["Spanish", "Arabic", "Uzbek", "English", "Klingonese"].map(Lookup.code) == ["spa", "ara", "uzb", "eng", nil])
+        #expect(Lookup.targets(from: "eng", preferred: ["en-GB", "uz-UZ"], region: "GB") == ["uzb"])
+        #expect(Lookup.targets(from: "eng", preferred: ["en-UZ"], region: "UZ") == ["uzb"])
+        #expect(Lookup.targets(from: "ara", preferred: ["en-UZ", "uz-UZ"], region: "UZ") == ["eng", "uzb"])
+        #expect(Lookup.targets(from: "deu", preferred: ["fr-FR"], region: nil) == ["fra", "eng"])
+        #expect(Lookup.targets(from: "eng", preferred: ["en-US"], region: "US").isEmpty)
+    }
 }

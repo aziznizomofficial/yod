@@ -4,7 +4,7 @@ import YodCore
 
 /// Meanings, recordings and example sentences for a word, each one tap away from the note.
 struct LookupView: View {
-    enum Insertion { case text(String), audio(MediaMaker.File) }
+    enum Insertion { case meaning(String), sentence(String), audio(MediaMaker.File) }
 
     @State private var query: String
     private let insert: (Insertion) -> Void
@@ -12,12 +12,17 @@ struct LookupView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var word = ""
     @State private var meanings: [Lookup.Meaning] = []
+    @State private var languages: [String] = []
+    @State private var showsAllLanguages = false
     @State private var recordings: [Lookup.Recording] = []
     @State private var sentences: [Lookup.Sentence] = []
     @State private var phase = Phase.waiting
     @State private var player: AVAudioPlayer?
     @State private var loading: URL?
     @State private var showsSystemDictionary = false
+    /// What is in the note already, by its text or address.
+    @State private var added: Set<String> = []
+    @AppStorage("lookupLanguage") private var lastLanguage = ""
     private let lookup = Lookup()
 
     enum Phase: Equatable { case waiting, searching, done, failed(String) }
@@ -30,21 +35,28 @@ struct LookupView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(languages, id: \.self) { language in
+                let shown = showsAllLanguages ? languages : Array(languages.prefix(2))
+                ForEach(shown, id: \.self) { language in
                     Section(language) {
                         ForEach(meanings.filter { $0.language == language }) { meaning in
                             ForEach(meaning.texts, id: \.self) { text in
-                                row(text, caption: meaning.partOfSpeech.lowercased()) { insert(.text(text)) }
+                                row(text, caption: meaning.partOfSpeech.lowercased()) {
+                                    insert(.meaning(text))
+                                    lastLanguage = language
+                                }
                             }
                         }
                     }
+                }
+                if shown.count < languages.count {
+                    Button("\(languages.count - shown.count) more languages") { withAnimation { showsAllLanguages = true } }
                 }
                 if !recordings.isEmpty { Section("Recordings by native speakers") { ForEach(recordings, content: recordingRow) } }
                 if !sentences.isEmpty {
                     Section("In a sentence") {
                         ForEach(sentences) { sentence in
                             row(sentence.text, caption: sentence.translation, rtl: sentence.text.looksRTL) {
-                                insert(.text("\(sentence.text)\n\(sentence.translation)"))
+                                insert(.sentence("\(sentence.text)\n\(sentence.translation)"))
                             }
                         }
                     }
@@ -69,15 +81,9 @@ struct LookupView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark") { dismiss() } } }
         }
         .halfSheet()
+        .sensoryFeedback(trigger: added.count) { old, new in app.settings.haptics && new > old ? .success : nil }
         .task { if !query.isEmpty { await search() } }
         .sheet(isPresented: $showsSystemDictionary) { SystemDictionary(term: word).ignoresSafeArea() }
-    }
-
-    /// The language of the word first, then the rest.
-    private var languages: [String] {
-        let all = Set(meanings.map(\.language)).sorted()
-        let own = Locale(identifier: "en").localizedString(forLanguageCode: AudioPlayer.language(of: word)) ?? ""
-        return all.filter { $0 == own } + all.filter { $0 != own }
     }
 
     @ViewBuilder private var status: some View {
@@ -97,13 +103,21 @@ struct LookupView: View {
                 Text(caption).font(.footnote).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
-            Button("Insert", systemImage: "plus.circle.fill") {
-                add()
-                dismiss()
-            }
-            .labelStyle(.iconOnly).font(.title3).buttonStyle(.plain).foregroundStyle(Palette.accent)
+            addButton(text) { add() }
         }
         .textSelection(.enabled)
+    }
+
+    /// Turns into a tick. The sheet stays open, because a note often takes a meaning, a recording and a sentence.
+    private func addButton(_ key: String, _ add: @escaping () -> Void) -> some View {
+        let isAdded = added.contains(key)
+        return Button(isAdded ? "Added" : "Add", systemImage: isAdded ? "checkmark.circle.fill" : "plus.circle") {
+            added.insert(key)
+            add()
+        }
+        .labelStyle(.iconOnly).font(.title3).buttonStyle(.plain).foregroundStyle(Palette.accent)
+        .contentTransition(.symbolEffect(.replace))
+        .disabled(isAdded)
     }
 
     private func recordingRow(_ recording: Lookup.Recording) -> some View {
@@ -114,8 +128,7 @@ struct LookupView: View {
                 }
             }
             Spacer()
-            Button("Insert", systemImage: "plus.circle.fill") { Task { await add(recording) } }
-                .labelStyle(.iconOnly).font(.title3).buttonStyle(.plain).foregroundStyle(Palette.accent)
+            addButton(recording.url.absoluteString) { Task { await add(recording) } }
         }
     }
 
@@ -123,18 +136,21 @@ struct LookupView: View {
         word = Lookup.headword(query)
         guard !word.isEmpty else { return }
         phase = .searching
-        meanings = []; recordings = []; sentences = []
-        let word = word
-        let code = Locale.Language(identifier: AudioPlayer.language(of: word)).languageCode?.identifier(.alpha3) ?? "eng"
+        meanings = []; recordings = []; sentences = []; added = []; showsAllLanguages = false
+        let word = word, likely = [lastLanguage] + AudioPlayer.likelyLanguages(of: word)
         async let recordings = try? lookup.recordings(word)
-        async let sentences = try? lookup.sentences(word, in: code, to: code == "eng" ? "uzb" : "eng")
         do {
-            meanings = try await lookup.meanings(word)
-            self.recordings = await recordings ?? []
-            self.sentences = await sentences ?? []
-            if word == self.word { phase = .done }
+            let meanings = try await lookup.meanings(word), languages = Lookup.order(meanings.map(\.language), likely: likely)
+            guard word == self.word else { return } // another word was searched in the meantime
+            (self.meanings, self.languages) = (meanings, languages)
+            let code = (languages.first ?? likely.dropFirst().first).flatMap(Lookup.code) ?? "eng"
+            async let sentences = try? lookup.sentences(word, in: code, to: Lookup.targets(from: code))
+            let extras = (await recordings ?? [], await sentences ?? [])
+            guard word == self.word else { return }
+            (self.recordings, self.sentences) = extras
+            phase = .done
         } catch {
-            phase = .failed(error.localizedDescription)
+            if word == self.word { phase = .failed(error.localizedDescription) }
         }
     }
 
@@ -152,10 +168,12 @@ struct LookupView: View {
     }
 
     private func add(_ recording: Lookup.Recording) async {
-        guard let data = await fetch(recording) else { return }
+        guard let data = await fetch(recording) else {
+            added.remove(recording.url.absoluteString)
+            return
+        }
         let ext = recording.url.pathExtension.isEmpty ? "mp3" : recording.url.pathExtension
         insert(.audio(.init(name: "\(word).\(ext)", data: data, isImage: false)))
-        dismiss()
     }
 }
 

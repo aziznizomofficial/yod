@@ -48,10 +48,10 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.phase)
-        .fullScreenCover(item: $model.study) { StudyView(deck: $0.deck).modifier(ToastHost()) }
+        .fullScreenCover(item: $model.study) { StudyView(deck: $0.deck) }
         .sheet(item: $model.adding) { NoteEditorView(mode: .add(deck: $0.deck, fields: $0.fields)) }
         .sheet(item: $model.importing) { ImportView(request: $0) }
-        .modifier(ToastHost())
+        .background(ToastWindow.Anchor(model: model))
         .task { await model.open() }
     }
 }
@@ -69,36 +69,5 @@ struct MainTabs: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .sheet(isPresented: Binding(get: { !model.settings.welcomed }, set: { model.settings.welcomed = !$0 })) { WelcomeView() }
-    }
-}
-
-/// Short messages at the bottom, with Undo where it makes sense.
-struct ToastHost: ViewModifier {
-    @Environment(AppModel.self) private var model
-
-    func body(content: Content) -> some View {
-        content.overlay(alignment: .bottom) {
-            if let toast = model.toast {
-                HStack(spacing: 10) {
-                    Image(systemName: toast.symbol).foregroundStyle(toast.isError ? .orange : Palette.accent)
-                    Text(toast.text).font(.subheadline.weight(.medium)).lineLimit(3)
-                    if toast.canUndo {
-                        Button("Undo") { Task { await model.undo() } }.font(.subheadline.bold()).padding(.leading, 4)
-                    }
-                }
-                .padding(.horizontal, 18).padding(.vertical, 13)
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
-                .padding(.horizontal, 20).padding(.bottom, 74)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .onTapGesture { model.toast = nil }
-                .id(toast.id)
-                .task {
-                    AccessibilityNotification.Announcement(toast.text).post()
-                    try? await Task.sleep(for: .seconds(toast.isError ? 5 : toast.canUndo ? 4 : 2.4))
-                    if !Task.isCancelled, model.toast?.id == toast.id { model.toast = nil }
-                }
-            }
-        }
-        .animation(.snappy(duration: 0.3), value: model.toast)
     }
 }

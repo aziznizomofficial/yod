@@ -63,10 +63,19 @@ public struct Lookup: Sendable {
             var language: String
             var definitions: [Definition]
         }
-        return try JSONDecoder().decode([String: [Entry]].self, from: data).values.joined().compactMap { entry in
+        // One list for every language, each in the order of the dictionary.
+        return try JSONDecoder().decode([String: [Entry]].self, from: data).sorted { $0.key < $1.key }.flatMap(\.value).compactMap { entry in
             let texts = entry.definitions.map { plain($0.definition) }.filter { !$0.isEmpty }
             return texts.isEmpty ? nil : Meaning(language: entry.language, partOfSpeech: entry.partOfSpeech, texts: texts)
-        }.sorted { ($0.language, $0.partOfSpeech) < ($1.language, $1.partOfSpeech) }
+        }
+    }
+
+    /// A word may exist in twenty languages. First come the likely ones, then those that many people learn.
+    public static func order(_ languages: some Sequence<String>, likely: [String]) -> [String] {
+        let places = likely + ["English", "Spanish", "French", "German", "Italian", "Portuguese", "Arabic", "Turkish", "Uzbek", "Russian", "Persian",
+                               "Japanese", "Chinese", "Korean", "Hindi", "Indonesian", "Dutch", "Swedish", "Polish", "Latin", "Greek", "Hebrew"]
+        let ranked = Set(languages).map { (place: places.firstIndex(of: $0) ?? places.count, name: $0) }
+        return ranked.sorted { ($0.place, $0.name) < ($1.place, $1.name) }.map(\.name)
     }
 
     /// Wiktionary answers in HTML. Nested lists are left out: the first line is the meaning itself.
@@ -116,8 +125,34 @@ public struct Lookup: Sendable {
 
     // MARK: Sentences
 
-    /// `language` and `target` are three-letter codes, for example "ara" and "eng".
-    public func sentences(_ word: String, in language: String, to target: String = "eng") async throws -> [Sentence] {
+    /// Example sentences with a translation into the first of `targets` that has any. All languages are three-letter
+    /// codes, for example "ara" and "eng".
+    public func sentences(_ word: String, in language: String, to targets: [String]) async throws -> [Sentence] {
+        for target in targets {
+            let found = try await sentences(word, in: language, to: target)
+            if !found.isEmpty { return found }
+        }
+        return []
+    }
+
+    /// The three-letter code of a language by its English name, as the dictionary writes it.
+    public static func code(named name: String) -> String? { codes[name] }
+    private static let codes: [String: String] = {
+        let english = Locale(identifier: "en")
+        let all = Locale.LanguageCode.isoLanguageCodes.compactMap { code in
+            english.localizedString(forLanguageCode: code.identifier).flatMap { name in code.identifier(.alpha3).map { (name, $0) } }
+        }
+        return Dictionary(all) { first, _ in first }
+    }()
+
+    /// The languages to translate into: those the person reads, then the one of their region, then English.
+    public static func targets(from language: String, preferred: [String] = Locale.preferredLanguages, region: String? = Locale.current.region?.identifier) -> [String] {
+        let local = region.map { Locale.Language(identifier: "und_\($0)").maximalIdentifier }
+        let codes = (preferred + [local, "en"].compactMap(\.self)).compactMap { Locale.Language(identifier: $0).languageCode?.identifier(.alpha3) }
+        return codes.enumerated().filter { $1 != language && codes.firstIndex(of: $1) == $0 }.map(\.element)
+    }
+
+    private func sentences(_ word: String, in language: String, to target: String) async throws -> [Sentence] {
         guard let data = try await get("https://api.tatoeba.org/unstable/sentences", [
             "lang": language, "q": word, "trans:lang": target, "sort": "relevance", "limit": "12",
         ]) else { return [] }

@@ -61,7 +61,6 @@ struct ExportView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
             .sheet(isPresented: $picksDeck) { DeckPicker(title: "Deck", selected: options.deck) { options.deck = $0.id } }
         }
-        .modifier(ToastHost())
     }
 
     private var explanation: String {

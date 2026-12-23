@@ -53,7 +53,6 @@ struct AnkiWebView: View {
                     }
                 }
         }
-        .modifier(ToastHost())
         .onAppear {
             page.onFile = { file in
                 dismiss()

@@ -26,11 +26,11 @@ import Testing
         let to = try Sandbox()
         #expect(try to.engine.searchNotes("").isEmpty)
         let result = try to.engine.importPackage(out, options: to.engine.getImportAnkiPackagePresets())
-        #expect(result.added.count == 2 && result.updated.isEmpty && result.same == 0)
+        #expect(result.added.count == 2 && result.cards == 2 && result.updated.isEmpty && result.same == 0)
         #expect(try result.deck == to.engine.deck(named: "Trip"))
         #expect(FileManager.default.fileExists(atPath: to.files.media.appending(path: picture).path()))
         let again = try to.engine.importPackage(out, options: to.engine.getImportAnkiPackagePresets())
-        #expect(again.added.isEmpty && again.same == 2)
+        #expect(again.added.isEmpty && again.cards == 0 && again.same == 2)
     }
 
     @Test func aWholeCollectionReplacesAnother() throws {
@@ -156,7 +156,7 @@ import Testing
         // The same table again: notes are found by their first field and brought up to date.
         try Data("kitob,a book,noun\n".utf8).write(to: table)
         let second = try box.engine.importText(table, metadata)
-        #expect(second.added.isEmpty && second.updated.count == 1)
+        #expect(second.added.isEmpty && second.cards == 0 && second.updated.count == 1)
 
         var options = ExportOptions()
         options.format = .notes

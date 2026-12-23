@@ -24,7 +24,6 @@ struct ImportView: View {
             }
         }
         .interactiveDismissDisabled(model.map { if case .working = $0.step { true } else { false } } ?? false)
-        .modifier(ToastHost())
         .task {
             guard model == nil else { return }
             await app.open()
@@ -291,7 +290,8 @@ private struct ImportDone: View {
     }
 
     private var title: String {
-        if !summary.added.isEmpty { return summary.added.count == 1 ? "1 note added" : "\(summary.added.count.formatted()) notes added" }
+        // Cards, because that is what the preview counted. An update may also bring some.
+        if !summary.added.isEmpty { return summary.cards == 1 ? "1 card added" : "\(summary.cards.formatted()) cards added" }
         if !summary.updated.isEmpty { return summary.updated.count == 1 ? "1 note updated" : "\(summary.updated.count.formatted()) notes updated" }
         return "Nothing new in this file"
     }

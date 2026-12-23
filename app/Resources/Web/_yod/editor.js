@@ -163,6 +163,21 @@
             const box = boxes[Math.max(0, current)];
             return selected || (box ? (box.source ? box.html.value : box.text.innerText).trim() : "");
         },
+        /** What a dictionary should look for: the selected words, or else the first field, where the word itself stands. */
+        word() {
+            const box = boxes.find((b) => (b.source ? b.html.value : b.text.innerText).trim());
+            return String(getSelection()).trim() || (box ? (box.source ? box.html.value : box.text.innerText).trim() : "");
+        },
+        /** Add something on a line of its own, without taking the caret or opening the keyboard. */
+        append(i, html) {
+            const box = boxes[i];
+            if (!box) return;
+            const old = read(i);
+            const all = old + (old && !/(<br>|<\/div>|<\/p>|<\/ul>|<\/ol>)$/.test(old) ? "<br>" : "") + html;
+            if (box.source) box.html.value = all;
+            else box.text.innerHTML = all;
+            changed(i);
+        },
         /** Remember the caret while a picker is on screen, so what was picked lands in the right place. */
         keepCaret() {
             const selection = getSelection();

@@ -22,7 +22,6 @@ struct DeckOptionsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
         }
-        .modifier(ToastHost())
         .task {
             if model == nil { model = DeckOptionsModel(app: app, deck: deck) }
             await model?.load()
