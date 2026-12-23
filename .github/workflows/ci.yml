@@ -9,7 +9,7 @@ concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   test: # one job, because free Macs are scarce and every job has to wait for one
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/engine
@@ -21,11 +21,18 @@ jobs:
       - uses: ./.github/actions/engine
         with: { for: sim }
       - run: brew install xcodegen
-      # Left out: testSyncing needs a server, testWidget a widget on the Home Screen, testSharing the internet.
+      # Left out are walks that need more than the app: a sync server (testSyncing, testGettingCardsBackFromAnkiWeb), the internet
+      # (testGettingADeck, testGettingASeries, testGettingADeckFromAnkiWeb, testLookingUpAWord, testSharing, testOpeningALink),
+      # a collection (testBringingACollection), or other parts of iOS as they are on a simulator that was used before (testWidget,
+      # testReminding, testRunningOut, testOpeningAFile, testChoosingAFile, testAddingPictures, testHidingPartsOfAPicture, testTurningThePhone).
       - run: >
-          OUT=$PWD/build/screens tools/walk.sh testStudying testImpatientTaps testSpecialCards testFinishingADeck testReachingTheGoal
-          testAddingANote testAddingMany testUnfinishedNotes testMessages testAnotherLanguage testShortMemory testImportingADeck testBrowsing testActingOnCards testFindingTwins testUpdatingAnOldCollection testStats
-          testDiscover testSettings testSwitches testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
+          OUT=$PWD/build/screens tools/walk.sh
+          testStudying testImpatientTaps testSpecialCards testFinishingADeck testReachingTheGoal testActingOnACard
+          testAddingANote testAddingMany testUnfinishedNotes testWritingTheSameNoteAgain testToolsOfTheEditor testMessages testAnotherLanguage testShortMemory
+          testImportingADeck testImportingText testExporting testBrowsing testSortingAndFiltering testActingOnCards testChangingManyCards testFindingTwins
+          testManagingDecks testChangingOptions testChangingANoteType testUpdatingAnOldCollection testCheckingAndCleaning testRecoveringFromDamage
+          testStats testDiscover testSettings testSwitches testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
+          testChangingACardsLook testStudyingMore testStudyingMyWay testSizesOfCards testEveryOptionOfADeck testOptionsWithoutFSRS testOneSenselessCard
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens, path: "build/screens/*.*", retention-days: 14 }

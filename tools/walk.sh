@@ -58,7 +58,7 @@ code=0
 for job in $jobs; do wait $job || code=1; done
 
 for part in {1..$parts}; do
-  grep -E "error:|Test Case .*(passed|failed)" $out/log/part-$part.log | sed 's/^.*YodUITests\.swift/YodUITests.swift/' | sort -u
+  grep -E "error:|Test Case .*(passed|failed|skipped)" $out/log/part-$part.log | sed 's/^.*YodUITests\.swift/YodUITests.swift/' | sort -u
   xcrun xcresulttool export attachments --path $out/log/part-$part.xcresult --output-path $out/log/part-$part >/dev/null
   python3 - $out/log/part-$part $out <<'P'
 import json, pathlib, re, shutil, sys
