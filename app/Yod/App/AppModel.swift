@@ -33,7 +33,7 @@ final class AppModel {
 
     var browseRequest: BrowseRequest?
 
-    enum BrowseRequest: Equatable { case deck(String), search(String) }
+    enum BrowseRequest: Equatable { case deck(String), search(String), twins([Int64]) }
     struct StudyRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64 }
     struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var like: Anki_Notes_Note? }
     /// Several files are the parts of one series.
@@ -146,8 +146,9 @@ final class AppModel {
 
     func refresh() async {
         do {
-            decks = try await engine.perform { try $0.decks() }
+            (decks, isOutdated) = try await engine.perform { (try $0.decks(), $0.isOutdated()) }
             changes += 1
+            guard !isOutdated else { return } // the engine counts nothing before the update
             activity = try await engine.perform { try $0.activity() }
             publishSoon()
         } catch {
@@ -225,6 +226,7 @@ final class AppModel {
 
     func show(_ error: Error) {
         if (error as? EngineError)?.isInterrupted == true || error is CancellationError { return }
+        if (error as? EngineError)?.kind == .schedulerUpgradeRequired { return offerUpdate() }
         if (error as? EngineError)?.isCollectionClosed == true { return phase = .failed("It was closed for a moment and did not open again.") }
         toast = Toast(text: error.localizedDescription, symbol: "exclamationmark.triangle.fill", isError: true)
     }
@@ -235,9 +237,32 @@ final class AppModel {
         return (try? await engine.perform { try !$0.getDeckConfigsForUpdate(.init(1)).schemaModified }) ?? true
     }
 
+    // MARK: Collections of an old Anki
+
+    /// Nothing can be studied before the collection is updated. It says so once by itself, and again when someone tries.
+    private var isOutdated = false { didSet { if isOutdated, !oldValue { offerUpdate() } } }
+
+    private func offerUpdate() {
+        let next = sync.account == nil ? "" : " Yod then asks which copy to keep: choose the one on this phone."
+        UIAlertController("Update your collection?", """
+            It comes from an old version of Anki and follows a scheduler that is no longer in use. \
+            Your cards keep their progress, and a backup is made first.\(next)
+            """, cancel: "Not now", actions: [("Update", { [weak self] in Task { await self?.update() } })]).showWhenPossible()
+    }
+
+    private func update() async {
+        do { try await backups.create(force: true) } catch { return show(error) }
+        await apply { engine in
+            try engine.updateScheduler()
+            return Toast(text: "Your collection is up to date")
+        }
+        if sync.account != nil { await sync.sync(media: settings.syncMedia) }
+    }
+
     // MARK: Studying
 
     func startStudying(_ deck: Int64) async {
+        guard !isOutdated else { return offerUpdate() }
         await sync.yieldToStudy()
         guard self.deck(deck) != nil else { return toast = Toast(text: "This deck is no longer here", symbol: "questionmark.folder", isError: true) }
         UserDefaults.standard.set(deck, forKey: "lastDeck")

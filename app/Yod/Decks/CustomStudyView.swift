@@ -110,8 +110,8 @@ struct CustomStudyView: View {
     private var footer: String {
         guard let defaults else { return " " }
         return switch kind {
-        case .moreNew: "\(defaults.availableNew + defaults.availableNewInChildren) new cards are left in this deck."
-        case .moreReviews: "\(defaults.availableReview + defaults.availableReviewInChildren) reviews are waiting beyond today's limit."
+        case .moreNew: "Left in this deck: \(Int(defaults.availableNew + defaults.availableNewInChildren).named("new card"))."
+        case .moreReviews: "Waiting beyond today's limit: \(Int(defaults.availableReview + defaults.availableReviewInChildren).named("review"))."
         case .preview: "Looking through cards does not change when they are due."
         case .cram: "Goes over the cards in random order without changing when they are due."
         case .forgotten, .ahead: "Makes a temporary deck called “Custom Study Session”. The cards go home when it is done."

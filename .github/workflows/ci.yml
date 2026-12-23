@@ -24,7 +24,7 @@ jobs:
       # Left out: testSyncing needs a server, testWidget a widget on the Home Screen, testSharing the internet.
       - run: >
           OUT=$PWD/build/screens tools/walk.sh testStudying testImpatientTaps testSpecialCards testFinishingADeck testReachingTheGoal
-          testAddingANote testAddingMany testUnfinishedNotes testMessages testAnotherLanguage testShortMemory testImportingADeck testBrowsing testStats
+          testAddingANote testAddingMany testUnfinishedNotes testMessages testAnotherLanguage testShortMemory testImportingADeck testBrowsing testActingOnCards testFindingTwins testUpdatingAnOldCollection testStats
           testDiscover testSettings testSwitches testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
       - if: always()
         uses: actions/upload-artifact@v4

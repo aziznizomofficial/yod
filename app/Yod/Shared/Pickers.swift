@@ -56,6 +56,7 @@ struct DeckPicker: View {
                 }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find or create a deck")
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
@@ -111,6 +112,7 @@ struct TagPicker: View {
                 }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find or create a tag")
+            .searchPresentationToolbarBehavior(.avoidHidingContent) // "Done" has to stay in sight
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .onSubmit(of: .search) { if !typed.isEmpty { add(typed) } }

@@ -118,6 +118,35 @@ extension Engine {
         try setDueDate(request)
     }
 
+    /// Count an answer without showing the cards, for someone who met them somewhere else.
+    public func grade(cards: [Int64], _ rating: Anki_Scheduler_CardAnswer.Rating) throws {
+        var request = Anki_Scheduler_GradeNowRequest()
+        request.cardIds = cards
+        request.rating = rating
+        try gradeNow(request)
+    }
+
+    /// New cards wait in a line. Put these at its front or at its end, in the order given. Returns how many of them are new.
+    public func line(up cards: [Int64], first: Bool) throws -> Int {
+        guard !cards.isEmpty else { return 0 }
+        let count = UInt32(cards.count), end = try searchCards("is:new -deck:filtered", column: "cardDue", reverse: !first).first
+        let position = try end.map { try UInt32(max(0, getCard(.init($0)).due)) } ?? 0
+        func sort(from start: UInt32, step: UInt32 = 1, shift: Bool = false) throws -> Int {
+            var request = Anki_Scheduler_SortCardsRequest()
+            request.cardIds = cards
+            request.startingFrom = start
+            request.stepSize = step
+            request.shiftExisting = shift
+            return Int(try sortCards(request).count)
+        }
+        if !first { return try sort(from: position + 1) }
+        if position >= count { return try sort(from: position - count) }
+        // There is no room in front, so all others move back, and far enough for the next times too.
+        let step = max(1, 1000 / count)
+        _ = try sort(from: 0, step: step, shift: true)
+        return try sort(from: (step - 1) * count)
+    }
+
     public func remove(notes: [Int64]) throws {
         var request = Anki_Notes_RemoveNotesRequest()
         request.noteIds = notes

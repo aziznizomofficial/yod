@@ -85,7 +85,7 @@ struct FinishedView: View {
             return "A card you are still learning comes back in \(wait)."
         }
         let left = goal - app.activity.answered
-        if left > 0, model.session.answered > 0 || nextDeck != nil { return "\(left) more \(left == 1 ? "answer" : "answers") to reach today's goal." }
+        if left > 0, model.session.answered > 0 || nextDeck != nil { return "\(left.named("more answer")) to reach today's goal." }
         if case .streak = model.milestone { return nextDeck == nil ? "See you tomorrow." : "Your goal for today is reached." }
         let days = streak > 1 ? "\(streak) days in a row." : nil
         return [days, nextDeck == nil ? "See you tomorrow." : nil].compactMap(\.self).joined(separator: " ").nonEmpty ?? "Well done."
@@ -118,7 +118,7 @@ struct FinishedView: View {
                 Button { Task { await model.switchDeck(to: deck.id) } } label: {
                     VStack(spacing: 1) {
                         Text("Next: \(deck.name)").font(.headline).lineLimit(1)
-                        Text(deck.counts.total == 1 ? "1 card" : "\(deck.counts.total) cards").font(.footnote)
+                        Text(deck.counts.total.named("card")).font(.footnote)
                     }
                     .frame(maxWidth: .infinity, minHeight: 46)
                 }

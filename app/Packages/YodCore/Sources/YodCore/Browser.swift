@@ -99,6 +99,19 @@ extension Engine {
         }
     }
 
+    /// Notes whose first field says the same as that of another note, in any deck and of any type.
+    public func twins() throws -> [Int64] {
+        var found: [String: [Int64]] = [:]
+        var request = Anki_CardRendering_StripHtmlRequest()
+        request.mode = .preserveMediaFilenames // as in Anki, a picture goes by the name of its file
+        for id in try searchNotes("") {
+            request.text = try getNote(.init(id)).fields.first ?? ""
+            let text = try stripHtml(request).val.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty { found[text, default: []].append(id) }
+        }
+        return found.values.filter { $0.count > 1 }.flatMap(\.self).sorted()
+    }
+
     public func noteIDs(ofCards cards: [Int64]) throws -> [Int64] {
         guard !cards.isEmpty else { return [] }
         return try searchNotes("cid:" + cards.map(String.init).joined(separator: ","))

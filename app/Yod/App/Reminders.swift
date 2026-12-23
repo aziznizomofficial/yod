@@ -29,7 +29,7 @@ enum Reminders {
             if offset == 0, snapshot.answered >= snapshot.goal || snapshot.due == 0 { continue }
             let content = UNMutableNotificationContent()
             content.sound = .default
-            content.title = offset == 0 ? "\(snapshot.due) cards are waiting" : "Time to study"
+            content.title = offset == 0 ? "\(snapshot.due.named("card")) \(snapshot.due == 1 ? "is" : "are") waiting" : "Time to study"
             content.body = switch snapshot.streak {
             case 2...: "Keep your \(snapshot.streak + (offset == 0 || snapshot.answered > 0 ? 0 : -1))-day streak going."
             default: "A few minutes now saves relearning later."

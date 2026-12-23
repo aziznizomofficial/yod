@@ -131,6 +131,6 @@ extension AppModel {
         }
         guard added > 0 else { return }
         await refresh()
-        toast = Toast(text: added == 1 ? "1 shared note added" : "\(added) shared notes added", symbol: "tray.and.arrow.down.fill")
+        toast = Toast(text: "\(added.named("shared note")) added", symbol: "tray.and.arrow.down.fill")
     }
 }

@@ -52,6 +52,8 @@ private struct BrowseList: View {
         .overlay { empty }
         .searchable(text: $model.text, prompt: "Search cards")
         .searchSuggestions { suggestions }
+        .searchPresentationToolbarBehavior(.avoidHidingContent) // what was found can be selected and sorted too
+        .navigationSubtitle(status)
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .toolbar { toolbar }
@@ -62,11 +64,20 @@ private struct BrowseList: View {
         }
         .task(id: app.browseRequest) { follow() }
         .sheet(item: $sheet, content: sheetView)
-        .confirmationDialog("Delete \(model.selection.count == 1 ? "this note" : "the notes of \(model.selection.count) cards") and all their cards?",
-                            isPresented: $confirmsDelete, titleVisibility: .visible) {
+        .confirmationDialog(deletion, isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { Task { await model.delete(); editMode = .inactive } }
         }
         .onChange(of: editMode) { if editMode == .inactive { model.selection = [] } }
+    }
+
+    private var status: String {
+        if editMode == .active { return "\(model.selection.count.formatted()) selected" }
+        return model.isLoaded ? model.ids.count.named(model.listsNotes ? "note" : "card") : " "
+    }
+
+    private var deletion: String {
+        let count = model.selection.count
+        return count == 1 ? "Delete this note and all its cards?" : "Delete \(model.listsNotes ? "" : "the notes of ")\(count.named(model.listsNotes ? "note" : "card")) and all their cards?"
     }
 
     private func follow() {
@@ -79,6 +90,9 @@ private struct BrowseList: View {
         case .search(let text):
             model.filters = []
             model.text = text
+        case .twins(let notes):
+            model.text = ""
+            model.filters = [.init(kind: .twins(notes))]
         }
     }
 
@@ -146,10 +160,8 @@ private struct BrowseList: View {
                     Divider()
                     Toggle("One row per note", isOn: $model.showsNotes)
                 }
+                .disabled(model.showsTwins)
             }
-        }
-        ToolbarItem(placement: .subtitle) {
-            Text(editMode == .active ? "\(model.selection.count) selected" : model.isLoaded ? "\(model.ids.count.formatted()) \(model.listsNotes ? "notes" : "cards")" : " ")
         }
     }
 
@@ -164,6 +176,13 @@ private struct BrowseList: View {
             Divider()
             Button("Suspend", systemImage: "pause.circle") { finish { await model.setSuspended(true) } }
             Button("Unsuspend", systemImage: "play.circle") { finish { await model.setSuspended(false) } }
+            Menu("Grade now", systemImage: "checkmark.circle") {
+                ForEach(Rating.buttons, id: \.self) { rating in Button(rating.title) { finish { await model.grade(rating) } } }
+            }
+            Menu("Order of new cards", systemImage: "arrow.up.arrow.down") {
+                Button("Learn these first") { finish { await model.lineUp(first: true) } }
+                Button("Learn these last") { finish { await model.lineUp(first: false) } }
+            }
             Button("Change due date…", systemImage: "calendar") { sheet = .due }
             Button("Start again as new", systemImage: "arrow.counterclockwise") { finish { await model.forget() } }
             Divider()
@@ -323,11 +342,12 @@ private struct FilterView: View {
                         ForEach(CardFlag.allCases.dropFirst()) { row(.flag($0), color: $0.color) }
                     }
                 }
-                section("Decks", app.allDecks.map { ($0.fullName, .deck($0.fullName)) })
+                section("Decks", app.allDecks.map { ($0.fullName.replacing("::", with: " › "), .deck($0.fullName)) })
                 section("Tags", tags.map { ($0, .tag($0)) })
                 section("Note types", notetypes.map { ($0, .notetype($0)) })
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Decks, tags, note types")
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

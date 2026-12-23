@@ -38,6 +38,82 @@ import Testing
         #expect(try box.engine.item(quiet, customizedBy: reply.serializedData(), key: "a").intervals.isEmpty)
     }
 
+    @Test func aCollectionThatFollowsAnkisFirstSchedulerCanBeUpdated() throws {
+        let box = try Sandbox()
+        #expect(!box.engine.isOutdated())
+        try box.add("Basic", ["new", "answer"])
+        let forgotten = try box.engine.searchCards("nid:\(box.add("Basic", ["forgotten", "answer"]))")[0]
+        try box.engine.close()
+        try box.sql("UPDATE config SET val = X'31' WHERE key = 'schedVer'; DELETE FROM config WHERE key = 'sched2021'")
+        // This is how it kept a card that is learned again after it was forgotten.
+        try box.sql("UPDATE cards SET type = 2, queue = 1, ivl = 5, factor = 2500, reps = 4, lapses = 1, left = 1001, odue = 5, due = strftime('%s') - 60 WHERE id = \(forgotten)")
+        try box.engine.open(box.files)
+        #expect(box.engine.isOutdated())
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        #expect(throws: EngineError.self) { try box.engine.nextStudyItem() }
+
+        try box.engine.updateScheduler()
+        #expect(!box.engine.isOutdated())
+        let item = try #require(try box.engine.nextStudyItem())
+        #expect(item.id == forgotten && item.counts == Counts(new: 1, learning: 1))
+        try box.engine.answerCard(item.queued.answer(.good, milliseconds: 1500))
+        let card = try box.engine.getCard(.init(forgotten))
+        #expect(card.ctype == 2 && card.interval == 5 && card.lapses == 1)
+    }
+
+    @Test func cardsCanBeGradedWithoutShowingThem() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["one", "1"])
+        try box.add("Basic", ["two", "2"])
+        let cards = try box.engine.searchCards("")
+        try box.engine.grade(cards: cards, .easy)
+        #expect(try cards.allSatisfy { try box.engine.getCard(.init($0)).ctype == 2 })
+        #expect(try box.engine.searchCards("rated:1:4") == cards)
+        _ = try box.engine.undo()
+        #expect(try box.engine.searchCards("is:new") == cards)
+    }
+
+    @Test func findsNotesThatAreThereTwice() throws {
+        let box = try Sandbox()
+        let twins = try [
+            box.add("Basic", ["book", "kitob"]),
+            box.add("Basic (and reversed card)", ["<b>book</b> ", "buch"], deck: "German"),
+            box.add("Basic", [#"<img src="sun.png">"#, "sun"]),
+            box.add("Basic", [#"<div><img src="sun.png"></div>"#, "another sun"]),
+        ]
+        for front in ["books", #"<img src="moon.png">"#, "kitob"] { try box.add("Basic", [front, "book"]) }
+        #expect(try box.engine.twins() == twins.sorted())
+    }
+
+    @Test func newCardsCanChangeTheirPlaceInTheLine() throws {
+        let box = try Sandbox()
+        func card(_ word: String) throws -> Int64 { try box.engine.searchCards("front:\(word)")[0] }
+        func line() throws -> [String] {
+            try box.engine.searchCards("is:new", column: "cardDue").map { try box.engine.getNote(.init(box.engine.getCard(.init($0)).noteID)).fields[0] }
+        }
+        for word in ["a", "b", "c", "d", "e", "f"] { try box.add("Basic", [word, ""]) }
+        try box.engine.setDue(cards: [card("f")], days: "0")
+        let last = try box.engine.getCard(.init(card("e"))).due
+
+        #expect(try box.engine.line(up: [card("d"), card("b"), card("f")], first: true) == 2) // f is not new
+        #expect(try line() == ["d", "b", "a", "c", "e"])
+        let moved = try box.engine.getCard(.init(card("e"))).due
+        #expect(moved > last)
+        // Now there is room, and the others stay where they are.
+        #expect(try box.engine.line(up: [card("e")], first: true) == 1)
+        #expect(try line() == ["e", "d", "b", "a", "c"])
+        let resting = try box.engine.getCard(.init(card("c"))).due
+        #expect(try box.engine.line(up: [card("a"), card("d")], first: false) == 2)
+        #expect(try line() == ["e", "b", "c", "a", "d"])
+        #expect(try box.engine.getCard(.init(card("c"))).due == resting)
+        #expect(try box.engine.line(up: [], first: true) == 0)
+
+        // The study screen follows the line.
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        try box.engine.buryOrSuspend(cards: [card("f")], .suspend)
+        #expect(try box.engine.nextStudyItem()?.id == card("e"))
+    }
+
     /// Data saved by an older Anki or an add-on may break today's rules. It stays as it is unless a script changes it.
     @Test func aCardWithOldCustomDataCanBeAnswered() throws {
         let box = try Sandbox()

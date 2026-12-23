@@ -80,7 +80,7 @@ struct FilteredDeckView: View {
                 }
             }
             if i > 0 { Button("Remove this filter", role: .destructive) { draft?.config.searchTerms.remove(at: i) } }
-        } header: { Text(i == 0 ? "Cards" : "And also") } footer: { Text("\(matches[safe: i] ?? 0) cards match.") }
+        } header: { Text(i == 0 ? "Cards" : "And also") } footer: { Text("Matching: \((matches[safe: i] ?? 0).named("card")).") }
     }
 
     private static let examples = [("Due", "is:due"), ("New", "is:new"), ("Forgotten this week", "rated:7:1"), ("Marked", "tag:marked"), ("Hard ones", "prop:lapses>3"), ("Added this week", "added:7")]

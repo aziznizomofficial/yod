@@ -755,6 +755,76 @@ final class YodUITests: XCTestCase {
         }
     }
 
+    /// What can be done with chosen cards all at once.
+    func testActingOnCards() {
+        launch()
+        open(tab: "Browse")
+        let search = app.searchFields.firstMatch
+        wait(search)
+        search.tap()
+        search.typeText("deck:Arabic::Verbs is:new\n")
+        wait(app.staticTexts["4 cards"])
+        func act(on rows: Range<Int>, _ path: String..., says text: String) {
+            app.buttons["Select"].tap()
+            for row in rows { app.cells.element(boundBy: row).tap() }
+            wait(app.staticTexts["\(rows.count) selected"])
+            for name in ["Actions"] + path {
+                wait(app.buttons[name])
+                app.buttons[name].tap()
+            }
+            wait(app.staticTexts[text])
+            wait(app.buttons["Select"])
+        }
+        act(on: 1..<3, "Order of new cards", "Learn these first", says: "2 new cards come first")
+        shot("in-line")
+        app.buttons["Undo"].tap()
+        wait(app.staticTexts["Undone: learn first"])
+        act(on: 0..<1, "Flag", "Red", says: "1 card flagged")
+        act(on: 0..<3, "Grade now", "Easy", says: "3 cards graded Easy")
+        wait(app.staticTexts["1 card"]) // the others are no longer new
+        shot("graded")
+    }
+
+    func testFindingTwins() {
+        launch("-twice")
+        app.buttons["Settings"].tap()
+        let page = app.buttons["Check and clean"], find = app.buttons["Find notes you have twice"]
+        scroll(to: page)
+        page.tap()
+        wait(find)
+        find.tap()
+        wait(app.buttons["Show 2 notes"])
+        shot("found")
+        app.buttons["Show 2 notes"].tap()
+        wait(app.staticTexts["2 notes"])
+        wait(app.buttons["Remove filter Twice"])
+        XCTAssert(button("Japan, Due").exists && button("Japan, New").exists)
+        shot("twins")
+        button("Japan, New").swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        wait(app.staticTexts["Delete this note and all its cards?"])
+        app.buttons["Delete"].firstMatch.tap()
+        wait(app.staticTexts["1 note"])
+    }
+
+    /// An account that was not used for years still follows Anki's first scheduler.
+    func testUpdatingAnOldCollection() {
+        launch("-outdated")
+        let ask = app.alerts["Update your collection?"], start = button("Continue")
+        wait(ask)
+        shot("outdated")
+        ask.buttons["Not now"].tap()
+        wait(start)
+        start.tap()
+        wait(ask)
+        ask.buttons["Update"].tap()
+        wait(app.staticTexts["Your collection is up to date"])
+        sleep(1)
+        shot("updated")
+        start.tap()
+        wait(app.buttons["Show answer"])
+    }
+
     /// A switch has to do what it says, not only move.
     func testSwitches() {
         launch("-copied")

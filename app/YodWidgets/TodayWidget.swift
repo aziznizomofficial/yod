@@ -44,7 +44,7 @@ struct TodayWidgetView: View {
         case .accessoryCircular:
             Gauge(value: now.progress) { Image(systemName: "star.fill") } currentValueLabel: { Text(now.due, format: .number.notation(.compactName)) }
                 .gaugeStyle(.accessoryCircularCapacity)
-                .accessibilityLabel("\(now.due) cards due")
+                .accessibilityLabel(due)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 3) {
                 Text(due).font(.headline).widgetAccentable()
@@ -52,13 +52,13 @@ struct TodayWidgetView: View {
                 ProgressView(value: now.progress).tint(.primary)
             }
         case .accessoryInline:
-            Text(now.due == 0 ? "Done for today" : due)
+            Text(due)
         case .systemMedium: medium
         default: small
         }
     }
 
-    private var due: String { now.due == 1 ? "1 card due" : now.due == 0 ? "Done for today" : "\(now.due.formatted()) cards due" }
+    private var due: String { now.due == 0 ? "Done for today" : "\(now.due.named("card")) due" }
     private var streak: String { now.streak == 0 ? "\(now.answered) of \(now.goal) today" : "\(now.streak)-day streak, \(now.answered) of \(now.goal)" }
 
     private var small: some View {

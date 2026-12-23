@@ -94,7 +94,7 @@ struct StatsView: View {
         ChartCard("Answers") { AnswerShares(buttons: report.buttons) }
         ChartCard("Time of day") { HoursChart(hours: report.hours) }
         if report.isFSRS {
-            ChartCard("Chance to recall today", note: "You know about \(report.knownCards.formatted()) cards by heart right now. The average chance is \(report.averageRecall.formatted(.percent.precision(.fractionLength(0)))).") {
+            ChartCard("Chance to recall today", note: "You know about \(report.knownCards.named("card")) by heart right now. The average chance is \(report.averageRecall.formatted(.percent.precision(.fractionLength(0)))).") {
                 Histogram(bins: report.recall, unit: "%")
             }
             ChartCard("Memory stability", note: "How long until the chance to recall falls to 90%, up to the time below each bar.") { Histogram(bins: report.intervals) }
@@ -293,7 +293,7 @@ private struct YearMap: View {
     }
 
     private var caption: String {
-        if let picked { return "\(BucketChart.date(picked)): \(days[picked, default: 0].formatted()) answers" }
+        if let picked { return "\(BucketChart.date(picked)): \(days[picked, default: 0].named("answer"))" }
         let studied = days.filter { $0.key > -365 && $0.value > 0 }.count
         return studied == 0 ? "Each square is a day. Study to fill it." : "Studied on \(studied) of the last 365 days"
     }
@@ -420,7 +420,7 @@ private struct AnswerShares: View {
             HStack {
                 Text(title).font(.subheadline)
                 Spacer()
-                Text("\(total.formatted()) answers").font(.caption).foregroundStyle(.secondary)
+                Text(total.named("answer")).font(.caption).foregroundStyle(.secondary)
             }
             GeometryReader { space in
                 let used = counts.count { $0 > 0 }
@@ -465,7 +465,7 @@ private struct HoursChart: View {
                 .foregroundStyle(Palette.accent).cornerRadius(3)
                 .opacity(picked == nil || picked == hour ? 1 : 0.35)
                 .accessibilityLabel("\(hour.hour):00")
-                .accessibilityValue(hour.total == 1 ? "1 review" : "\(hour.total) reviews")
+                .accessibilityValue(hour.total.named("review"))
             }
             .chartXScale(domain: -0.5...23.5)
             .chartXSelection(value: $touched)
@@ -492,7 +492,7 @@ private struct HoursChart: View {
 
     private func headline(_ used: [StatsReport.Hour]) -> String {
         if let picked {
-            return String(format: "%02d:00", picked.hour) + ": \(picked.total.formatted()) reviews" + (picked.total > 0 ? ", \((Double(picked.correct) / Double(picked.total)).formatted(.percent.precision(.fractionLength(0)))) remembered" : "")
+            return String(format: "%02d:00", picked.hour) + ": \(picked.total.named("review"))" + (picked.total > 0 ? ", \((Double(picked.correct) / Double(picked.total)).formatted(.percent.precision(.fractionLength(0)))) remembered" : "")
         }
         let best = used.filter { $0.total >= 20 }.max { Double($0.correct) / Double($0.total) < Double($1.correct) / Double($1.total) }
         return best.map { "You remember best around \(String(format: "%02d:00", $0.hour))" } ?? "Reviews above, share remembered below"
@@ -507,7 +507,7 @@ private struct Histogram: View {
     var body: some View {
         if bins.allSatisfy({ $0.count == 0 }) { NothingYet() } else {
             if let bin = bins.first(where: { $0.label == touched }) {
-                Text("\(bin.label)\(unit): \(bin.count.formatted()) cards").font(.subheadline).foregroundStyle(.secondary)
+                Text("\(bin.label)\(unit): \(bin.count.named("card"))").font(.subheadline).foregroundStyle(.secondary)
             }
             Chart(bins) { bin in
                 BarMark(x: .value("Range", bin.label), y: .value("Cards", bin.count), width: .ratio(0.72))

@@ -37,6 +37,7 @@ struct HomeView: View {
             CardPage.prepare(engine: app.engine, media: app.files.media)
         }
         .sheet(item: $sheet, content: sheetView)
+        .onChange(of: app.tab) { if app.tab != .study { sheet = nil } } // a page in the sheet led to another tab
         .alert("Rename deck", isPresented: isSet($renaming)) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) {}
@@ -47,7 +48,7 @@ struct HomeView: View {
             Button("Cancel", role: .cancel) {}
             Button("Create") { create() }
         }
-        .confirmationDialog(deleting.map { "Delete “\($0.name)” with its \($0.cards) cards?" } ?? "", isPresented: isSet($deleting), titleVisibility: .visible) {
+        .confirmationDialog(deleting.map { "Delete “\($0.name)” with its \($0.cards.named("card"))?" } ?? "", isPresented: isSet($deleting), titleVisibility: .visible) {
             Button("Delete deck", role: .destructive) { if let deleting { delete(deleting) } }
         }
     }
@@ -265,10 +266,10 @@ struct TodayCard: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 6) {
                         Image(systemName: "flame.fill").foregroundStyle(app.activity.streak > 0 ? Palette.streak : .secondary)
-                        Text(app.activity.streak == 1 ? "1 day" : "\(app.activity.streak) days").font(.headline).contentTransition(.numericText())
+                        Text(app.activity.streak.named("day")).font(.headline).contentTransition(.numericText())
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Streak: \(app.activity.streak) days")
+                    .accessibilityLabel("Streak: \(app.activity.streak.named("day"))")
                     WeekStrip(week: app.activity.week, goal: app.settings.dailyGoal)
                     if app.activity.answered > 0 {
                         Text("\(minutes) today, \(accuracy) right").font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -282,7 +283,7 @@ struct TodayCard: View {
                         Image(systemName: "play.fill")
                         Text("Continue \(deck.name)").lineLimit(2).multilineTextAlignment(.leading)
                         Spacer()
-                        Text(deck.counts.total == 1 ? "1 card" : "\(deck.counts.total) cards").font(.subheadline.weight(.medium)).monospacedDigit().lineLimit(1).fixedSize()
+                        Text(deck.counts.total.named("card")).font(.subheadline.weight(.medium)).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .font(.headline)
                     .padding(.horizontal, 6)

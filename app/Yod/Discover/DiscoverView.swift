@@ -141,7 +141,7 @@ struct DiscoverView: View {
             Button { openAnkiWeb(search) } label: { Label("Search AnkiWeb for “\(search)”", systemImage: "globe") }
         }
         let hits = hits
-        Section(hits.isEmpty ? "" : hits.count == 1 ? "1 open deck" : "\(hits.count) open decks") { ForEach(hits) { EntryRow(entry: $0) } }
+        Section(hits.isEmpty ? "" : hits.count.named("open deck")) { ForEach(hits) { EntryRow(entry: $0) } }
     }
 }
 
@@ -195,7 +195,7 @@ private struct EntryRow: View {
     }
 
     private var size: String {
-        let cards = entry.cards.map { $0 == 1 ? "1 card" : "\($0.formatted()) cards" }
+        let cards = entry.cards.map { $0.named("card") }
         let decks = entry.files.count > 1 ? "\(entry.files.count) decks" : nil
         return [decks, cards].compactMap(\.self).joined(separator: ", ").nonEmpty ?? entry.files.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file))
     }
@@ -295,7 +295,7 @@ private struct FileRow: View {
 
     private var details: String {
         var parts = [file.size.formatted(.byteCount(style: .file))]
-        if let cards = file.cards { parts.insert("\(cards.formatted()) cards", at: 0) }
+        if let cards = file.cards { parts.insert(cards.named("card"), at: 0) }
         return parts.joined(separator: ", ")
     }
 }

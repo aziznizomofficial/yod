@@ -63,7 +63,7 @@ struct ImportView: View {
                 if let sample = model.sample { SampleHeader(sample: sample); SampleCards(sample: sample) }
                 Label {
                     Text(have == 0 ? "This is a whole collection. It becomes the collection on this phone."
-                         : "This is a whole collection. It replaces the \(have.formatted()) cards on this phone. A backup of them is made first.")
+                         : "This is a whole collection. It replaces the \(have.named("card")) on this phone. A backup of them is made first.")
                 } icon: { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Palette.accent) }
                     .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -72,7 +72,7 @@ struct ImportView: View {
         .safeAreaBar(edge: .bottom) {
             BigButton(have == 0 ? "Use this collection" : "Replace my collection") { have == 0 ? start(model) : (confirmsReplace = true) }
         }
-        .confirmationDialog("Replace all \(have.formatted()) cards on this phone?", isPresented: $confirmsReplace, titleVisibility: .visible) {
+        .confirmationDialog("Replace the \(have.named("card")) on this phone?", isPresented: $confirmsReplace, titleVisibility: .visible) {
             Button("Replace", role: .destructive) { start(model) }
         }
     }
@@ -134,7 +134,7 @@ private struct PackageForm: View {
                     Section {
                         Toggle("Bring learning progress along", isOn: $model.options.withScheduling)
                         if model.options.withScheduling { Toggle("Bring deck options along", isOn: $model.options.withDeckConfigs) }
-                    } footer: { Text("\(sample.studied.formatted()) cards in this file were already studied. Keep that if the progress is yours.") }
+                    } footer: { Text("Already studied in this file: \(sample.studied.named("card")). Keep that if the progress is yours.") }
                 }
             }
             Section {
@@ -266,7 +266,7 @@ private struct ImportDone: View {
                     .font(.system(size: 64)).foregroundStyle(Palette.accent).symbolEffect(.bounce, value: summary).padding(.top, 48)
                 Text(title).font(.title2.bold()).multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 10) {
-                    if !summary.added.isEmpty, !summary.updated.isEmpty { line("arrow.clockwise", "\(summary.updated.count.formatted()) notes updated") }
+                    if !summary.added.isEmpty, !summary.updated.isEmpty { line("arrow.clockwise", "\(summary.updated.count.named("note")) updated") }
                     if summary.same > 0 { line("equal", "\(summary.same.formatted()) you already had") }
                     ForEach(summary.skipped.sorted { $0.key < $1.key }, id: \.key) { reason, count in line("minus.circle", "\(count.formatted()) left out: \(reason)") }
                 }
@@ -292,8 +292,8 @@ private struct ImportDone: View {
 
     private var title: String {
         // Cards, because that is what the preview counted. An update may also bring some.
-        if !summary.added.isEmpty { return summary.cards == 1 ? "1 card added" : "\(summary.cards.formatted()) cards added" }
-        if !summary.updated.isEmpty { return summary.updated.count == 1 ? "1 note updated" : "\(summary.updated.count.formatted()) notes updated" }
+        if !summary.added.isEmpty { return "\(summary.cards.named("card")) added" }
+        if !summary.updated.isEmpty { return "\(summary.updated.count.named("note")) updated" }
         return "Nothing new in this file"
     }
     private func line(_ symbol: String, _ text: String) -> some View { Label(text, systemImage: symbol).font(.subheadline) }

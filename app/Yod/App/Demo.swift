@@ -121,6 +121,8 @@ nonisolated enum Demo {
         try engine.select(deck: engine.deck(named: "Arabic"))
         if !Set(CommandLine.arguments).isDisjoint(with: ["-import", "-file"]) { try makePackage(engine) }
         if CommandLine.arguments.contains("-special") { try addSpecialCards(engine) }
+        if CommandLine.arguments.contains("-twice") { _ = try add("Spanish travel", basic, [["Japan", "Japón"]]) }
+        if CommandLine.arguments.contains("-outdated") { try engine.setConfig("schedVer", to: 1) }
     }
 
     /// `-special` adds cards that do more than show text: a link, a hint, a sound and a typed answer. Their deck goes on by

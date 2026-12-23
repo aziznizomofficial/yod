@@ -154,7 +154,7 @@ struct BulkAddView: View {
                 rows.remove(atOffsets: gone)
             }
         } header: {
-            Text("\(chosen.count) of \(rows.count) notes")
+            Text("\(chosen.count) of \(rows.count.named("note"))")
         }
     }
 

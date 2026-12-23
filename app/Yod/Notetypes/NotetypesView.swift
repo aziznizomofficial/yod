@@ -20,7 +20,7 @@ struct NotetypesView: View {
                 NavigationLink { NotetypeEditor(id: type.id) { await load() } } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(type.name)
-                        Text(type.useCount == 1 ? "1 note" : "\(type.useCount) notes").font(.footnote).foregroundStyle(.secondary)
+                        Text(Int(type.useCount).named("note")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .swipeActions {
@@ -34,7 +34,7 @@ struct NotetypesView: View {
             Menu("Add", systemImage: "plus") { ForEach(Self.stock, id: \.0) { title, kind in Button(title) { add(kind) } } }
         }
         .task(id: app.changes) { await load() }
-        .confirmationDialog(deleting.map { "Delete “\($0.name)” and its \($0.useCount) notes?" } ?? "", isPresented: isSet($deleting), titleVisibility: .visible) {
+        .confirmationDialog(deleting.map { "Delete “\($0.name)” and its \(Int($0.useCount).named("note"))?" } ?? "", isPresented: isSet($deleting), titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 guard let id = deleting?.id else { return }
                 Task { await app.change("Note type deleted", symbol: "trash.fill") { try $0.removeNotetype(.init(id)) } }

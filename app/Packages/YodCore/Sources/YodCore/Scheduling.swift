@@ -36,6 +36,22 @@ extension Anki_Scheduler_SchedulingState {
     }
 }
 
+// MARK: - Anki's first scheduler
+
+extension Engine {
+    /// True for a collection that no Anki since 2021 has updated. The engine opens it, but cannot study with its scheduler.
+    public func isOutdated() -> Bool { (config("schedVer", as: Int.self) ?? 1) < 2 }
+
+    /// What "Update" does in Anki. The next sync then has to replace one copy with the other.
+    public func updateScheduler() throws {
+        try upgradeScheduler()
+        var latest = Anki_Config_SetConfigBoolRequest()
+        latest.key = .sched2021
+        latest.value = true
+        try setConfigBool(latest)
+    }
+}
+
 // MARK: - Custom scheduling
 
 /// Anki's `reviewer.js` runs the script. It asks for the answers with their context and hands them back changed.

@@ -73,7 +73,8 @@ struct MaintenanceView: View {
     @State private var database: String?
     @State private var media: Anki_Media_CheckMediaResponse?
     @State private var empty: Anki_CardRendering_EmptyCardsReport?
-    private enum Job { case database, media, empty }
+    @State private var twins: [Int64]?
+    private enum Job { case database, media, twins, empty }
 
     var body: some View {
         List {
@@ -86,17 +87,17 @@ struct MaintenanceView: View {
                 if let media {
                     if media.unused.isEmpty, media.missing.isEmpty { Text("Every file is used and none is missing.").font(.subheadline).foregroundStyle(.secondary) }
                     if !media.unused.isEmpty {
-                        DisclosureGroup("\(media.unused.count.formatted()) files no card uses") { ForEach(media.unused.prefix(200), id: \.self) { Text($0).font(.footnote) } }
+                        DisclosureGroup("\(media.unused.count.named("file")) no card uses") { ForEach(media.unused.prefix(200), id: \.self) { Text($0).font(.footnote) } }
                         Button("Move them to the bin", role: .destructive) { Task { await trash(media.unused) } }
                     }
                     if !media.missing.isEmpty {
-                        DisclosureGroup("\(media.missing.count.formatted()) files are missing") { ForEach(media.missing.prefix(200), id: \.self) { Text($0).font(.footnote) } }
+                        DisclosureGroup(media.missing.count.named("missing file")) { ForEach(media.missing.prefix(200), id: \.self) { Text($0).font(.footnote) } }
                         if !media.missingMediaNotes.isEmpty {
                             Button("Tag their notes “missing-media”") {
                                 var request = Anki_Tags_NoteIdsAndTagsRequest()
                                 request.noteIds = media.missingMediaNotes
                                 request.tags = "missing-media"
-                                Task { await app.change("\(media.missingMediaNotes.count) notes tagged") { [request] in _ = try $0.addNoteTags(request) } }
+                                Task { await app.change("\(media.missingMediaNotes.count.named("note")) tagged") { [request] in _ = try $0.addNoteTags(request) } }
                             }
                         }
                     }
@@ -107,11 +108,19 @@ struct MaintenanceView: View {
                 }
             }
             Section {
+                job(.twins, "Find notes you have twice", "doc.on.doc") { await findTwins() }
+                if let twins {
+                    if twins.isEmpty { Text("There are none.").font(.subheadline).foregroundStyle(.secondary) } else {
+                        Button("Show \(twins.count.named("note"))") { app.browseRequest = .twins(twins); app.tab = .browse }
+                    }
+                }
+            } footer: { Text("Notes that begin with the same text, whatever deck they are in.") }
+            Section {
                 job(.empty, "Find empty cards", "rectangle.dashed") { await findEmpty() }
                 if let empty {
                     let cards = empty.notes.flatMap(\.cardIds)
                     if cards.isEmpty { Text("There are none.").font(.subheadline).foregroundStyle(.secondary) } else {
-                        Button("Delete \(cards.count.formatted()) empty cards", role: .destructive) { Task { await delete(empty) } }
+                        Button("Delete \(cards.count.named("empty card"))", role: .destructive) { Task { await delete(empty) } }
                     }
                 }
             } footer: { Text("Cards with nothing on the front, left over when a note or its type was changed. Notes themselves are kept.") }
@@ -170,7 +179,7 @@ struct MaintenanceView: View {
         request.fnames = names
         do {
             try await app.engine.perform { [request] in try $0.trashMediaFiles(request) }
-            app.toast = Toast(text: "\(names.count) files moved to the bin", symbol: "trash.fill")
+            app.toast = Toast(text: "\(names.count.named("file")) moved to the bin", symbol: "trash.fill")
             await checkMedia()
         } catch { app.show(error) }
     }
@@ -181,6 +190,7 @@ struct MaintenanceView: View {
         }
     }
 
+    private func findTwins() async { do { twins = try await app.engine.perform { try $0.twins() } } catch { app.show(error) } }
     private func findEmpty() async { do { empty = try await app.engine.perform { try $0.getEmptyCards() } } catch { app.show(error) } }
 
     /// Deleting the last card of a note would delete the note, so one card of such a note always stays.
@@ -188,7 +198,7 @@ struct MaintenanceView: View {
         var request = Anki_Cards_RemoveCardsRequest()
         request.cardIds = report.notes.flatMap { $0.willDeleteNote ? Array($0.cardIds.dropFirst()) : $0.cardIds }
         guard !request.cardIds.isEmpty else { return app.show(PlainError("Each of these notes has only this one card. Open them in Browse to fix or delete them.")) }
-        if await app.change("\(request.cardIds.count) cards deleted", symbol: "trash.fill", { [request] in _ = try $0.removeCards(request) }) { await findEmpty() }
+        if await app.change("\(request.cardIds.count.named("card")) deleted", symbol: "trash.fill", { [request] in _ = try $0.removeCards(request) }) { await findEmpty() }
     }
 }
 
@@ -211,6 +221,7 @@ struct TagsView: View {
         }
         .overlay { if tags.isEmpty { ContentUnavailableView("No tags yet", systemImage: "tag", description: Text("Add tags to notes to find them again.")) } }
         .searchable(text: $search)
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
         .navigationTitle("Tags")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Remove unused") { Task { await app.change("Unused tags removed") { _ = try $0.clearUnusedTags() } } } }

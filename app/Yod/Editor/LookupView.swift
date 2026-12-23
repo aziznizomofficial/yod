@@ -49,7 +49,7 @@ struct LookupView: View {
                     }
                 }
                 if shown.count < languages.count {
-                    Button("\(languages.count - shown.count) more languages") { withAnimation { showsAllLanguages = true } }
+                    Button((languages.count - shown.count).named("more language")) { withAnimation { showsAllLanguages = true } }
                 }
                 if !recordings.isEmpty { Section("Recordings by native speakers") { ForEach(recordings, content: recordingRow) } }
                 if !sentences.isEmpty {
@@ -73,6 +73,7 @@ struct LookupView: View {
             }
             .overlay { status }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Word")
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .onSubmit(of: .search) { Task { await search() } }
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)

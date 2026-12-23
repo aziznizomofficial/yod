@@ -6,14 +6,14 @@ import YodCore
 final class BrowseModel {
     struct Filter: Equatable, Identifiable {
         enum Kind: Equatable {
-            case deck(String), tag(String), notetype(String), flag(CardFlag), state(State), added(UInt32), edited(UInt32), studied(UInt32), forgotten(UInt32), marked, leech
+            case deck(String), tag(String), notetype(String), flag(CardFlag), state(State), added(UInt32), edited(UInt32), studied(UInt32), forgotten(UInt32), marked, leech, twins([Int64])
         }
         enum State: String, CaseIterable, Identifiable {
             case new, learning, review, due, suspended, buried
             var id: Self { self }
         }
         var kind: Kind
-        var id: String { "\(kind)" }
+        var id: String { if case .twins = kind { "twins" } else { "\(kind)" } }
 
         var title: String {
             switch kind {
@@ -28,6 +28,7 @@ final class BrowseModel {
             case .forgotten(let days): days == 1 ? "Forgotten today" : "Forgotten in \(days) days"
             case .marked: "Marked"
             case .leech: "Cards I keep forgetting"
+            case .twins: "Twice"
             }
         }
 
@@ -42,6 +43,7 @@ final class BrowseModel {
             case .added: "plus.circle"
             case .edited: "pencil.circle"
             case .studied, .forgotten: "clock"
+            case .twins: "doc.on.doc"
             }
         }
 
@@ -70,6 +72,7 @@ final class BrowseModel {
                 node.rated.rating = .again
             case .marked: node.tag = "marked"
             case .leech: node.tag = "leech"
+            case .twins(let notes): node.nids.ids = notes
             }
         }
     }
@@ -103,7 +106,12 @@ final class BrowseModel {
     struct Query: Equatable {
         var text: String, filters: [Filter], sort: BrowserSort, reversed: Bool, notes: Bool, changes: Int
     }
-    var query: Query { Query(text: text, filters: filters, sort: sort, reversed: reversed, notes: showsNotes, changes: app.changes) }
+    var query: Query {
+        Query(text: text, filters: filters, sort: showsTwins ? .sortField : sort, reversed: !showsTwins && reversed,
+              notes: showsTwins || showsNotes, changes: app.changes)
+    }
+    /// Notes that are there twice stand next to each other, whatever the list is sorted by otherwise.
+    var showsTwins: Bool { filters.contains { $0.id == "twins" } }
 
     func search() async {
         generation += 1
@@ -162,7 +170,7 @@ final class BrowseModel {
         if done { selection = [] }
     }
 
-    private var noun: (Int) -> String { listsNotes ? { $0 == 1 ? "1 note" : "\($0) notes" } : { $0 == 1 ? "1 card" : "\($0) cards" } }
+    private var noun: (Int) -> String { listsNotes ? { $0.named("note") } : { $0.named("card") } }
 
     func move(to deck: Int64, name: String) async {
         await act({ [noun] in "\(noun($0)) moved to \(name)" }) { engine, cards, _ in
@@ -197,9 +205,24 @@ final class BrowseModel {
         }
     }
 
+    func grade(_ rating: Rating) async { await act({ [noun] in "\(noun($0)) graded \(rating.title)" }) { try $0.grade(cards: $1, rating); _ = $2 } }
     func forget() async { await act({ [noun] in "\(noun($0)) start again as new" }) { try $0.forget(cards: $1); _ = $2 } }
     func setDue(_ days: String) async { await act({ [noun] in "Due date changed for \(noun($0))" }) { try $0.setDue(cards: $1, days: days); _ = $2 } }
     func delete() async { await act({ [noun] in "\(noun($0)) deleted" }) { engine, _, notes in try engine.remove(notes: notes) } }
+
+    /// New cards that should be learned before or after all others, in the order of the list.
+    func lineUp(first: Bool) async {
+        let chosen = ids.filter(selection.contains), notesMode = listsNotes
+        let done = await app.apply { engine in
+            let cards = notesMode ? try chosen.flatMap { try engine.cardsOfNote(.init($0)).cids } : chosen
+            let step = first ? "Learn first" : "Learn last"
+            var count = 0
+            let canUndo = try engine.asOneStep(step) { count = try $0.line(up: cards, first: first) }
+            guard count > 0 else { return Toast(text: "Only new cards wait in line", symbol: "info.circle") }
+            return Toast(text: "\(count.named("new card")) \(count == 1 ? "comes" : "come") \(first ? "first" : "last")", undo: canUndo ? step : nil)
+        }
+        if done { selection = [] }
+    }
 
     func replace(_ find: String, with replacement: String, matchCase: Bool, regex: Bool) async {
         let chosen = Array(selection), notesMode = listsNotes
@@ -214,7 +237,7 @@ final class BrowseModel {
                 request.regex = regex
                 count = Int(try engine.findAndReplace(request).count)
             }
-            return Toast(text: count == 1 ? "1 note changed" : "\(count) notes changed", undo: canUndo ? "Find and replace" : nil)
+            return Toast(text: "\(count.named("note")) changed", undo: canUndo ? "Find and replace" : nil)
         }
     }
 }

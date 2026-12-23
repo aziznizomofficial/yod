@@ -157,7 +157,7 @@ struct OutlookView: View {
         guard let picked, picked * step < outlook.minutes.count else { return "Touch the line to see a date" }
         let days = picked * step..<min(outlook.minutes.count, (picked + 1) * step)
         let cards = Int(average(Array(outlook.answers[days])).rounded())
-        return "\(day(picked).formatted(date: .abbreviated, time: .omitted)): \(duration(average(Array(outlook.minutes[days])))), \(cards.formatted()) answers a day"
+        return "\(day(picked).formatted(date: .abbreviated, time: .omitted)): \(duration(average(Array(outlook.minutes[days])))), \(cards.named("answer")) a day"
     }
 
     private func finish(_ outlook: Outlook) -> String {
