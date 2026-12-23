@@ -942,10 +942,13 @@ final class YodUITests: XCTestCase {
         var found: [String] = []
         func check(_ screen: String) throws {
             sleep(1)
+            // The keyboard and the words it suggests just above are Apple's.
+            let keys = app.keyboards.firstMatch, end = keys.exists ? keys.frame.minY - 50 : .infinity
             // Left out: touch sizes, because it takes the bars of a chart for buttons, and text without an element, which it
             // sees under the edge of a bar.
             try app.performAccessibilityAudit(for: [.contrast, .dynamicType, .sufficientElementDescription, .textClipped]) { issue in
-                found.append("\(screen): \(issue.compactDescription), \(issue.element?.label ?? "?") \(issue.element?.frame ?? .zero)")
+                let frame = issue.element?.frame ?? .zero
+                if frame.minY < end { found.append("\(screen): \(issue.compactDescription), \(issue.element?.label ?? "?") \(frame)") }
                 return true
             }
         }
