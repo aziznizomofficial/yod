@@ -19,7 +19,7 @@ import Testing
         let out = file("trip.apkg")
         #expect(try from.engine.export(options, to: out, collection: from.files) == 2)
 
-        let sample = try DeckSample(out, kind: .package)
+        let sample = try DeckSample([out], kind: .package)
         #expect(sample.notes == 2 && sample.cards.count == 2 && sample.media == 1 && sample.studied == 0)
         #expect(sample.decks.map(\.name) == ["Trip"])
 
@@ -33,6 +33,39 @@ import Testing
         #expect(again.added.isEmpty && again.cards == 0 && again.same == 2)
     }
 
+    /// More files than Anki has undo steps, and one of them broken.
+    @Test func aSeriesComesInAsOneTidyDeck() throws {
+        let from = try Sandbox()
+        var files: [URL] = []
+        for n in 1...34 {
+            try from.add("Basic", ["front \(n)", "back"], deck: "Lesson \(n)")
+            var options = ExportOptions()
+            options.deck = try from.engine.deck(named: "Lesson \(n)")
+            files.append(file("lesson.apkg"))
+            _ = try from.engine.export(options, to: files[n - 1], collection: from.files)
+        }
+        let broken = file("broken.apkg")
+        try Data("not a deck".utf8).write(to: broken)
+        let sample = try DeckSample(files, kind: .package)
+        #expect(sample.cards.count == 34 && sample.decks.count == 34)
+
+        let to = try Sandbox(), presets = try to.engine.getImportAnkiPackagePresets()
+        try to.add("Basic", ["mine", "1"], deck: "Mine")
+        let before = try to.engine.decks()
+        let result = try to.engine.importSeries(files + [broken], named: "Course::A", options: presets)
+        #expect(result.added.count == 34 && result.cards == 34 && result.skipped.values.reduce(0, +) == 1)
+        let course = try #require(try to.engine.decks().first { $0.name == "Course: A" })
+        #expect(course.id == result.deck && course.children.map(\.name) == (1...34).map { $0 < 10 ? "Lesson 0\($0)" : "Lesson \($0)" })
+        _ = try to.engine.undo()
+        #expect(try to.engine.decks() == before && to.engine.searchCards("").count == 1)
+
+        // Stopped half-way, nothing stays either.
+        #expect(throws: CancellationError.self) {
+            try to.engine.importSeries(files, named: "Course", options: presets) { if $0 == 32 { throw CancellationError() } }
+        }
+        #expect(try to.engine.decks() == before && to.engine.searchCards("").count == 1)
+    }
+
     @Test func aWholeCollectionReplacesAnother() throws {
         let from = try Sandbox()
         try from.add("Basic", ["kept", "1"])
@@ -42,7 +75,7 @@ import Testing
         #expect(try from.engine.export(options, to: out, collection: from.files) == 1)
         #expect(try from.engine.searchNotes("").count == 1, "the collection is open again after the export")
 
-        let sample = try DeckSample(out, kind: .collection)
+        let sample = try DeckSample([out], kind: .collection)
         #expect(sample.notes == 1)
 
         let to = try Sandbox()
@@ -57,7 +90,7 @@ import Testing
     @Test func abrokenFileChangesNothing() throws {
         let bad = file("bad.colpkg")
         try Data("not a zip".utf8).write(to: bad)
-        #expect(throws: (any Error).self) { try DeckSample(bad, kind: .collection) }
+        #expect(throws: (any Error).self) { try DeckSample([bad], kind: .collection) }
         let box = try Sandbox()
         try box.add("Basic", ["safe", "1"])
         try box.engine.close()

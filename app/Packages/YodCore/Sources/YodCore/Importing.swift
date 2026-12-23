@@ -33,20 +33,22 @@ public final class DeckSample: Sendable {
     public let studied: Int
     public let media: Int
 
-    public init(_ file: URL, kind: DeckFile) throws {
+    /// Several files are the parts of one series. `report` hears which of them is being read, and may throw to stop.
+    public init(_ sources: [URL], kind: DeckFile, report: (Int) throws -> Void = { _ in }) throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Sample-\(UUID().uuidString)", directoryHint: .isDirectory)
         let engine = try Engine(languages: Locale.preferredLanguages)
         let files = CollectionFiles(folder: folder)
         do {
             if kind == .collection {
-                try engine.replaceCollection(files, with: file)
+                try engine.replaceCollection(files, with: sources[0])
                 try engine.open(files)
             } else {
                 try engine.open(files)
                 var options = Anki_ImportExport_ImportAnkiPackageOptions()
                 options.withScheduling = true
                 options.withDeckConfigs = true
-                _ = try engine.importPackage(file, options: options)
+                if sources.count == 1 { _ = try engine.importPackage(sources[0], options: options) }
+                else { _ = try engine.importSeries(sources, named: nil, options: options, report: report) }
             }
             notes = try engine.searchNotes("").count
             cards = try engine.searchCards("", column: "cardDue")
@@ -95,6 +97,17 @@ public struct ImportSummary: Sendable, Equatable {
 
     public var touched: [Int64] { added + updated }
 
+    init() {}
+
+    /// The next file of a series. What it changes in notes that an earlier file brought is no news.
+    mutating func add(_ other: ImportSummary) {
+        let known = Set(added + updated)
+        added += other.added
+        updated += other.updated.filter { !known.contains($0) }
+        same += other.same
+        skipped.merge(other.skipped, uniquingKeysWith: +)
+    }
+
     init(_ log: Anki_ImportExport_ImportResponse.Log) {
         // Text notes whose first field already existed. What happened to them depends on what was asked for.
         let matched = log.firstFieldMatch.map(\.id.nid)
@@ -114,6 +127,52 @@ extension Engine {
         request.packagePath = file.path(percentEncoded: false)
         request.options = options
         return try counting { try importAnkiPackage(request) }
+    }
+
+    /// Bring in the files of a series as one step that Undo takes back at once. Several new decks go into one with this
+    /// name, in the order of their numbers. A file that cannot be read is left out.
+    public func importSeries(_ files: [URL], named name: String?, options: Anki_ImportExport_ImportAnkiPackageOptions, report: (Int) throws -> Void = { _ in }) throws -> ImportSummary {
+        let before = try Set(decks().map(\.id)), cards = try searchCards("").count
+        var sum = ImportSummary(), failure: (any Error)?
+        _ = try asOneStep("Decks added") { engine, join in
+            for (n, file) in files.enumerated() {
+                try report(n)
+                var request = Anki_ImportExport_ImportAnkiPackageRequest()
+                request.packagePath = file.path(percentEncoded: false)
+                request.options = options
+                do {
+                    try sum.add(ImportSummary(engine.importAnkiPackage(request).log))
+                } catch let error as EngineError where !error.isInterrupted {
+                    failure = error
+                    sum.skipped["the file could not be read", default: 0] += 1
+                }
+                try join()
+            }
+            let new = try engine.decks().filter { !before.contains($0.id) && $0.cards > 0 }
+            if let name, new.count > 1 { try engine.gather(new, into: name, join) }
+        }
+        if let failure, sum.touched.isEmpty, sum.same == 0 { throw failure }
+        sum.cards = try searchCards("").count - cards
+        sum.deck = try? topDeck(ofNotes: sum.touched)
+        return sum
+    }
+
+    /// Put decks inside another one. Numbers in their names get the same length, because Anki sorts by letters: "Lesson 2"
+    /// would come after "Lesson 10".
+    private func gather(_ decks: [DeckNode], into parent: String, _ join: () throws -> Void) throws {
+        let number = #/[0-9]+/#
+        let digits = decks.compactMap { $0.fullName.firstMatch(of: number)?.0.count }.max() ?? 0
+        for deck in decks {
+            var name = deck.fullName
+            if let match = name.firstMatch(of: number), match.0.count < digits {
+                name.replaceSubrange(match.range, with: String(repeating: "0", count: digits - match.0.count) + match.0)
+            }
+            var request = Anki_Decks_RenameDeckRequest()
+            request.deckID = deck.id
+            request.newName = "\(parent.replacing("::", with: ": "))::\(name)"
+            _ = try renameDeck(request)
+            try join()
+        }
     }
 
     public func importText(_ file: URL, _ metadata: Anki_ImportExport_CsvMetadata) throws -> ImportSummary {

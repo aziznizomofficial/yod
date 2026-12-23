@@ -58,7 +58,7 @@ struct SettingsView: View {
                 dismiss()
                 Task {
                     try? await Task.sleep(for: .milliseconds(500))
-                    app.importing = .init(url: url)
+                    app.importing = .init(files: [url])
                 }
             }
         }

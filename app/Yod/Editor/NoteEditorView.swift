@@ -45,6 +45,8 @@ private struct EditorScreen: View {
     @State private var confirmsDelete = false
     @State private var confirmsDiscard = false
     @State private var addedCount = 0
+    @State private var hasKeyboard = false
+    @Environment(\.verticalSizeClass) private var height
 
     enum Sheet: Identifiable {
         case deck, tags, preview, camera, recorder, drawing, speech(String), lookup(String), occlusion(OcclusionView.Mode), changeType, edit(Int64), info(Int64), bulk
@@ -53,12 +55,14 @@ private struct EditorScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
+            if height == .regular || !hasKeyboard { header } // sideways, the keyboard leaves room for the text only
             EditorWebView(page: model.page)
                 .overlay { if model.isOcclusion { occlusionPrompt } }
         }
         .background(Color(.systemGroupedBackground))
         .safeAreaInset(edge: .bottom, spacing: 0) { if model.isLoaded, !model.isOcclusion { EditorToolbar(model: model, open: open) } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in hasKeyboard = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in hasKeyboard = false }
         .navigationTitle(model.isAdding ? "New note" : "Edit note")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }

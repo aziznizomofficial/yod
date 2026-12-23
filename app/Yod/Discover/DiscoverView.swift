@@ -36,7 +36,7 @@ struct DiscoverView: View {
         .fullScreenCover(item: $web) { AnkiWebView(address: $0.url) }
         .fileImporter(isPresented: $picksFile, allowedContentTypes: Self.fileTypes) { result in
             switch result {
-            case .success(let url): app.importing = .init(url: url)
+            case .success(let url): app.importing = .init(files: [url])
             case .failure(let error): app.show(error)
             }
         }
@@ -189,7 +189,11 @@ private struct EntryRow: View {
 
 private struct DeckPage: View {
     var entry: Catalog.Entry
+    @Environment(AppModel.self) private var app
     @State private var showsAll = false
+
+    private var size: Int64 { entry.files.reduce(0) { $0 + $1.size } }
+    private static let mostAtOnce: Int64 = 300_000_000
 
     var body: some View {
         List {
@@ -198,7 +202,7 @@ private struct DeckPage: View {
                     HStack(spacing: 14) {
                         Tile(symbol: Tile.symbol(for: entry.category), size: 64)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(entry.title).font(.title2.bold())
+                            Text(entry.title).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
                             Text("by \(entry.publisher)").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -212,9 +216,20 @@ private struct DeckPage: View {
                 }
                 .padding(.vertical, 6)
             }
-            Section(entry.files.count == 1 ? "Deck" : "\(entry.files.count) decks") {
-                ForEach(showsAll ? entry.files : Array(entry.files.prefix(12))) { FileRow(file: $0) }
-                if entry.files.count > 12, !showsAll { Button("Show all") { withAnimation { showsAll = true } } }
+            Section {
+                ForEach(showsAll ? entry.files : Array(entry.files.prefix(12))) { file in
+                    FileRow(file: file, button: GetButton(id: file.url, title: "Get") { await Downloads.shared.get(file.url, title: file.title, into: app) })
+                }
+                if entry.files.count > 12, !showsAll { Button("Show all \(entry.files.count)") { withAnimation { showsAll = true } } }
+            } header: {
+                HStack {
+                    Text(entry.files.count == 1 ? "Deck" : "\(entry.files.count) decks")
+                    Spacer()
+                    if entry.files.count > 1, size < Self.mostAtOnce {
+                        Text(size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(.secondary)
+                        GetButton(id: entry.source, title: "Get all") { await Downloads.shared.getAll(of: entry, into: app) }
+                    }
+                }
             }
             if let sample = entry.files.lazy.compactMap(\.sample).first(where: { !$0.isEmpty }) {
                 Section("From the deck") {
@@ -239,8 +254,7 @@ private struct DeckPage: View {
 
 private struct FileRow: View {
     var file: Catalog.File
-    @Environment(AppModel.self) private var app
-    @State private var downloads = Downloads.shared
+    var button: GetButton
 
     var body: some View {
         HStack(spacing: 12) {
@@ -249,22 +263,7 @@ private struct FileRow: View {
                 Text(details).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
-            if let progress = downloads.progress[file.url] {
-                Button { downloads.cancel(file.url) } label: {
-                    ZStack {
-                        Circle().stroke(.quaternary, lineWidth: 3)
-                        Circle().trim(from: 0, to: max(0.03, progress)).stroke(Palette.accent, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-                        RoundedRectangle(cornerRadius: 2).fill(Palette.accent).frame(width: 9, height: 9)
-                    }
-                    .frame(width: 30, height: 30)
-                    .animation(.linear(duration: 0.2), value: progress)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Stop the download").accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
-            } else {
-                Button("Get") { Task { await downloads.get(file.url, title: file.title, into: app) } }
-                    .font(.subheadline.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule).tint(Palette.accent)
-            }
+            button
         }
     }
 
@@ -272,5 +271,32 @@ private struct FileRow: View {
         var parts = [file.size.formatted(.byteCount(style: .file))]
         if let cards = file.cards { parts.insert("\(cards.formatted()) cards", at: 0) }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// Turns into a ring while the download runs. A tap on that stops it.
+private struct GetButton: View {
+    var id: URL
+    var title: String
+    var get: () async -> Void
+    @State private var downloads = Downloads.shared
+
+    var body: some View {
+        if let progress = downloads.progress[id] {
+            Button { downloads.cancel(id) } label: {
+                ZStack {
+                    Circle().stroke(.quaternary, lineWidth: 3)
+                    Circle().trim(from: 0, to: max(0.03, progress)).stroke(Palette.accent, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                    RoundedRectangle(cornerRadius: 2).fill(Palette.accent).frame(width: 9, height: 9)
+                }
+                .frame(width: 30, height: 30)
+                .animation(.linear(duration: 0.2), value: progress)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop the download").accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
+        } else {
+            Button(title) { Task { await get() } }
+                .font(.subheadline.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule).tint(Palette.accent)
+        }
     }
 }

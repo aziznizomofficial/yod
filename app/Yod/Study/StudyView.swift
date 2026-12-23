@@ -10,6 +10,7 @@ struct StudyView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var height
 
     @State private var top = 0.0
     @State private var bottom = 0.0
@@ -186,6 +187,7 @@ struct StudyView: View {
             if model.item?.flag != CardFlag.none || model.item?.isMarked == true { badges }
         }
         .padding(.horizontal, 14)
+        .padding(.top, height == .compact ? 10 : 0) // sideways there is no status bar to keep a distance
         .padding(.bottom, 6)
         .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { top = $0 }
     }

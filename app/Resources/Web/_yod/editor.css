@@ -1,3 +1,6 @@
+/* Arabic letters carry small vowel signs, which are hard to read at the size of Latin text. */
+@font-face { font-family: Arabic; src: local("GeezaPro"); size-adjust: 125%; unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Arabic; font-weight: bold; src: local("GeezaPro-Bold"); size-adjust: 125%; unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
 :root {
     --fg: #000; --muted: rgb(60 60 67 / 60%); --field: #fff; --accent: #7a45ec; --line: rgb(60 60 67 / 12%); --warn: #c27400;
     color-scheme: light;
@@ -5,21 +8,22 @@
 :root.night { --fg: #fff; --muted: rgb(235 235 245 / 60%); --field: #1c1c1e; --accent: #a882ff; --line: rgb(84 84 88 / 50%); --warn: #ffb340; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: transparent; }
-body { font: 17px/1.45 -apple-system, sans-serif; color: var(--fg); padding: 0 16px 24px; -webkit-text-size-adjust: 100%; }
+html { font: -apple-system-body; } /* 1rem is the text size chosen in iOS, 17px if nobody changed it */
+body { font: 1rem/1.5 Arabic, -apple-system, sans-serif; color: var(--fg); padding: 0 16px 24px; -webkit-text-size-adjust: 100%; }
 .field { background: var(--field); border-radius: 18px; margin-bottom: 12px; padding: 10px 16px 12px; border: 1.5px solid transparent; transition: border-color .15s; }
 .field:focus-within { border-color: var(--accent); }
 .field.duplicate { border-color: var(--warn); }
 .head { display: flex; align-items: center; gap: 4px; min-height: 28px; }
-.name { flex: 1; font-size: 13px; font-weight: 600; color: var(--muted); }
-.head button { border: 0; background: none; padding: 6px 7px; margin: -3px -3px; border-radius: 9px; color: var(--muted); font: 600 12px ui-monospace, monospace; }
+.name { flex: 1; font-size: .765rem; font-weight: 600; color: var(--muted); }
+.head button { border: 0; background: none; padding: 6px 7px; margin: -3px -3px; border-radius: 9px; color: var(--muted); font: 600 .706rem ui-monospace, monospace; }
 .head button svg { width: 17px; height: 17px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .head button.on { color: var(--accent); }
 .text, .html { min-height: 30px; width: 100%; outline: none; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; caret-color: var(--accent); }
 .text:empty::before { content: attr(data-hint); color: var(--muted); opacity: .6; pointer-events: none; }
 .text img { max-width: 100%; max-height: 240px; border-radius: 10px; vertical-align: middle; }
 .text a { color: var(--accent); }
-.html { display: none; border: 0; padding: 0; background: none; color: inherit; font: 14px/1.5 ui-monospace, monospace; resize: none; field-sizing: content; }
+.html { display: none; border: 0; padding: 0; background: none; color: inherit; font: .824rem/1.5 Arabic, ui-monospace, monospace; resize: none; field-sizing: content; }
 .field.source .text { display: none; }
 .field.source .html { display: block; }
-.warning { font-size: 13px; color: var(--warn); padding-top: 6px; }
+.warning { font-size: .765rem; color: var(--warn); padding-top: 6px; }
 .warning:empty { display: none; }

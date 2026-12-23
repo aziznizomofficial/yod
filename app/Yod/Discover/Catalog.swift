@@ -19,10 +19,9 @@ nonisolated struct Catalog: Codable, Sendable, Equatable {
         var source: URL
         var files: [File]
 
-        var size: Int64 { files.first?.size ?? 0 }
         var publisher: String { String(id.split(separator: "/").first ?? "") }
         func matches(_ words: [String]) -> Bool {
-            let text = "\(title) \(about) \(category) \(languages.joined(separator: " ")) \(id) \(files.prefix(12).map(\.title).joined(separator: " "))"
+            let text = "\(title) \(about) \(category) \(languages.joined(separator: " ")) \(id) \(files.map(\.title).joined(separator: " "))"
             return words.allSatisfy { text.localizedStandardContains($0) }
         }
 
@@ -78,7 +77,7 @@ final class CatalogStore {
     }
 
     @concurrent private static func read() async -> Catalog? {
-        let copies = [saved, Bundle.main.url(forResource: "decks", withExtension: "json")].compactMap { url in
+        let copies = [Bundle.main.url(forResource: "decks", withExtension: "json"), saved].compactMap { url in
             url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Catalog.self, from: $0) }
         }
         return copies.max { $0.updated < $1.updated }
@@ -97,26 +96,49 @@ final class CatalogStore {
 @Observable
 final class Downloads {
     static let shared = Downloads()
-    /// How far each one is, 0 to 1. Zero while the size is unknown.
+    /// How far each one is, 0 to 1. Zero while the size is unknown. A series goes by the address of its page.
     private(set) var progress: [URL: Double] = [:]
-    @ObservationIgnored private var tasks: [URL: Task<URL, any Error>] = [:]
+    @ObservationIgnored private var tasks: [URL: Task<[URL], any Error>] = [:]
 
-    func isLoading(_ url: URL) -> Bool { progress[url] != nil }
     func cancel(_ url: URL) { tasks[url]?.cancel() }
 
     /// Fetch a deck and open it in the import screen.
     func get(_ url: URL, title: String?, into app: AppModel) async {
-        guard tasks[url] == nil else { return }
-        progress[url] = 0
-        let task = Task { try await Self.download(url) { [weak self] in self?.progress[url] = $0 } }
-        tasks[url] = task
+        await run(for: url, title: title, app) { [weak self] in [try await Self.download(url) { self?.progress[url] = $0 }] }
+    }
+
+    /// Fetch all files of a series, a few at a time, and open them together.
+    func getAll(of entry: Catalog.Entry, into app: AppModel) async {
+        let urls = entry.files.map(\.url), id = entry.source
+        await run(for: id, title: entry.title, app) { [weak self] in
+            try await withThrowingTaskGroup(of: (Int, URL).self) { group in
+                var files: [Int: URL] = [:], waiting = Array(urls.enumerated().reversed())
+                func start() {
+                    guard let (n, url) = waiting.popLast() else { return }
+                    group.addTask { (n, try await Self.download(url) { _ in }) }
+                }
+                for _ in 0..<6 { start() }
+                while let (n, file) = try await group.next() {
+                    files[n] = file
+                    self?.progress[id] = Double(files.count) / Double(urls.count)
+                    start()
+                }
+                return urls.indices.compactMap { files[$0] }
+            }
+        }
+    }
+
+    private func run(for id: URL, title: String?, _ app: AppModel, _ work: @escaping @MainActor () async throws -> [URL]) async {
+        guard tasks[id] == nil else { return }
+        progress[id] = 0
+        let task = Task { try await work() }
+        tasks[id] = task
         defer {
-            tasks[url] = nil
-            progress[url] = nil
+            tasks[id] = nil
+            progress[id] = nil
         }
         do {
-            let file = try await task.value
-            app.importing = .init(url: file, title: title)
+            app.importing = .init(files: try await task.value, title: title)
         } catch {
             if (error as? URLError)?.code != .cancelled, !(error is CancellationError) { app.show(error) }
         }

@@ -34,6 +34,14 @@ nonisolated enum Demo {
         }, "yod.end-web-pages" as CFString, nil, .deliverImmediately)
     }
 
+    /// `-sideways` turns the app on its side, which a simulator without a window does for nobody.
+    @MainActor static func turn() {
+        guard CommandLine.arguments.contains("-sideways") else { return }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { print("not turned:", $0) }
+        }
+    }
+
     static func clear() {
         try? FileManager.default.removeItem(at: files.folder)
         Keychain.save(nil)
@@ -105,7 +113,7 @@ nonisolated enum Demo {
         try engine.setFlag(.orange, cards: Array(ids(arabic.prefix(1))))
         try engine.setMarked(true, note: spanish[1])
         try engine.select(deck: engine.deck(named: "Arabic"))
-        if CommandLine.arguments.contains("-import") { try makePackage(engine) }
+        if !Set(CommandLine.arguments).isDisjoint(with: ["-import", "-file"]) { try makePackage(engine) }
     }
 
     /// Four months of studying, written straight into the review log: every card comes back a little later each time, and
@@ -171,7 +179,8 @@ nonisolated enum Demo {
     }
 
     /// A deck file to import, made from a deck that is then deleted again.
-    static let package = URL.temporaryDirectory.appending(path: "Rivers.apkg")
+    /// With `-import` the app opens it by itself, with `-file` it waits in the Files app.
+    static let package = (CommandLine.arguments.contains("-file") ? URL.documentsDirectory : .temporaryDirectory).appending(path: "Rivers.apkg")
     private static func makePackage(_ engine: Engine) throws {
         let basic = try engine.getNotetypeIdByName(.init("Basic")).ntid, deck = try engine.deck(named: "Rivers")
         for (river, length) in [("Nile", "6,650 km"), ("Amazon", "6,400 km"), ("Yangtze", "6,300 km"), ("Danube", "2,850 km"), ("Amu Darya", "2,540 km")] {

@@ -58,7 +58,7 @@ struct AnkiWebView: View {
                 dismiss()
                 Task {
                     try? await Task.sleep(for: .milliseconds(500)) // two sheets cannot change places at once
-                    app.importing = .init(url: file)
+                    app.importing = .init(files: [file])
                 }
             }
             page.onFailure = { app.show($0) }

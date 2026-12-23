@@ -11,7 +11,7 @@
     "Chinese"
    ],
    "license": "See licence",
-   "stars": 3277,
+   "stars": 3278,
    "updated": "2026-12-23",
    "version": "26.12.22_3",
    "source": "https://github.com/5mdld/anki-jlpt-decks",
@@ -32,7 +32,7 @@
     "Chinese"
    ],
    "license": "See licence",
-   "stars": 578,
+   "stars": 579,
    "updated": "2026-12-07",
    "version": null,
    "source": "https://github.com/QERSSD/HowToAvoidScams",
@@ -859,7 +859,27 @@
     {
      "title": "All chapters",
      "size": 1143453,
-     "url": "https://github.com/NathanielDamours/fastai-flashcards/raw/main/decks/_all.apkg"
+     "url": "https://github.com/NathanielDamours/fastai-flashcards/raw/main/decks/_all.apkg",
+     "notes": 356,
+     "cards": 356,
+     "sample": [
+      [
+       "Are image models only useful for photos?",
+       "Nope! Image models can be useful for other types of images like sketches, medical data, etc. However, a lot of information can be…"
+      ],
+      [
+       "The universal approximation theorem shows that any function can be approximated as closely as needed using just one nonlinearity. So why…",
+       "There are practical performance benefits to using more than one nonlinearity. We can use a deeper model with less number of parameters,…"
+      ],
+      [
+       "What is a latent factor?",
+       "It's a factor is not explicitly given to the model and instead learned (hence \"latent\"). This factor is important for the prediction of…"
+      ],
+      [
+       "What statistics are used to normalize in batch normalization during validation?",
+       "The running mean of the statistics calculated during training."
+      ]
+     ]
     },
     {
      "title": "Collaborative filtering",
@@ -1141,25 +1161,7 @@
      "size": 21199,
      "url": "https://github.com/NathanielDamours/fastai-flashcards/raw/main/decks/09_tabular.apkg",
      "notes": 32,
-     "cards": 32,
-     "sample": [
-      [
-       "Does using embeddings improve the performance of a random forest?",
-       "Entity embeddings contains richer representations of the categorical features and definitely can improve the performance of other models…"
-      ],
-      [
-       "How do you tell a pandas' DataFrame that some categorical columns need a special ordering?",
-       "By using set_categories with the argument ordered=True and passing in the ordered list this information represented in the pandas'…"
-      ],
-      [
-       "What is boosting?",
-       "We train a model that underfits the dataset, and train subsequent models that predicts the error of the original model. We then add the…"
-      ],
-      [
-       "What's the purpose of removing unimportant variables?",
-       "Sometimes, it is better to have a more interpretable model with less features, so removing unimportant variables helps in that regard."
-      ]
-     ]
+     "cards": 32
     }
    ]
   },
@@ -1280,22 +1282,102 @@
     {
      "title": "Advanced models of computation",
      "size": 1719447,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/Modelos%20de%20Computaci%C3%B3n%20Avanzados.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/Modelos%20de%20Computaci%C3%B3n%20Avanzados.apkg",
+     "notes": 79,
+     "cards": 84,
+     "sample": [
+      [
+       "2 ejemplos de problemas DP-Completos",
+       "1. SAT-UNSAT: Dados dos conjuntos de claúsulas, determinar si el primero es consistente y el segundo no 2. Viajante de comercio exacto"
+      ],
+      [
+       "Complejidad de una MT no determinista",
+       "Una MT no determinista tiene complejidad sii, si entonces todas las posibles ejecuciones terminan en pasos (o no usan más de casillas)"
+      ],
+      [
+       "Lenguaje Post-Turing",
+       "Es un lenguaje con instrucciones: - PRINT a, imprime a en la posición actual - IF a GOTO L, ve a la instrucción L si hay una a - RIGHT,…"
+      ],
+      [
+       "SAT",
+       "Problema NP-Completo. Dado un conjunto de proposiciones y una colección de claúsulas (disyunciones de literales) sobre ellos, ¿existe una…"
+      ]
+     ]
     },
     {
      "title": "Algebra 1",
      "size": 1627575,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%201.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%201.apkg",
+     "notes": 107,
+     "cards": 195,
+     "sample": [
+      [
+       "1) Todo [...] es [...] 2) Si es un DFU, entonces todo [...] es [...].",
+       "1) Todo primo es irreducible 2) Si es un DFU, entonces todo irreducible es primo."
+      ],
+      [
+       "Dominio Euclídeo",
+       "Un dominio de integridad es un dominio euclídeo si (función euclídea) tal que: - -"
+      ],
+      [
+       "Sea tal que no es cuadrado. Entonces:",
+       "También podemos considerar"
+      ],
+      [
+       "Subanillo",
+       "Sea anillo. es subanillo de si: - - está cerrado respecto de la suma. - está cerrado respecto del producto. forman un anillo."
+      ]
+     ]
     },
     {
      "title": "Algebra 2",
      "size": 1478151,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%202.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%202.apkg",
+     "notes": 88,
+     "cards": 119,
+     "sample": [
+      [
+       "Dadas dos permutaciones [...]",
+       "Dadas dos permutaciones disjuntas"
+      ],
+      [
+       "Tema: Teorema de isomorfía",
+       "- Primer teorema de isomorfía - Corolario (fórmula de núcleo e imagen) - Previous remarks - Segundo teorema - Tercer teorema"
+      ],
+      [
+       "es serie de composición si y sólo si es [...]",
+       "es serie de composición si y sólo si es simple"
+      ],
+      [
+       "es [...] si y sólo si es simple",
+       "es serie de composición si y sólo si es simple"
+      ]
+     ]
     },
     {
      "title": "Algebra 3",
      "size": 1757002,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%203.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%203.apkg",
+     "notes": 102,
+     "cards": 139,
+     "sample": [
+      [
+       "Dada una torre con E/K normal: F/K es normal sii [...]",
+       "Dada una torre con E/K normal: F/K es normal sii todo homomorfismo de E sobre K conserva F E/K es normal!!!1!"
+      ],
+      [
+       "K es [...] sii todo elemento algebraico sobre K es separable",
+       "K es perfecto sii todo elemento algebraico sobre K es separable"
+      ],
+      [
+       "Base normal de una extensión de Galois",
+       "Si a es primitivo, si el conjunto de sus conjugados es una base se dice que es una base normal. (Toda Galois finita tiene una)"
+      ],
+      [
+       "Caracterización de elementos algebraicos por el homomorfismo de evaluación",
+       "Un elemento es algebraico sii el núcleo del homomorfismo de evaluación es no nulo"
+      ]
+     ]
     },
     {
      "title": "Algorithmics",
@@ -1325,17 +1407,77 @@
     {
      "title": "Complex analysis 1",
      "size": 1314252,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/Variable%20Compleja%201.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/Variable%20Compleja%201.apkg",
+     "notes": 94,
+     "cards": 111,
+     "sample": [
+      [
+       "admite [...] en cualquier dominio estrelladoLaTeX image generation is disabled in the preferences.",
+       "admite logaritmo/raiz m-ésima holomorfa en cualquier dominio estrellado LaTeX image generation is disabled in the preferences."
+      ],
+      [
+       "El conjunto de los ceros de una función holomorfa definida en un dominio es [...]",
+       "El conjunto de los ceros de una función holomorfa definida en un dominio es numerable"
+      ],
+      [
+       "Principio del módulo mínimo",
+       "Dada una función holomorfa definida en un dominio tal que |f| tiene un mínimo relativo en un punto a entonces o o f es constante.LaTeX…"
+      ],
+      [
+       "admite logaritmo/raiz m-ésima holomorfa en [...]LaTeX image generation is disabled in the preferences.",
+       "admite logaritmo/raiz m-ésima holomorfa en cualquier dominio estrellado LaTeX image generation is disabled in the preferences."
+      ]
+     ]
     },
     {
      "title": "Complex analysis 2",
      "size": 2127421,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/Variable%20Compleja%202.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/Variable%20Compleja%202.apkg",
+     "notes": 145,
+     "cards": 162,
+     "sample": [
+      [
+       "Criterio de convergencia uniforme de productos de funciones holomorfas",
+       "Sea sucesión de funciones holomorfas, ninguna de ellas idénticamente nula. Si converge unif. en compactos entonces converge y 1) los…"
+      ],
+      [
+       "La imagen por de un par de puntos simétricos respecto de es [...]",
+       "La imagen por de un par de puntos simétricos respecto de es simétrico respecto de"
+      ],
+      [
+       "Teorema de convergencia de Weierstrass",
+       "Dada una sucesión de funciones holomorfas en un dominio que convergen uniformemente en compactos entonces su límite es holomorfo y las…"
+      ],
+      [
+       ", admite logaritmo/raiz m-ésima holomorfa si Omega es [...]",
+       ", admite logaritmo/raiz m-ésima holomorfa si Omega es homológicamente conexo"
+      ]
+     ]
     },
     {
      "title": "Computational commutative algebra",
      "size": 1865498,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%20Conmutativa%20Computacional.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/%C3%81lgebra/%C3%81lgebra%20Conmutativa%20Computacional.apkg",
+     "notes": 114,
+     "cards": 135,
+     "sample": [
+      [
+       "Conjunto multiplicativamente cerrado",
+       "es multiplicativamente cerrado si y es cerrado para el producto"
+      ],
+      [
+       "Ideal cofinito",
+       "es cofinito si tiene dimensión finita"
+      ],
+      [
+       "Sea un homomorfismo de K-álgebras.Si es una base de Gröbner reducida de con orden lexicográfico e , entonces[...] sii",
+       "Sea un homomorfismo de K-álgebras.Si es una base de Gröbner reducida de con orden lexicográfico e , entonces es sobreyectiva sii"
+      ],
+      [
+       "es un ideal maximal de es [...]",
+       "es un ideal maximal de es un cuerpo"
+      ]
+     ]
     },
     {
      "title": "Computer architecture",
@@ -1365,7 +1507,27 @@
     {
      "title": "Concurrent systems",
      "size": 1291776,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Sistemas%20Concurrentes.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Sistemas%20Concurrentes.apkg",
+     "notes": 29,
+     "cards": 29,
+     "sample": [
+      [
+       "Algoritmo de Dekker",
+       "Dentro de un while true del proceso i, con las variables psc[i] := false y turno0 := 1: psc[i] := true ; while psc[!i] do begin if turno0…"
+      ],
+      [
+       "Esquemas de identificación de la comunicación en el paso de mensajes",
+       "- Denominación directa: Se identifica explícitamente al receptor del mensaje - Denominación indirecta: Se almacenan en buzones"
+      ],
+      [
+       "Propiedades de los STRs",
+       "- Reactividad (reaccionar en tiempo limitado) - Predecibilidad (determinista con tiempos acotados) - Confiabilidad (disponible, robusto y…"
+      ],
+      [
+       "Señalar y espera urgente (SU)",
+       "Señalador se bloquea (en cola urgente) y señalado entra de forma inmediata. Los procesos de la cola urgente tienen preferencia respecto a…"
+      ]
+     ]
     },
     {
      "title": "Curves and surfaces",
@@ -1422,260 +1584,140 @@
      "size": 217953,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Ecuaciones%20Diferenciales/Ecuaciones%20Diferenciales%201.apkg",
      "notes": 56,
-     "cards": 59,
-     "sample": [
-      [
-       "Ecuaciones de Bernouilli",
-       "Se reducen a una lineal haciendo el cambio"
-      ],
-      [
-       "Fórmula de la sucesión de iterantes de Picard",
-       "Con"
-      ],
-      [
-       "Reducibles a homogéneas",
-       "Las ecuaciones de la forma: son reducibles a homogéneas. Si las rectas se cortan basta trasladar el punto de corte al 0. En otro caso…"
-      ],
-      [
-       "Campo de direcciones",
-       "Dada una ecuación es el campo formado por los vectores con pendiente en cada punto (que serían rectas tangentes a posibles soluciones)"
-      ]
-     ]
+     "cards": 59
     },
     {
      "title": "Differential equations 2",
      "size": 1803139,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Ecuaciones%20Diferenciales/Ecuaciones%20Diferenciales%202.apkg",
      "notes": 79,
-     "cards": 90,
-     "sample": [
-      [
-       "En una ecuación autónoma escalar con f localmente lipschitziana, [...]",
-       "En una ecuación autónoma escalar con f localmente lipschitziana, implica Análogamente para la otra desigualdad"
-      ],
-      [
-       "Lema del primer instante",
-       "Sea continua, . Si no es positiva para , entonces: y"
-      ],
-      [
-       "Teorema de aproximación lineal o primer método de Lyapunov",
-       "Si , sea entonces: 1) Si entonces es asintóticamente estable 2) Si entonces es inestable"
-      ],
-      [
-       "Convergencia uniforme en compactos",
-       "converge uniformemente en compactos a si para todo existe tal que: y"
-      ]
-     ]
+     "cards": 90
     },
     {
      "title": "Fourier analysis",
      "size": 1780339,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/An%C3%A1lisis%20de%20Fourier.apkg",
      "notes": 87,
-     "cards": 98,
-     "sample": [
-      [
-       "Criterio de Dini",
-       "Sea , supongamos que Entonces"
-      ],
-      [
-       "Núcleo de Poisson",
-       "Sea No es un núcleo de sumabilidad porque la suma es infinita"
-      ],
-      [
-       "Teorema de unicidad de series de Fourier",
-       "Sea ,"
-      ],
-      [
-       "es denso en [...]",
-       "es denso en con"
-      ]
-     ]
+     "cards": 98
     },
     {
      "title": "Functional analysis",
      "size": 7727,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/An%C3%A1lisis%20Funcional.apkg",
      "notes": 27,
-     "cards": 34,
-     "sample": [
-      [
-       "\\(X^{ ' }\\) es el conjunto de los funcionales [...]",
-       "\\(X^{ ' }\\) es el conjunto de los funcionales lineales"
-      ],
-      [
-       "En un normado \\(X\\),\\(\\bar{B}(0,1)\\) es [...] sii \\(\\dim(X) < \\infty\\)",
-       "En un normado \\(X\\),\\(\\bar{B}(0,1)\\) es compacta sii \\(\\dim(X) < \\infty\\)"
-      ],
-      [
-       "Lema de Riesz",
-       "Dado un subespacio propio cerrado \\(M\\) de un normado se tiene que para todo \\(\\varepsilon \\in (0,1)\\) \\(\\exists x_\\varepsilon \\in…"
-      ],
-      [
-       "Si \\(M \\leq X\\), \\[[...] = \\underset{M \\leq \\operatorname{Ker} f}{\\bigcap_{f \\in X'} } \\operatorname{Ker} f\\]",
-       "Si \\(M \\leq X\\), \\[\\overline{M} = \\underset{M \\leq \\operatorname{Ker} f}{\\bigcap_{f \\in X'} } \\operatorname{Ker} f\\]"
-      ]
-     ]
+     "cards": 34
     },
     {
      "title": "Geometry 3",
      "size": 95471,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Geometr%C3%ADa%203.apkg",
      "notes": 55,
-     "cards": 65,
-     "sample": [
-      [
-       "Dos triángulos y están en perspectiva central si",
-       "son concurrentes"
-      ],
-      [
-       "Plano proyectivo como extensión de",
-       "Todo par de rectas se cortan en un punto, las rectas paralelas se cortan en"
-      ],
-      [
-       "Teorema de Pappus",
-       "Si un hexágono tiene los vértices alternativamente entre 2 rectas distintas, los lados opuestos se cortan en puntos alineados. Idea de…"
-      ],
-      [
-       "Caracterizaciones de paralelogramo",
-       "- - Las diagonales se cortan en su punto medio"
-      ]
-     ]
+     "cards": 65
     },
     {
      "title": "Global geometry of curves",
      "size": 1722039,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Geometr%C3%ADa%20Global%20de%20Curvas%20y%20Superficies.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Geometr%C3%ADa%20Global%20de%20Curvas%20y%20Superficies.apkg",
+     "notes": 59,
+     "cards": 65
     },
     {
      "title": "Intelligent systems",
      "size": 54515,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/T%C3%A9cnicas%20de%20los%20Sistemas%20Inteligentes.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/T%C3%A9cnicas%20de%20los%20Sistemas%20Inteligentes.apkg",
+     "notes": 80,
+     "cards": 82
     },
     {
      "title": "Language processors",
      "size": 1552418,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/Procesadores%20de%20Lenguajes.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Computaci%C3%B3n%20y%20Sistemas%20Inteligentes/Procesadores%20de%20Lenguajes.apkg",
+     "notes": 33,
+     "cards": 33
     },
     {
      "title": "Mathematical analysis 1",
      "size": 1519060,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/An%C3%A1lisis%20Matem%C3%A1tico%201.apkg",
      "notes": 61,
-     "cards": 110,
-     "sample": [
-      [
-       "es [...] de si",
-       "es recubrimiento de si (Recubrimiento abierto)"
-      ],
-      [
-       "La [...] finita de abiertos es abierta",
-       "La intersección finita de abiertos es abierta"
-      ],
-      [
-       "Sea un espacio métrico y , entonces [...]",
-       "Sea un espacio métrico y , entonces es un espacio topológico ( es topología)"
-      ],
-      [
-       "es subrecubrimiento de si [...] y",
-       "es subrecubrimiento de si y"
-      ]
-     ]
+     "cards": 110
     },
     {
      "title": "Mathematical analysis 2",
      "size": 211428,
      "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/An%C3%A1lisis%20y%20Variable%20Compleja/An%C3%A1lisis%20Matem%C3%A1tico%202.apkg",
      "notes": 47,
-     "cards": 57,
-     "sample": [
-      [
-       "se dice [...] si",
-       "se dice completo si"
-      ],
-      [
-       "Criterio de Leibiniz",
-       "Si son monótonas en , , entonces: converge uniformemente en"
-      ],
-      [
-       "La intersección no numerable de -álgebras es una [...]",
-       "La intersección no numerable de -álgebras es una -álgebra"
-      ],
-      [
-       "Teorema de la convergencia absoluta",
-       "Sea , una sucesión de funciones integrables en . Si converge entonces converge absolutamente cpd en y :"
-      ]
-     ]
+     "cards": 57
     },
     {
      "title": "Mathematical models 1",
      "size": 125142,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Modelos%20Matem%C3%A1ticos%201.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Modelos%20Matem%C3%A1ticos%201.apkg",
+     "notes": 39,
+     "cards": 43
     },
     {
      "title": "Mathematical models 2",
      "size": 1790759,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Modelos%20Matem%C3%A1ticos%202.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/Modelos%20Matem%C3%A1ticos%202.apkg",
+     "notes": 61,
+     "cards": 69
     },
     {
      "title": "Models of computation",
      "size": 135109,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Modelos%20de%20Computaci%C3%B3n.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Modelos%20de%20Computaci%C3%B3n.apkg",
+     "notes": 53,
+     "cards": 62
     },
     {
      "title": "Network fundamentals",
      "size": 61159,
      "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Fundamentos%20de%20Redes.apkg",
      "notes": 50,
-     "cards": 50,
-     "sample": [
-      [
-       "Algoritmo de Karn",
-       "El RTT se actualiza sólo para los ACKs no repetidos. Si hay que repetir un segmento se dobla el timeout"
-      ],
-      [
-       "Características UDP",
-       "- Introduce multiplexación - No orientado a conexión, no fiable, sin control de congestión ni entrega ordenada"
-      ],
-      [
-       "Inicio de la conexión TCP",
-       "- Apertura cliente: SYN = 1, #secuencia = X - Apertura serv: ACK = 1, #acuse = X + 1, #secuencia = Y - Confirmación: ACK = 1, #secuencia =…"
-      ],
-      [
-       "Throughput",
-       "Velocidad de transmisión"
-      ]
-     ]
+     "cards": 50
     },
     {
      "title": "Numerical methods 2",
      "size": 1448879,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/M%C3%A9todos%20Num%C3%A9ricos%202.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Matem%C3%A1tica%20Aplicada/M%C3%A9todos%20Num%C3%A9ricos%202.apkg",
+     "notes": 75,
+     "cards": 77
     },
     {
      "title": "Probability",
      "size": 200151,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Estad%C3%ADstica%20y%20Probabilidad/Probabilidad.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Estad%C3%ADstica%20y%20Probabilidad/Probabilidad.apkg",
+     "notes": 63,
+     "cards": 71
     },
     {
      "title": "Server engineering",
      "size": 1596805,
-     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Ingenier%C3%ADa%20de%20Servidores.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Inform%C3%A1tica/Obligatorias/Ingenier%C3%ADa%20de%20Servidores.apkg",
+     "notes": 82,
+     "cards": 109
     },
     {
      "title": "Statistical inference",
      "size": 1701336,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Estad%C3%ADstica%20y%20Probabilidad/Inferencia%20Estad%C3%ADstica.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Estad%C3%ADstica%20y%20Probabilidad/Inferencia%20Estad%C3%ADstica.apkg",
+     "notes": 57,
+     "cards": 62
     },
     {
      "title": "Topology 1",
      "size": 1512498,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Topolog%C3%ADa%201.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Topolog%C3%ADa%201.apkg",
+     "notes": 92,
+     "cards": 165
     },
     {
      "title": "Topology 2",
      "size": 1738334,
-     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Topolog%C3%ADa%202.apkg"
+     "url": "https://github.com/mx-psi/anki/raw/master/Matem%C3%A1ticas/Geometr%C3%ADa%20y%20Topolog%C3%ADa/Topolog%C3%ADa%202.apkg",
+     "notes": 109,
+     "cards": 129
     }
    ]
   },
@@ -1981,12 +2023,52 @@
     {
      "title": "Adjectives (English)",
      "size": 5303,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-adjectives.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-adjectives.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "liten",
+       "small adjective lite, små, mindre, minst Vi har et lite barn.We have a small child."
+      ],
+      [
+       "stor",
+       "big adjective stort, store, større, størst De har et stort hus.They have a big house."
+      ],
+      [
+       "gammel",
+       "old adjective gammelt, gamle, eldre, eldst Byen har mange gamle hus.The town has many old houses."
+      ],
+      [
+       "høy",
+       "high, tall adjective høyt, høye, høyere, høyest Fjellet er høyt.The mountain is high."
+      ]
+     ]
     },
     {
      "title": "All topics",
      "size": 91360,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar.apkg",
+     "notes": 635,
+     "cards": 635,
+     "sample": [
+      [
+       "allerede",
+       "قد… بالفعل، سابقًا ظرف Toget har allerede gått.لقد غادر القطار بالفعل."
+      ],
+      [
+       "en kollega",
+       "زميل، زميلة اسم kollegaen, kollegaer, kollegaene Kollegaene mine er hyggelige.زملائي لطفاء."
+      ],
+      [
+       "et skattekort",
+       "البطاقة الضريبية اسم skattekortet, skattekort, skattekortene Arbeidsgiveren henter skattekortet ditt.صاحب العمل يحصل على بطاقتك الضريبية."
+      ],
+      [
+       "skål",
+       "في صحتك، نخب أداة تعجّب Skål for brudeparet!نخب العروسين!"
+      ]
+     ]
     },
     {
      "title": "Animals",
@@ -2016,7 +2098,27 @@
     {
      "title": "Animals (English)",
      "size": 5502,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-animals.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-animals.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "ei høne",
+       "hen noun høna, høner, hønene Hønene legger egg hver dag.The hens lay eggs every day."
+      ],
+      [
+       "en fugl",
+       "bird noun fuglen, fugler, fuglene Fuglene synger om våren.The birds sing in spring."
+      ],
+      [
+       "en mus",
+       "mouse noun musen, mus, musene Det er mus i kjelleren.There are mice in the cellar."
+      ],
+      [
+       "en ulv",
+       "wolf noun ulven, ulver, ulvene Ulven er et fredet dyr.The wolf is a protected animal."
+      ]
+     ]
     },
     {
      "title": "At the doctor",
@@ -2046,7 +2148,27 @@
     {
      "title": "At the doctor (English)",
      "size": 7027,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-doctor.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-doctor.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "en allergi",
+       "allergy noun allergien, allergier, allergiene Har du noen allergier?Do you have any allergies?"
+      ],
+      [
+       "en forkjølelse",
+       "cold noun forkjølelsen, forkjølelser, forkjølelsene Det er bare en forkjølelse.It is just a cold."
+      ],
+      [
+       "en tablett",
+       "tablet, pill noun tabletten, tabletter, tablettene Ta en tablett før maten.Take one tablet before meals."
+      ],
+      [
+       "et sykehus",
+       "hospital noun sykehuset, sykehus, sykehusene Hun ligger på sykehuset.She is in hospital."
+      ]
+     ]
     },
     {
      "title": "Body",
@@ -2076,7 +2198,27 @@
     {
      "title": "Body (English)",
      "size": 5220,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-body.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-body.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "ei helse",
+       "health noun helsa, helser, helsene God helse er viktig.Good health is important."
+      ],
+      [
+       "en hals",
+       "throat, neck noun halsen, halser, halsene Jeg har vondt i halsen.I have a sore throat."
+      ],
+      [
+       "en tann",
+       "tooth noun tannen, tenner, tennene Jeg har vondt i en tann.I have a toothache."
+      ],
+      [
+       "et øye",
+       "eye noun øyet, øyer, øyene Hun har grønne øyne.She has green eyes."
+      ]
+     ]
     },
     {
      "title": "City",
@@ -2106,7 +2248,27 @@
     {
      "title": "City (English)",
      "size": 5402,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-city.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-city.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "ei gate",
+       "street noun gata, gater, gatene Hva heter gata?What is the street called?"
+      ],
+      [
+       "en by",
+       "town, city noun byen, byer, byene Bergen er en vakker by.Bergen is a beautiful city."
+      ],
+      [
+       "en vei",
+       "road, way noun veien, veier, veiene Kan du vise meg veien?Can you show me the way?"
+      ],
+      [
+       "et lyskryss",
+       "traffic lights noun lyskrysset, lyskryss, lyskryssene Stopp ved lyskrysset.Stop at the traffic lights."
+      ]
+     ]
     },
     {
      "title": "Clothes",
@@ -2136,262 +2298,968 @@
     {
      "title": "Clothes (English)",
      "size": 5328,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-clothes.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-clothes.apkg",
+     "notes": 21,
+     "cards": 21
     },
     {
      "title": "Colours",
      "size": 5482,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-colors.apkg",
      "notes": 21,
-     "cards": 21,
-     "sample": [
-      [
-       "blå",
-       "أزرق صفة blått, blåe, blåere, blåest Himmelen er blå.السماء زرقاء."
-      ],
-      [
-       "grå",
-       "رمادي صفة grått, gråe, gråere, gråest Det er grått vær i dag.الجو رمادي اليوم."
-      ],
-      [
-       "lang",
-       "طويل صفة langt, lange, lengre, lengst Hun har langt hår.شعرها طويل."
-      ],
-      [
-       "oransje",
-       "برتقالي صفة oransje, oransje Jakka er oransje.السترة برتقالية."
-      ]
-     ]
+     "cards": 21
     },
     {
      "title": "Colours (English)",
      "size": 5227,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-colors.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-colors.apkg",
+     "notes": 21,
+     "cards": 21
     },
     {
      "title": "Cooking",
      "size": 7471,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-cooking.apkg",
      "notes": 22,
-     "cards": 22,
-     "sample": [
-      [
-       "ei skje",
-       "ملعقة اسم skjea, skjeer, skjeene Ta en skje sukker.خذ ملعقة سكر."
-      ],
-      [
-       "en løk",
-       "بصل، بصلة اسم løken, løker, løkene Løken får meg til å gråte.البصل يُبكيني."
-      ],
-      [
-       "et kjøleskap",
-       "ثلاجة، برّاد اسم kjøleskapet, kjøleskap, kjøleskapene Melka står i kjøleskapet.الحليب في الثلاجة."
-      ],
-      [
-       "å blande",
-       "يخلط فعل blander, blandet, har blandet Bland mel og sukker.اخلط الطحين والسكر."
-      ]
-     ]
+     "cards": 22
     },
     {
      "title": "Cooking (English)",
      "size": 5454,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-cooking.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-cooking.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Core words",
      "size": 5624,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-core.apkg",
      "notes": 22,
-     "cards": 22,
-     "sample": [
-      [
-       "bra",
-       "جيد، بخير صفة bra, bra, bedre, best Det går bra, takk.أنا بخير، شكرًا."
-      ],
-      [
-       "ikke",
-       "لا، ليس ظرف Jeg forstår ikke.لا أفهم."
-      ],
-      [
-       "på",
-       "على، في حرف جر Koppen står på bordet.الفنجان على الطاولة."
-      ],
-      [
-       "å ha",
-       "يملك، عنده فعل har, hadde, har hatt Vi har en katt.عندنا قطة."
-      ]
-     ]
+     "cards": 22
     },
     {
      "title": "Core words (English)",
      "size": 5256,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-core.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-core.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Culture",
      "size": 7567,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-culture.apkg",
      "notes": 22,
-     "cards": 22,
-     "sample": [
-      [
-       "ei bok",
-       "كتاب اسم boka, bøker, bøkene Jeg lånte en bok på biblioteket.استعرت كتابًا من المكتبة."
-      ],
-      [
-       "en kino",
-       "سينما اسم kinoen, kinoer, kinoene Skal vi gå på kino?هل نذهب إلى السينما؟"
-      ],
-      [
-       "en utstilling",
-       "معرض اسم utstillingen, utstillinger, utstillingene Utstillingen er åpen til mars.المعرض مفتوح حتى مارس."
-      ],
-      [
-       "jul",
-       "عيد الميلاد اسم jula, juler, julene God jul!عيد ميلاد مجيد!"
-      ]
-     ]
+     "cards": 22
     },
     {
      "title": "Culture (English)",
      "size": 7296,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-culture.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-culture.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Family",
      "size": 7290,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-family.apkg",
      "notes": 22,
-     "cards": 22,
-     "sample": [
-      [
-       "ei bestemor",
-       "جدّة اسم bestemora, bestemødre, bestemødrene Bestemor baker de beste kakene.جدتي تخبز أطيب الكعك."
-      ],
-      [
-       "en datter",
-       "ابنة، بنت اسم datteren, døtre, døtrene Datteren min går på skolen.ابنتي تذهب إلى المدرسة."
-      ],
-      [
-       "en mor",
-       "أم اسم moren, mødre, mødrene Moren min er lærer.أمي معلّمة."
-      ],
-      [
-       "et barn",
-       "طفل، ولد اسم barnet, barn, barnene De har tre barn.عندهم ثلاثة أطفال."
-      ]
-     ]
+     "cards": 22
     },
     {
      "title": "Feelings",
      "size": 7421,
      "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-feelings.apkg",
      "notes": 22,
-     "cards": 22,
-     "sample": [
-      [
-       "ei glede",
-       "فرح، بهجة اسم gleda, gleder, gledene Barna hoppet av glede.قفز الأطفال من الفرح."
-      ],
-      [
-       "lei seg",
-       "حزين، متأثّر، آسف عبارة Hun ble lei seg.حزنت."
-      ],
-      [
-       "sjenert",
-       "خجول صفة sjenert, sjenerte Hun er litt sjenert.هي خجولة قليلًا."
-      ],
-      [
-       "tålmodig",
-       "صبور صفة tålmodig, tålmodige, tålmodigere, tålmodigst Læreren er veldig tålmodig.المعلّم صبور جدًا."
-      ]
-     ]
+     "cards": 22
     },
     {
      "title": "Food",
      "size": 7423,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-food.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-food.apkg",
+     "notes": 23,
+     "cards": 23
     },
     {
      "title": "Greetings",
      "size": 7431,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-greetings.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-greetings.apkg",
+     "notes": 21,
+     "cards": 21
     },
     {
      "title": "Hobbies",
      "size": 7551,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-hobby.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-hobby.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Home",
      "size": 7481,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-home.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-home.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Nature",
      "size": 7506,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-nature.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-nature.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Numbers",
      "size": 5568,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-numbers.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-numbers.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Official matters",
      "size": 7587,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-official.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-official.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en",
+     "size": 87266,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en.apkg",
+     "notes": 635,
+     "cards": 635
+    },
+    {
+     "title": "Ordkort norsk en family",
+     "size": 6911,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-family.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en feelings",
+     "size": 5418,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-feelings.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en food",
+     "size": 5479,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-food.apkg",
+     "notes": 23,
+     "cards": 23
+    },
+    {
+     "title": "Ordkort norsk en greetings",
+     "size": 5379,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-greetings.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk en hobby",
+     "size": 7166,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-hobby.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en home",
+     "size": 7089,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-home.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en nature",
+     "size": 5430,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-nature.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en numbers",
+     "size": 5226,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-numbers.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en official",
+     "size": 7170,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-official.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en phrases",
+     "size": 7239,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-phrases.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en preps",
+     "size": 5159,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-preps.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en questions",
+     "size": 5122,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-questions.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk en shopping",
+     "size": 5444,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-shopping.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en study",
+     "size": 7070,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-study.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en tech",
+     "size": 5384,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-tech.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en time",
+     "size": 5351,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-time.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en travel",
+     "size": 7189,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-travel.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en verbs",
+     "size": 5330,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-verbs.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk en work",
+     "size": 7080,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-en-work.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl",
+     "size": 90030,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl.apkg",
+     "notes": 635,
+     "cards": 635
+    },
+    {
+     "title": "Ordkort norsk pl adjectives",
+     "size": 5425,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-adjectives.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl animals",
+     "size": 7367,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-animals.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl body",
+     "size": 5342,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-body.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl city",
+     "size": 5518,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-city.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl clothes",
+     "size": 7165,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-clothes.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk pl colors",
+     "size": 5346,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-colors.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk pl cooking",
+     "size": 7304,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-cooking.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl core",
+     "size": 5391,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-core.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl culture",
+     "size": 7438,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-culture.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl doctor",
+     "size": 7278,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-doctor.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl family",
+     "size": 7150,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-family.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl feelings",
+     "size": 7186,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-feelings.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl food",
+     "size": 5577,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-food.apkg",
+     "notes": 23,
+     "cards": 23
+    },
+    {
+     "title": "Ordkort norsk pl greetings",
+     "size": 7171,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-greetings.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk pl hobby",
+     "size": 7392,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-hobby.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl home",
+     "size": 7355,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-home.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl nature",
+     "size": 5579,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-nature.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl numbers",
+     "size": 5350,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-numbers.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl official",
+     "size": 7486,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-official.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl phrases",
+     "size": 7491,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-phrases.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl preps",
+     "size": 5262,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-preps.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl questions",
+     "size": 5288,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-questions.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk pl shopping",
+     "size": 7218,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-shopping.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl study",
+     "size": 7261,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-study.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl tech",
+     "size": 7220,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-tech.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl time",
+     "size": 5495,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-time.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl travel",
+     "size": 7363,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-travel.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl verbs",
+     "size": 5458,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-verbs.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk pl work",
+     "size": 7301,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-pl-work.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru",
+     "size": 92437,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru.apkg",
+     "notes": 635,
+     "cards": 635
+    },
+    {
+     "title": "Ordkort norsk ru adjectives",
+     "size": 7112,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-adjectives.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru animals",
+     "size": 7552,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-animals.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru body",
+     "size": 6982,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-body.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru city",
+     "size": 7297,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-city.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru clothes",
+     "size": 7307,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-clothes.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk ru colors",
+     "size": 7136,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-colors.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk ru cooking",
+     "size": 7384,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-cooking.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru core",
+     "size": 5612,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-core.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru culture",
+     "size": 7661,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-culture.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru doctor",
+     "size": 7298,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-doctor.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru family",
+     "size": 7322,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-family.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru feelings",
+     "size": 7383,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-feelings.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru food",
+     "size": 7500,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-food.apkg",
+     "notes": 23,
+     "cards": 23
+    },
+    {
+     "title": "Ordkort norsk ru greetings",
+     "size": 7443,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-greetings.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk ru hobby",
+     "size": 7603,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-hobby.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru home",
+     "size": 7370,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-home.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru nature",
+     "size": 7420,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-nature.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru numbers",
+     "size": 7221,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-numbers.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru official",
+     "size": 7621,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-official.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru phrases",
+     "size": 7546,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-phrases.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru preps",
+     "size": 5462,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-preps.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru questions",
+     "size": 5482,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-questions.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk ru shopping",
+     "size": 7347,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-shopping.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru study",
+     "size": 7550,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-study.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru tech",
+     "size": 7344,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-tech.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru time",
+     "size": 7368,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-time.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru travel",
+     "size": 7506,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-travel.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru verbs",
+     "size": 7327,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-verbs.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk ru work",
+     "size": 7372,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ru-work.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk",
+     "size": 91976,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk.apkg",
+     "notes": 635,
+     "cards": 635
+    },
+    {
+     "title": "Ordkort norsk uk adjectives",
+     "size": 7166,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-adjectives.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk animals",
+     "size": 7635,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-animals.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk body",
+     "size": 7077,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-body.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk city",
+     "size": 7377,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-city.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk clothes",
+     "size": 7355,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-clothes.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk uk colors",
+     "size": 7159,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-colors.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk uk cooking",
+     "size": 7470,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-cooking.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk core",
+     "size": 5622,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-core.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk culture",
+     "size": 7765,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-culture.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk doctor",
+     "size": 7344,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-doctor.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk family",
+     "size": 7385,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-family.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk feelings",
+     "size": 7418,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-feelings.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk food",
+     "size": 7558,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-food.apkg",
+     "notes": 23,
+     "cards": 23
+    },
+    {
+     "title": "Ordkort norsk uk greetings",
+     "size": 7415,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-greetings.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk uk hobby",
+     "size": 7657,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-hobby.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk home",
+     "size": 7504,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-home.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk nature",
+     "size": 7562,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-nature.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk numbers",
+     "size": 7242,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-numbers.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk official",
+     "size": 7742,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-official.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk phrases",
+     "size": 7565,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-phrases.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk preps",
+     "size": 5486,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-preps.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk questions",
+     "size": 5537,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-questions.apkg",
+     "notes": 21,
+     "cards": 21
+    },
+    {
+     "title": "Ordkort norsk uk shopping",
+     "size": 7446,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-shopping.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk study",
+     "size": 7548,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-study.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk tech",
+     "size": 7439,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-tech.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk time",
+     "size": 7416,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-time.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk travel",
+     "size": 7509,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-travel.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk verbs",
+     "size": 7335,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-verbs.apkg",
+     "notes": 22,
+     "cards": 22
+    },
+    {
+     "title": "Ordkort norsk uk work",
+     "size": 7474,
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-uk-work.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Phrases",
      "size": 7636,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-phrases.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-phrases.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Prepositions",
      "size": 5459,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-preps.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-preps.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Questions",
      "size": 5441,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-questions.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-questions.apkg",
+     "notes": 21,
+     "cards": 21
     },
     {
      "title": "Shopping",
      "size": 7429,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-shopping.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-shopping.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Study",
      "size": 7454,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-study.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-study.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Technology",
      "size": 7367,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-tech.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-tech.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Time",
      "size": 7393,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-time.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-time.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Travel",
      "size": 7488,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-travel.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-travel.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Verbs",
      "size": 5649,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-verbs.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-verbs.apkg",
+     "notes": 22,
+     "cards": 22
     },
     {
      "title": "Work",
      "size": 7448,
-     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-work.apkg"
+     "url": "https://github.com/silicq/ordkort/raw/main/public/anki/ordkort-norsk-ar-work.apkg",
+     "notes": 22,
+     "cards": 22
     }
    ]
   },
@@ -7003,6 +7871,11 @@
      "url": "https://github.com/zmaj-lernapp/zmaj/releases/download/v1.2.1/zmaj-bosnian-da.apkg"
     },
     {
+     "title": "Bosnian for English speakers",
+     "size": 22627856,
+     "url": "https://github.com/zmaj-lernapp/zmaj/releases/download/v1.2.1/zmaj-bosnian-en.apkg"
+    },
+    {
      "title": "Bosnian for Norwegian speakers",
      "size": 22623760,
      "url": "https://github.com/zmaj-lernapp/zmaj/releases/download/v1.2.1/zmaj-bosnian-nb.apkg"
@@ -7016,11 +7889,6 @@
      "title": "Bosnian for Swedish speakers",
      "size": 22623760,
      "url": "https://github.com/zmaj-lernapp/zmaj/releases/download/v1.2.1/zmaj-bosnian-sv.apkg"
-    },
-    {
-     "title": "Bosnian for English speakers",
-     "size": 22627856,
-     "url": "https://github.com/zmaj-lernapp/zmaj/releases/download/v1.2.1/zmaj-bosnian-en.apkg"
     },
     {
      "title": "Bosnian for French speakers",
@@ -7079,27 +7947,127 @@
     {
      "title": "CS240, summer (older)",
      "size": 2614862,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/CS240/zzOld%20decks__CS240%20summer.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/CS240/zzOld%20decks__CS240%20summer.apkg",
+     "notes": 221,
+     "cards": 221,
+     "sample": [
+      [
+       "#include",
+       "the most commonly used preprocessor directive is #include, known as an include directive. #include directs the compiler to replcae that…"
+      ],
+      [
+       "copy constructor",
+       "can be called with a single pass by reference argument of the class type, representing an original object to be copied to the…"
+      ],
+      [
+       "regression testing",
+       "means to retest an item like a class anytime that item is changed; if previously-passed test cases fail, the item has regressed"
+      ],
+      [
+       "<<",
+       "insertion operator"
+      ]
+     ]
     },
     {
      "title": "CS286 (older)",
      "size": 6409436,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cs286/zzOld%20decks__CS286.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cs286/zzOld%20decks__CS286.apkg",
+     "notes": 124,
+     "cards": 124,
+     "sample": [
+      [
+       "instructions and numbers are both data",
+       "indistinguishable"
+      ],
+      [
+       "Processors everywhere",
+       "Sensor networks Low power applications RFID Embedded"
+      ],
+      [
+       "2 memory access instructions we will use",
+       "Load Word (LW) Store Word (SW)"
+      ],
+      [
+       "2's complement for getting negatives",
+       "flip the bits, then add 1"
+      ]
+     ]
     },
     {
      "title": "CS286 and CMIS108 (older)",
      "size": 9254,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cmis108/zzOld%20decks__CS286__CMIS108.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cmis108/zzOld%20decks__CS286__CMIS108.apkg",
+     "notes": 24,
+     "cards": 24,
+     "sample": [
+      [
+       "all-in-one",
+       "does not contain a tower and instead uses the same case to house the display and the processing circuitry"
+      ],
+      [
+       "gesture",
+       "is a motion you make on a touch screen with the tip of one or more fingers or your hand"
+      ],
+      [
+       "mobile computer",
+       "A mobile computer is a portable personal computer, designed so that a user can carry it from place to place"
+      ],
+      [
+       "smartphone",
+       "is an Internet-capable phone that usually also includes a calendar, an address book, a calculator, a notepad, games, and several other…"
+      ]
+     ]
     },
     {
      "title": "CS286 and CMIS108, September 2018",
      "size": 6537,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cmis108/zzOld%20decks__CS286__CMIS108%209-7-2018.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cmis108/zzOld%20decks__CS286__CMIS108%209-7-2018.apkg",
+     "notes": 23,
+     "cards": 23,
+     "sample": [
+      [
+       "ACPA",
+       "anticybersquatting consumer protection act"
+      ],
+      [
+       "dns server",
+       "a server on the internet that usually is associated with an isp"
+      ],
+      [
+       "internet backbone",
+       "major carriers of network traffic"
+      ],
+      [
+       "tethering",
+       "transofmrs a smartphone or internet-capable tablet into a poirtable communications device that shares its internet access with otuer…"
+      ]
+     ]
     },
     {
      "title": "CS301 (older)",
      "size": 7330,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cs301/zzOld%20decks__CS301.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/cs301/zzOld%20decks__CS301.apkg",
+     "notes": 22,
+     "cards": 22,
+     "sample": [
+      [
+       "x*x'=",
+       "0"
+      ],
+      [
+       "x+x'=",
+       "1"
+      ],
+      [
+       "x(x+y)=",
+       "x"
+      ],
+      [
+       "x(y+z)=",
+       "xy+xz"
+      ]
+     ]
     },
     {
      "title": "CS315 databases",
@@ -7129,7 +8097,27 @@
     {
      "title": "iOS and Swift (older)",
      "size": 495046,
-     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/ios_swift/zzOld%20decks__iOS_Swift.apkg"
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/ios_swift/zzOld%20decks__iOS_Swift.apkg",
+     "notes": 32,
+     "cards": 32,
+     "sample": [
+      [
+       ".profile",
+       "alias ls=\"ls -la\" #etc"
+      ],
+      [
+       "IBM Swift Sandbox",
+       "for using Swift on non-macOS devices not just a mac thing anymore"
+      ],
+      [
+       "permissions",
+       "d = directory - = file everything is a file in unix. ugo user group other u = user/owner. group = faculty, staff, gamers, etc. other =…"
+      ],
+      [
+       "vars can be functions",
+       "can pass a function as an argument to another function. functions within functions"
+      ]
+     ]
     },
     {
      "title": "MATH125",
@@ -7176,105 +8164,40 @@
      "size": 361027,
      "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/math150%20quiz3%206-18-2018.apkg",
      "notes": 21,
-     "cards": 21,
-     "sample": [
-      [
-       "acceleration",
-       "the second derivative"
-      ],
-      [
-       "if f is differentiable at a, then f is _____ at a",
-       "continuous the converse theorem is FALSE continuity does NOT imply differentiability"
-      ],
-      [
-       "normal line",
-       "intersects tangent line at right angle"
-      ],
-      [
-       "velocity",
-       "the derivative"
-      ]
-     ]
+     "cards": 21
     },
     {
      "title": "MATH150 quiz, 3 July",
      "size": 174093,
      "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/math150%20quiz%207-3-2018.apkg",
      "notes": 31,
-     "cards": 31,
-     "sample": [
-      [
-       "3.8 theorem #2",
-       "the only solutions of the differential equation are the exponential functions LaTeX image generation is disabled in the preferences."
-      ],
-      [
-       "Continuously compounded interest",
-       ": initial condition : interest (rate) : compounding period per year : time Compound interest formula: LaTeX image generation is disabled…"
-      ],
-      [
-       "hyperbolic sine",
-       "LaTeX image generation is disabled in the preferences."
-      ],
-      [
-       "Differentials",
-       "Let be a differentiable function of the independent variable . is an arbitrary increment in the independent variable . , called the…"
-      ]
-     ]
+     "cards": 31
     },
     {
      "title": "MATH150 summer",
      "size": 1261359,
      "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/MATH150%20summer.apkg",
      "notes": 77,
-     "cards": 77,
-     "sample": [
-      [
-       "slowing down when",
-       "va < 0"
-      ],
-      [
-       "3 things for continuity",
-       "1. is f(a) defined? 2. does limit exist? 3. is limit the same as the function value?"
-      ],
-      [
-       "delta",
-       "x"
-      ],
-      [
-       "difference between average and instantaneous velocity",
-       "avg is just the difference, instantaneous is the limit of the difference"
-      ]
-     ]
+     "cards": 77
     },
     {
      "title": "Maths final topics",
      "size": 297480,
      "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/Math%20final%20stuff.apkg",
      "notes": 31,
-     "cards": 31,
-     "sample": [
-      [
-       "find the domain of the function LaTeX image generation is disabled in the preferences.",
-       "LaTeX image generation is disabled in the preferences."
-      ],
-      [
-       "LaTeX image generation is disabled in the preferences.",
-       "plus or minus depends on the quadrant of LaTeX image generation is disabled in the preferences."
-      ],
-      [
-       "area of a circular sector",
-       "LaTeX image generation is disabled in the preferences."
-      ],
-      [
-       "can't take the log of a ___ number",
-       "negative"
-      ]
-     ]
+     "cards": 31
     },
     {
      "title": "Maths, chapter 4",
      "size": 8256692,
      "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/math%20chapter%204.apkg"
+    },
+    {
+     "title": "Trigonometric functions",
+     "size": 6816,
+     "url": "https://github.com/0x416c616e/anki_decks/raw/master/old_decks/math125_and_150/trig%20functions.apkg",
+     "notes": 9,
+     "cards": 9
     }
    ]
   },
@@ -7438,7 +8361,10 @@
     {
      "title": "American Sign Language, numbers",
      "size": 192788,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/American%20Sign%20Language/Numbers.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/American%20Sign%20Language/Numbers.apkg",
+     "notes": 10,
+     "cards": 20,
+     "sample": []
     },
     {
      "title": "Biology",
@@ -7509,7 +8435,27 @@
     {
      "title": "British Sign Language, numbers",
      "size": 1081605,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/British%20Sign%20Language%20%28BSL%29/Numbers.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/British%20Sign%20Language%20%28BSL%29/Numbers.apkg",
+     "notes": 13,
+     "cards": 13,
+     "sample": [
+      [
+       "Eight",
+       "hand shape (like normal counting, palm to you)"
+      ],
+      [
+       "Nine",
+       "hand shape (like normal counting, palm to you)"
+      ],
+      [
+       "Seven",
+       "Gun / Seven hand shape (like normal counting, palm to you)"
+      ],
+      [
+       "Ten (Variation)",
+       "Both hands in five hand shape, turn inwards twice, start with palm to you"
+      ]
+     ]
     },
     {
      "title": "Business",
@@ -7601,50 +8547,42 @@
      "size": 10032,
      "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Human%20Rights.apkg",
      "notes": 31,
-     "cards": 31,
-     "sample": [
-      [
-       "Article 1",
-       "All human beings are born free and equal in dignity and rights"
-      ],
-      [
-       "Article 16",
-       "Marriage and Family"
-      ],
-      [
-       "Article 23",
-       "Workers' Rights"
-      ],
-      [
-       "Article 30",
-       "No one can take away your human rights"
-      ]
-     ]
+     "cards": 31
     },
     {
      "title": "International Code of Signals",
      "size": 36271,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/International%20Code%20of%20Signals%20%28ICS%29.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/International%20Code%20of%20Signals%20%28ICS%29.apkg",
+     "notes": 40,
+     "cards": 80
     },
     {
      "title": "Ireland",
      "size": 5486979,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Geography/Ireland.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Geography/Ireland.apkg",
+     "notes": 147,
+     "cards": 262
     },
     {
      "title": "Irish",
      "size": 317900,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Irish.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Irish.apkg",
+     "notes": 2350,
+     "cards": 4700
     },
     {
      "title": "Irish Sign Language (ISL)",
      "size": 2570873,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/Irish%20Sign%20Language%20%28ISL%29.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Sign%20Languages/Irish%20Sign%20Language%20%28ISL%29.apkg",
+     "notes": 36,
+     "cards": 72
     },
     {
      "title": "Japanese",
      "size": 445734,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Japanese.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Japanese.apkg",
+     "notes": 235,
+     "cards": 315
     },
     {
      "title": "Junior Certificate notes",
@@ -7654,22 +8592,30 @@
     {
      "title": "Morse Code",
      "size": 13401,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Morse%20Code.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Morse%20Code.apkg",
+     "notes": 40,
+     "cards": 76
     },
     {
      "title": "Music",
      "size": 583215,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Secondary%20School/Leaving%20Certificate/Music.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Secondary%20School/Leaving%20Certificate/Music.apkg",
+     "notes": 49,
+     "cards": 49
     },
     {
      "title": "NATO phonetic alphabet",
      "size": 9660,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/NATO%20phonetic%20alphabet.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/NATO%20phonetic%20alphabet.apkg",
+     "notes": 26,
+     "cards": 26
     },
     {
      "title": "Ogham",
      "size": 10005,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Ogham.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Ogham.apkg",
+     "notes": 29,
+     "cards": 58
     },
     {
      "title": "Oneida",
@@ -7679,42 +8625,58 @@
     {
      "title": "Periodic Table",
      "size": 24421,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Periodic%20Table.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Periodic%20Table.apkg",
+     "notes": 109,
+     "cards": 218
     },
     {
      "title": "Piece Names",
      "size": 122826,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Chess/Piece%20Names.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Chess/Piece%20Names.apkg",
+     "notes": 6,
+     "cards": 6
     },
     {
      "title": "Piece Points",
      "size": 163142,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Chess/Piece%20Points.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Chess/Piece%20Points.apkg",
+     "notes": 6,
+     "cards": 12
     },
     {
      "title": "Pig Latin",
      "size": 7405,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Constructed/Pig%20Latin.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Constructed/Pig%20Latin.apkg",
+     "notes": 4,
+     "cards": 4
     },
     {
      "title": "Roman Numerals",
      "size": 15263,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Roman%20Numerals.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Roman%20Numerals.apkg",
+     "notes": 64,
+     "cards": 128
     },
     {
      "title": "Standard Galactic (Minecraft)",
      "size": 8667,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Standard%20Galactic%20%28Minecraft%20Enchanting%20Table%29.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Standard%20Galactic%20%28Minecraft%20Enchanting%20Table%29.apkg",
+     "notes": 27,
+     "cards": 27
     },
     {
      "title": "Toki Pona",
      "size": 579936,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Toki%20Pona.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Toki%20Pona.apkg",
+     "notes": 1192,
+     "cards": 2341
     },
     {
      "title": "Transition Year",
      "size": 780718,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Secondary%20School/Transition%20Year.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Secondary%20School/Transition%20Year.apkg",
+     "notes": 188,
+     "cards": 188
     },
     {
      "title": "USA",
@@ -7724,7 +8686,9 @@
     {
      "title": "Wingdings",
      "size": 192349,
-     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Wingdings.apkg"
+     "url": "https://github.com/cutthroat78/Old-Anki-Decks/raw/main/Langauges/Writing%20Systems/Wingdings.apkg",
+     "notes": 93,
+     "cards": 93
     },
     {
      "title": "World facts",
@@ -9371,32 +10335,44 @@
     {
      "title": "MDB3, summer 2025 (German)",
      "size": 1943453,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB3-SS-25-de.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB3-SS-25-de.apkg",
+     "notes": 355,
+     "cards": 540
     },
     {
      "title": "MDB3, summer 2025 (English)",
      "size": 1935915,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB3-SS-25-en.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB3-SS-25-en.apkg",
+     "notes": 355,
+     "cards": 540
     },
     {
      "title": "MDB5, summer 2025 (German)",
      "size": 674460,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB5-SS-25-de.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB5-SS-25-de.apkg",
+     "notes": 231,
+     "cards": 378
     },
     {
      "title": "MDB5, summer 2025 (English)",
      "size": 671251,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB5-SS-25-en.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB5-SS-25-en.apkg",
+     "notes": 231,
+     "cards": 378
     },
     {
      "title": "MDB6, summer 2025 (German)",
      "size": 1122395,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB6-SS-25-de.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB6-SS-25-de.apkg",
+     "notes": 213,
+     "cards": 407
     },
     {
      "title": "MDB6, summer 2025 (English)",
      "size": 1120019,
-     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB6-SS-25-en.apkg"
+     "url": "https://github.com/jasonhaak/is-uni-muenster-flashcards/releases/download/v1.4/MDB6-SS-25-en.apkg",
+     "notes": 213,
+     "cards": 407
     }
    ]
   },
@@ -11596,7 +12572,9 @@
     {
      "title": "All lessons",
      "size": 4458087,
-     "url": "https://github.com/turnbluee/chinese-ru-anki/releases/download/v2.0.1/chinese-ru.apkg"
+     "url": "https://github.com/turnbluee/chinese-ru-anki/releases/download/v2.0.1/chinese-ru.apkg",
+     "notes": 438,
+     "cards": 876
     }
    ]
   },
@@ -11683,12 +12661,227 @@
     {
      "title": "Surah 1: Al-Fatihah",
      "size": 53466,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_1_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_1_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9.apkg",
+     "notes": 7,
+     "cards": 6,
+     "sample": [
+      [
+       "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ الرَّحْمَٰنِ الرَّحِيمِ مَالِكِ يَوْمِ الدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ اهْدِنَا…",
+       "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+      ],
+      [
+       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+       "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ"
+      ],
+      [
+       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ الرَّحْمَٰنِ الرَّحِيمِ",
+       "مَالِكِ يَوْمِ الدِّينِ"
+      ],
+      [
+       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ الرَّحْمَٰنِ الرَّحِيمِ مَالِكِ يَوْمِ الدِّينِ",
+       "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"
+      ]
+     ]
     },
     {
      "title": "Surah 2: Al-Baqarah",
      "size": 1462490,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_2_%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_2_%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9.apkg",
+     "notes": 286,
+     "cards": 285,
+     "sample": [
+      [
+       "أَلَا إِنَّهُمْ هُمُ الْمُفْسِدُونَ وَلَٰكِنْ لَا يَشْعُرُونَ وَإِذَا قِيلَ لَهُمْ آمِنُوا كَمَا آمَنَ النَّاسُ قَالُوا أَنُؤْمِنُ كَمَا…",
+       "مَثَلُهُمْ كَمَثَلِ الَّذِي اسْتَوْقَدَ نَارًا فَلَمَّا أَضَاءَتْ مَا حَوْلَهُ ذَهَبَ اللَّهُ بِنُورِهِمْ وَتَرَكَهُمْ فِي ظُلُمَاتٍ لَا…"
+      ],
+      [
+       "ثُمَّ قَسَتْ قُلُوبُكُمْ مِنْ بَعْدِ ذَٰلِكَ فَهِيَ كَالْحِجَارَةِ أَوْ أَشَدُّ قَسْوَةً ۚ وَإِنَّ مِنَ الْحِجَارَةِ لَمَا يَتَفَجَّرُ…",
+       "فَوَيْلٌ لِلَّذِينَ يَكْتُبُونَ الْكِتَابَ بِأَيْدِيهِمْ ثُمَّ يَقُولُونَ هَٰذَا مِنْ عِنْدِ اللَّهِ لِيَشْتَرُوا بِهِ ثَمَنًا قَلِيلًا ۖ…"
+      ],
+      [
+       "وَإِذَا تَوَلَّىٰ سَعَىٰ فِي الْأَرْضِ لِيُفْسِدَ فِيهَا وَيُهْلِكَ الْحَرْثَ وَالنَّسْلَ ۗ وَاللَّهُ لَا يُحِبُّ الْفَسَادَ وَإِذَا قِيلَ…",
+       "هَلْ يَنْظُرُونَ إِلَّا أَنْ يَأْتِيَهُمُ اللَّهُ فِي ظُلَلٍ مِنَ الْغَمَامِ وَالْمَلَائِكَةُ وَقُضِيَ الْأَمْرُ ۚ وَإِلَى اللَّهِ…"
+      ],
+      [
+       "وَلَا تَلْبِسُوا الْحَقَّ بِالْبَاطِلِ وَتَكْتُمُوا الْحَقَّ وَأَنْتُمْ تَعْلَمُونَ وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ وَارْكَعُوا…",
+       "يَا بَنِي إِسْرَائِيلَ اذْكُرُوا نِعْمَتِيَ الَّتِي أَنْعَمْتُ عَلَيْكُمْ وَأَنِّي فَضَّلْتُكُمْ عَلَى الْعَالَمِينَ"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 3: Al Imran",
+     "size": 905434,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_3_%D8%A2%D9%84_%D8%B9%D9%85%D8%B1%D8%A7%D9%86.apkg",
+     "notes": 200,
+     "cards": 199,
+     "sample": [
+      [
+       "أَفَغَيْرَ دِينِ اللَّهِ يَبْغُونَ وَلَهُ أَسْلَمَ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ طَوْعًا وَكَرْهًا وَإِلَيْهِ يُرْجَعُونَ قُلْ…",
+       "خَالِدِينَ فِيهَا لَا يُخَفَّفُ عَنْهُمُ الْعَذَابُ وَلَا هُمْ يُنْظَرُونَ"
+      ],
+      [
+       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الم اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ نَزَّلَ عَلَيْكَ الْكِتَابَ بِالْحَقِّ…",
+       "مِنْ قَبْلُ هُدًى لِلنَّاسِ وَأَنْزَلَ الْفُرْقَانَ ۗ إِنَّ الَّذِينَ كَفَرُوا بِآيَاتِ اللَّهِ لَهُمْ عَذَابٌ شَدِيدٌ ۗ وَاللَّهُ عَزِيزٌ…"
+      ],
+      [
+       "قُلْ لِلَّذِينَ كَفَرُوا سَتُغْلَبُونَ وَتُحْشَرُونَ إِلَىٰ جَهَنَّمَ ۚ وَبِئْسَ الْمِهَادُ قَدْ كَانَ لَكُمْ آيَةٌ فِي فِئَتَيْنِ…",
+       "الصَّابِرِينَ وَالصَّادِقِينَ وَالْقَانِتِينَ وَالْمُنْفِقِينَ وَالْمُسْتَغْفِرِينَ بِالْأَسْحَارِ"
+      ],
+      [
+       "وَلَا تُؤْمِنُوا إِلَّا لِمَنْ تَبِعَ دِينَكُمْ قُلْ إِنَّ الْهُدَىٰ هُدَى اللَّهِ أَنْ يُؤْتَىٰ أَحَدٌ مِثْلَ مَا أُوتِيتُمْ أَوْ…",
+       "وَإِنَّ مِنْهُمْ لَفَرِيقًا يَلْوُونَ أَلْسِنَتَهُمْ بِالْكِتَابِ لِتَحْسَبُوهُ مِنَ الْكِتَابِ وَمَا هُوَ مِنَ الْكِتَابِ وَيَقُولُونَ…"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 4: An-Nisa",
+     "size": 905434,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_4_%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1.apkg",
+     "notes": 176,
+     "cards": 175,
+     "sample": [
+      [
+       "أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ ۚ وَلَوْ كَانَ مِنْ عِنْدِ غَيْرِ اللَّهِ لَوَجَدُوا فِيهِ اخْتِلَافًا كَثِيرًا وَإِذَا جَاءَهُمْ أَمْرٌ…",
+       "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۚ لَيَجْمَعَنَّكُمْ إِلَىٰ يَوْمِ الْقِيَامَةِ لَا رَيْبَ فِيهِ ۗ وَمَنْ أَصْدَقُ مِنَ اللَّهِ حَدِيثًا"
+      ],
+      [
+       "بَلْ رَفَعَهُ اللَّهُ إِلَيْهِ ۚ وَكَانَ اللَّهُ عَزِيزًا حَكِيمًا وَإِنْ مِنْ أَهْلِ الْكِتَابِ إِلَّا لَيُؤْمِنَنَّ بِهِ قَبْلَ مَوْتِهِ…",
+       "۞ إِنَّا أَوْحَيْنَا إِلَيْكَ كَمَا أَوْحَيْنَا إِلَىٰ نُوحٍ وَالنَّبِيِّينَ مِنْ بَعْدِهِ ۚ وَأَوْحَيْنَا إِلَىٰ إِبْرَاهِيمَ…"
+      ],
+      [
+       "وَإِذَا كُنْتَ فِيهِمْ فَأَقَمْتَ لَهُمُ الصَّلَاةَ فَلْتَقُمْ طَائِفَةٌ مِنْهُمْ مَعَكَ وَلْيَأْخُذُوا أَسْلِحَتَهُمْ فَإِذَا سَجَدُوا…",
+       "وَلَا تُجَادِلْ عَنِ الَّذِينَ يَخْتَانُونَ أَنْفُسَهُمْ ۚ إِنَّ اللَّهَ لَا يُحِبُّ مَنْ كَانَ خَوَّانًا أَثِيمًا"
+      ],
+      [
+       "وَمَا لَكُمْ لَا تُقَاتِلُونَ فِي سَبِيلِ اللَّهِ وَالْمُسْتَضْعَفِينَ مِنَ الرِّجَالِ وَالنِّسَاءِ وَالْوِلْدَانِ الَّذِينَ يَقُولُونَ…",
+       "مَنْ يُطِعِ الرَّسُولَ فَقَدْ أَطَاعَ اللَّهَ ۖ وَمَنْ تَوَلَّىٰ فَمَا أَرْسَلْنَاكَ عَلَيْهِمْ حَفِيظًا"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 5: Al-Maidah",
+     "size": 659674,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_5_%D8%A7%D9%84%D9%85%D8%A7%D8%A6%D8%AF%D8%A9.apkg",
+     "notes": 120,
+     "cards": 119,
+     "sample": [
+      [
+       "أَفَحُكْمَ الْجَاهِلِيَّةِ يَبْغُونَ ۚ وَمَنْ أَحْسَنُ مِنَ اللَّهِ حُكْمًا لِقَوْمٍ يُوقِنُونَ ۞ يَا أَيُّهَا الَّذِينَ آمَنُوا لَا…",
+       "إِنَّمَا وَلِيُّكُمُ اللَّهُ وَرَسُولُهُ وَالَّذِينَ آمَنُوا الَّذِينَ يُقِيمُونَ الصَّلَاةَ وَيُؤْتُونَ الزَّكَاةَ وَهُمْ رَاكِعُونَ"
+      ],
+      [
+       "فَتَرَى الَّذِينَ فِي قُلُوبِهِمْ مَرَضٌ يُسَارِعُونَ فِيهِمْ يَقُولُونَ نَخْشَىٰ أَنْ تُصِيبَنَا دَائِرَةٌ ۚ فَعَسَى اللَّهُ أَنْ…",
+       "يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَتَّخِذُوا الَّذِينَ اتَّخَذُوا دِينَكُمْ هُزُوًا وَلَعِبًا مِنَ الَّذِينَ أُوتُوا الْكِتَابَ مِنْ…"
+      ],
+      [
+       "مَا عَلَى الرَّسُولِ إِلَّا الْبَلَاغُ ۗ وَاللَّهُ يَعْلَمُ مَا تُبْدُونَ وَمَا تَكْتُمُونَ قُلْ لَا يَسْتَوِي الْخَبِيثُ وَالطَّيِّبُ…",
+       "وَإِذَا قِيلَ لَهُمْ تَعَالَوْا إِلَىٰ مَا أَنْزَلَ اللَّهُ وَإِلَى الرَّسُولِ قَالُوا حَسْبُنَا مَا وَجَدْنَا عَلَيْهِ آبَاءَنَا ۚ…"
+      ],
+      [
+       "وَمِنَ الَّذِينَ قَالُوا إِنَّا نَصَارَىٰ أَخَذْنَا مِيثَاقَهُمْ فَنَسُوا حَظًّا مِمَّا ذُكِّرُوا بِهِ فَأَغْرَيْنَا بَيْنَهُمُ…",
+       "يَا أَهْلَ الْكِتَابِ قَدْ جَاءَكُمْ رَسُولُنَا يُبَيِّنُ لَكُمْ عَلَىٰ فَتْرَةٍ مِنَ الرُّسُلِ أَنْ تَقُولُوا مَا جَاءَنَا مِنْ بَشِيرٍ…"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 6: Al-Anam",
+     "size": 762074,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_6_%D8%A7%D9%84%D8%A3%D9%86%D8%B9%D8%A7%D9%85.apkg",
+     "notes": 165,
+     "cards": 164,
+     "sample": [
+      [
+       "أَفَغَيْرَ اللَّهِ أَبْتَغِي حَكَمًا وَهُوَ الَّذِي أَنْزَلَ إِلَيْكُمُ الْكِتَابَ مُفَصَّلًا ۚ وَالَّذِينَ آتَيْنَاهُمُ الْكِتَابَ…",
+       "وَمَا لَكُمْ أَلَّا تَأْكُلُوا مِمَّا ذُكِرَ اسْمُ اللَّهِ عَلَيْهِ وَقَدْ فَصَّلَ لَكُمْ مَا حَرَّمَ عَلَيْكُمْ إِلَّا مَا اضْطُرِرْتُمْ…"
+      ],
+      [
+       "فَمَنْ يُرِدِ اللَّهُ أَنْ يَهْدِيَهُ يَشْرَحْ صَدْرَهُ لِلْإِسْلَامِ ۖ وَمَنْ يُرِدْ أَنْ يُضِلَّهُ يَجْعَلْ صَدْرَهُ ضَيِّقًا حَرَجًا…",
+       "يَا مَعْشَرَ الْجِنِّ وَالْإِنْسِ أَلَمْ يَأْتِكُمْ رُسُلٌ مِنْكُمْ يَقُصُّونَ عَلَيْكُمْ آيَاتِي وَيُنْذِرُونَكُمْ لِقَاءَ يَوْمِكُمْ…"
+      ],
+      [
+       "وَإِنْ يَمْسَسْكَ اللَّهُ بِضُرٍّ فَلَا كَاشِفَ لَهُ إِلَّا هُوَ ۖ وَإِنْ يَمْسَسْكَ بِخَيْرٍ فَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ وَهُوَ…",
+       "وَيَوْمَ نَحْشُرُهُمْ جَمِيعًا ثُمَّ نَقُولُ لِلَّذِينَ أَشْرَكُوا أَيْنَ شُرَكَاؤُكُمُ الَّذِينَ كُنْتُمْ تَزْعُمُونَ"
+      ],
+      [
+       "وَلِتَصْغَىٰ إِلَيْهِ أَفْئِدَةُ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ وَلِيَرْضَوْهُ وَلِيَقْتَرِفُوا مَا هُمْ مُقْتَرِفُونَ أَفَغَيْرَ…",
+       "فَكُلُوا مِمَّا ذُكِرَ اسْمُ اللَّهِ عَلَيْهِ إِنْ كُنْتُمْ بِآيَاتِهِ مُؤْمِنِينَ"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 7: Al-Araf",
+     "size": 889050,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_7_%D8%A7%D9%84%D8%A3%D8%B9%D8%B1%D8%A7%D9%81.apkg",
+     "notes": 206,
+     "cards": 205,
+     "sample": [
+      [
+       "أَفَأَمِنَ أَهْلُ الْقُرَىٰ أَنْ يَأْتِيَهُمْ بَأْسُنَا بَيَاتًا وَهُمْ نَائِمُونَ أَوَأَمِنَ أَهْلُ الْقُرَىٰ أَنْ يَأْتِيَهُمْ بَأْسُنَا…",
+       "وَمَا وَجَدْنَا لِأَكْثَرِهِمْ مِنْ عَهْدٍ ۖ وَإِنْ وَجَدْنَا أَكْثَرَهُمْ لَفَاسِقِينَ"
+      ],
+      [
+       "فَتَوَلَّىٰ عَنْهُمْ وَقَالَ يَا قَوْمِ لَقَدْ أَبْلَغْتُكُمْ رِسَالَاتِ رَبِّي وَنَصَحْتُ لَكُمْ ۖ فَكَيْفَ آسَىٰ عَلَىٰ قَوْمٍ…",
+       "أَوَأَمِنَ أَهْلُ الْقُرَىٰ أَنْ يَأْتِيَهُمْ بَأْسُنَا ضُحًى وَهُمْ يَلْعَبُونَ"
+      ],
+      [
+       "قُلْ أَمَرَ رَبِّي بِالْقِسْطِ ۖ وَأَقِيمُوا وُجُوهَكُمْ عِنْدَ كُلِّ مَسْجِدٍ وَادْعُوهُ مُخْلِصِينَ لَهُ الدِّينَ ۚ كَمَا بَدَأَكُمْ…",
+       "وَلِكُلِّ أُمَّةٍ أَجَلٌ ۖ فَإِذَا جَاءَ أَجَلُهُمْ لَا يَسْتَأْخِرُونَ سَاعَةً ۖ وَلَا يَسْتَقْدِمُونَ"
+      ],
+      [
+       "وَقَطَّعْنَاهُمُ اثْنَتَيْ عَشْرَةَ أَسْبَاطًا أُمَمًا ۚ وَأَوْحَيْنَا إِلَىٰ مُوسَىٰ إِذِ اسْتَسْقَاهُ قَوْمُهُ أَنِ اضْرِبْ بِعَصَاكَ…",
+       "فَلَمَّا نَسُوا مَا ذُكِّرُوا بِهِ أَنْجَيْنَا الَّذِينَ يَنْهَوْنَ عَنِ السُّوءِ وَأَخَذْنَا الَّذِينَ ظَلَمُوا بِعَذَابٍ بَئِيسٍ بِمَا…"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 8: Al-Anfal",
+     "size": 360666,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_8_%D8%A7%D9%84%D8%A3%D9%86%D9%81%D8%A7%D9%84.apkg",
+     "notes": 75,
+     "cards": 74,
+     "sample": [
+      [
+       "أُولَٰئِكَ هُمُ الْمُؤْمِنُونَ حَقًّا ۚ لَهُمْ دَرَجَاتٌ عِنْدَ رَبِّهِمْ وَمَغْفِرَةٌ وَرِزْقٌ كَرِيمٌ كَمَا أَخْرَجَكَ رَبُّكَ مِنْ…",
+       "إِذْ تَسْتَغِيثُونَ رَبَّكُمْ فَاسْتَجَابَ لَكُمْ أَنِّي مُمِدُّكُمْ بِأَلْفٍ مِنَ الْمَلَائِكَةِ مُرْدِفِينَ"
+      ],
+      [
+       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ يَسْأَلُونَكَ عَنِ الْأَنْفَالِ ۖ قُلِ الْأَنْفَالُ لِلَّهِ وَالرَّسُولِ ۖ فَاتَّقُوا اللَّهَ…",
+       "يُجَادِلُونَكَ فِي الْحَقِّ بَعْدَمَا تَبَيَّنَ كَأَنَّمَا يُسَاقُونَ إِلَى الْمَوْتِ وَهُمْ يَنْظُرُونَ"
+      ],
+      [
+       "وَأَلَّفَ بَيْنَ قُلُوبِهِمْ ۚ لَوْ أَنْفَقْتَ مَا فِي الْأَرْضِ جَمِيعًا مَا أَلَّفْتَ بَيْنَ قُلُوبِهِمْ وَلَٰكِنَّ اللَّهَ أَلَّفَ…",
+       "لَوْلَا كِتَابٌ مِنَ اللَّهِ سَبَقَ لَمَسَّكُمْ فِيمَا أَخَذْتُمْ عَذَابٌ عَظِيمٌ"
+      ],
+      [
+       "وَلَوْ عَلِمَ اللَّهُ فِيهِمْ خَيْرًا لَأَسْمَعَهُمْ ۖ وَلَوْ أَسْمَعَهُمْ لَتَوَلَّوْا وَهُمْ مُعْرِضُونَ يَا أَيُّهَا الَّذِينَ آمَنُوا…",
+       "وَاعْلَمُوا أَنَّمَا أَمْوَالُكُمْ وَأَوْلَادُكُمْ فِتْنَةٌ وَأَنَّ اللَّهَ عِنْدَهُ أَجْرٌ عَظِيمٌ"
+      ]
+     ]
+    },
+    {
+     "title": "Surah 9: At-Tawbah",
+     "size": 626906,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_9_%D8%A7%D9%84%D8%AA%D9%88%D8%A8%D8%A9.apkg",
+     "notes": 129,
+     "cards": 128,
+     "sample": [
+      [
+       "أَعَدَّ اللَّهُ لَهُمْ جَنَّاتٍ تَجْرِي مِنْ تَحْتِهَا الْأَنْهَارُ خَالِدِينَ فِيهَا ۚ ذَٰلِكَ الْفَوْزُ الْعَظِيمُ وَجَاءَ…",
+       "يَعْتَذِرُونَ إِلَيْكُمْ إِذَا رَجَعْتُمْ إِلَيْهِمْ ۚ قُلْ لَا تَعْتَذِرُوا لَنْ نُؤْمِنَ لَكُمْ قَدْ نَبَّأَنَا اللَّهُ مِنْ…"
+      ],
+      [
+       "ثُمَّ يَتُوبُ اللَّهُ مِنْ بَعْدِ ذَٰلِكَ عَلَىٰ مَنْ يَشَاءُ ۗ وَاللَّهُ غَفُورٌ رَحِيمٌ يَا أَيُّهَا الَّذِينَ آمَنُوا إِنَّمَا…",
+       "يُرِيدُونَ أَنْ يُطْفِئُوا نُورَ اللَّهِ بِأَفْوَاهِهِمْ وَيَأْبَى اللَّهُ إِلَّا أَنْ يُتِمَّ نُورَهُ وَلَوْ كَرِهَ الْكَافِرُونَ"
+      ],
+      [
+       "لَوْ خَرَجُوا فِيكُمْ مَا زَادُوكُمْ إِلَّا خَبَالًا وَلَأَوْضَعُوا خِلَالَكُمْ يَبْغُونَكُمُ الْفِتْنَةَ وَفِيكُمْ سَمَّاعُونَ لَهُمْ ۗ…",
+       "قُلْ هَلْ تَرَبَّصُونَ بِنَا إِلَّا إِحْدَى الْحُسْنَيَيْنِ ۖ وَنَحْنُ نَتَرَبَّصُ بِكُمْ أَنْ يُصِيبَكُمُ اللَّهُ بِعَذَابٍ مِنْ عِنْدِهِ…"
+      ],
+      [
+       "وَمَا كَانَ اللَّهُ لِيُضِلَّ قَوْمًا بَعْدَ إِذْ هَدَاهُمْ حَتَّىٰ يُبَيِّنَ لَهُمْ مَا يَتَّقُونَ ۚ إِنَّ اللَّهَ بِكُلِّ شَيْءٍ عَلِيمٌ…",
+       "مَا كَانَ لِأَهْلِ الْمَدِينَةِ وَمَنْ حَوْلَهُمْ مِنَ الْأَعْرَابِ أَنْ يَتَخَلَّفُوا عَنْ رَسُولِ اللَّهِ وَلَا يَرْغَبُوا…"
+      ]
+     ]
     },
     {
      "title": "Surah 10: Yunus",
@@ -11770,200 +12963,714 @@
      "size": 237786,
      "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_13_%D8%A7%D9%84%D8%B1%D8%B9%D8%AF.apkg",
      "notes": 43,
-     "cards": 42,
-     "sample": [
-      [
-       "أَفَمَنْ هُوَ قَائِمٌ عَلَىٰ كُلِّ نَفْسٍ بِمَا كَسَبَتْ ۗ وَجَعَلُوا لِلَّهِ شُرَكَاءَ قُلْ سَمُّوهُمْ ۚ أَمْ تُنَبِّئُونَهُ بِمَا لَا…",
-       "وَلَقَدْ أَرْسَلْنَا رُسُلًا مِنْ قَبْلِكَ وَجَعَلْنَا لَهُمْ أَزْوَاجًا وَذُرِّيَّةً ۚ وَمَا كَانَ لِرَسُولٍ أَنْ يَأْتِيَ بِآيَةٍ إِلَّا…"
-      ],
-      [
-       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ المر ۚ تِلْكَ آيَاتُ الْكِتَابِ ۗ وَالَّذِي أُنْزِلَ إِلَيْكَ مِنْ رَبِّكَ الْحَقُّ وَلَٰكِنَّ…",
-       "وَفِي الْأَرْضِ قِطَعٌ مُتَجَاوِرَاتٌ وَجَنَّاتٌ مِنْ أَعْنَابٍ وَزَرْعٌ وَنَخِيلٌ صِنْوَانٌ وَغَيْرُ صِنْوَانٍ يُسْقَىٰ بِمَاءٍ وَاحِدٍ…"
-      ],
-      [
-       "لَهُمْ عَذَابٌ فِي الْحَيَاةِ الدُّنْيَا ۖ وَلَعَذَابُ الْآخِرَةِ أَشَقُّ ۖ وَمَا لَهُمْ مِنَ اللَّهِ مِنْ وَاقٍ ۞ مَثَلُ الْجَنَّةِ…",
-       "يَمْحُو اللَّهُ مَا يَشَاءُ وَيُثْبِتُ ۖ وَعِنْدَهُ أُمُّ الْكِتَابِ"
-      ],
-      [
-       "وَلَقَدْ أَرْسَلْنَا رُسُلًا مِنْ قَبْلِكَ وَجَعَلْنَا لَهُمْ أَزْوَاجًا وَذُرِّيَّةً ۚ وَمَا كَانَ لِرَسُولٍ أَنْ يَأْتِيَ بِآيَةٍ إِلَّا…",
-       "وَيَقُولُ الَّذِينَ كَفَرُوا لَسْتَ مُرْسَلًا ۚ قُلْ كَفَىٰ بِاللَّهِ شَهِيدًا بَيْنِي وَبَيْنَكُمْ وَمَنْ عِنْدَهُ عِلْمُ الْكِتَابِ"
-      ]
-     ]
+     "cards": 42
     },
     {
      "title": "Surah 14: Ibrahim",
      "size": 262362,
      "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_14_%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85.apkg",
      "notes": 52,
-     "cards": 51,
-     "sample": [
-      [
-       "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ ۚ إِنْ يَشَأْ يُذْهِبْكُمْ وَيَأْتِ بِخَلْقٍ جَدِيدٍ وَمَا ذَٰلِكَ…",
-       "أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ"
-      ],
-      [
-       "تُؤْتِي أُكُلَهَا كُلَّ حِينٍ بِإِذْنِ رَبِّهَا ۗ وَيَضْرِبُ اللَّهُ الْأَمْثَالَ لِلنَّاسِ لَعَلَّهُمْ يَتَذَكَّرُونَ وَمَثَلُ كَلِمَةٍ…",
-       "وَجَعَلُوا لِلَّهِ أَنْدَادًا لِيُضِلُّوا عَنْ سَبِيلِهِ ۗ قُلْ تَمَتَّعُوا فَإِنَّ مَصِيرَكُمْ إِلَى النَّارِ"
-      ],
-      [
-       "وَآتَاكُمْ مِنْ كُلِّ مَا سَأَلْتُمُوهُ ۚ وَإِنْ تَعُدُّوا نِعْمَتَ اللَّهِ لَا تُحْصُوهَا ۗ إِنَّ الْإِنْسَانَ لَظَلُومٌ كَفَّارٌ وَإِذْ…",
-       "الْحَمْدُ لِلَّهِ الَّذِي وَهَبَ لِي عَلَى الْكِبَرِ إِسْمَاعِيلَ وَإِسْحَاقَ ۚ إِنَّ رَبِّي لَسَمِيعُ الدُّعَاءِ"
-      ],
-      [
-       "وَقَالَ مُوسَىٰ إِنْ تَكْفُرُوا أَنْتُمْ وَمَنْ فِي الْأَرْضِ جَمِيعًا فَإِنَّ اللَّهَ لَغَنِيٌّ حَمِيدٌ أَلَمْ يَأْتِكُمْ نَبَأُ…",
-       "وَقَالَ الَّذِينَ كَفَرُوا لِرُسُلِهِمْ لَنُخْرِجَنَّكُمْ مِنْ أَرْضِنَا أَوْ لَتَعُودُنَّ فِي مِلَّتِنَا ۖ فَأَوْحَىٰ إِلَيْهِمْ…"
-      ]
-     ]
+     "cards": 51
     },
     {
      "title": "Surah 15: Al-Hijr",
      "size": 217306,
      "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_15_%D8%A7%D9%84%D8%AD%D8%AC%D8%B1.apkg",
      "notes": 99,
-     "cards": 98,
-     "sample": [
-      [
-       "إِذْ دَخَلُوا عَلَيْهِ فَقَالُوا سَلَامًا قَالَ إِنَّا مِنْكُمْ وَجِلُونَ قَالُوا لَا تَوْجَلْ إِنَّا نُبَشِّرُكَ بِغُلَامٍ عَلِيمٍ قَالَ…",
-       "قَالَ فَمَا خَطْبُكُمْ أَيُّهَا الْمُرْسَلُونَ"
-      ],
-      [
-       "فَأَخَذَتْهُمُ الصَّيْحَةُ مُصْبِحِينَ فَمَا أَغْنَىٰ عَنْهُمْ مَا كَانُوا يَكْسِبُونَ وَمَا خَلَقْنَا السَّمَاوَاتِ وَالْأَرْضَ وَمَا…",
-       "لَا تَمُدَّنَّ عَيْنَيْكَ إِلَىٰ مَا مَتَّعْنَا بِهِ أَزْوَاجًا مِنْهُمْ وَلَا تَحْزَنْ عَلَيْهِمْ وَاخْفِضْ جَنَاحَكَ لِلْمُؤْمِنِينَ"
-      ],
-      [
-       "قَالُوا بَشَّرْنَاكَ بِالْحَقِّ فَلَا تَكُنْ مِنَ الْقَانِطِينَ قَالَ وَمَنْ يَقْنَطُ مِنْ رَحْمَةِ رَبِّهِ إِلَّا الضَّالُّونَ قَالَ…",
-       "إِلَّا امْرَأَتَهُ قَدَّرْنَا ۙ إِنَّهَا لَمِنَ الْغَابِرِينَ"
-      ],
-      [
-       "وَإِنْ كَانَ أَصْحَابُ الْأَيْكَةِ لَظَالِمِينَ فَانْتَقَمْنَا مِنْهُمْ وَإِنَّهُمَا لَبِإِمَامٍ مُبِينٍ وَلَقَدْ كَذَّبَ أَصْحَابُ…",
-       "فَأَخَذَتْهُمُ الصَّيْحَةُ مُصْبِحِينَ"
-      ]
-     ]
+     "cards": 98
     },
     {
      "title": "Surah 16: An-Nahl",
      "size": 540890,
      "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_16_%D8%A7%D9%84%D9%86%D8%AD%D9%84.apkg",
      "notes": 128,
-     "cards": 127,
-     "sample": [
-      [
-       "أَفَأَمِنَ الَّذِينَ مَكَرُوا السَّيِّئَاتِ أَنْ يَخْسِفَ اللَّهُ بِهِمُ الْأَرْضَ أَوْ يَأْتِيَهُمُ الْعَذَابُ مِنْ حَيْثُ لَا…",
-       "يَخَافُونَ رَبَّهُمْ مِنْ فَوْقِهِمْ وَيَفْعَلُونَ مَا يُؤْمَرُونَ ۩"
-      ],
-      [
-       "ثُمَّ إِنَّ رَبَّكَ لِلَّذِينَ هَاجَرُوا مِنْ بَعْدِ مَا فُتِنُوا ثُمَّ جَاهَدُوا وَصَبَرُوا إِنَّ رَبَّكَ مِنْ بَعْدِهَا لَغَفُورٌ…",
-       "إِنَّمَا حَرَّمَ عَلَيْكُمُ الْمَيْتَةَ وَالدَّمَ وَلَحْمَ الْخِنْزِيرِ وَمَا أُهِلَّ لِغَيْرِ اللَّهِ بِهِ ۖ فَمَنِ اضْطُرَّ غَيْرَ بَاغٍ…"
-      ],
-      [
-       "وَأَوْحَىٰ رَبُّكَ إِلَى النَّحْلِ أَنِ اتَّخِذِي مِنَ الْجِبَالِ بُيُوتًا وَمِنَ الشَّجَرِ وَمِمَّا يَعْرِشُونَ ثُمَّ كُلِي مِنْ كُلِّ…",
-       "وَيَعْبُدُونَ مِنْ دُونِ اللَّهِ مَا لَا يَمْلِكُ لَهُمْ رِزْقًا مِنَ السَّمَاوَاتِ وَالْأَرْضِ شَيْئًا وَلَا يَسْتَطِيعُونَ"
-      ],
-      [
-       "وَلَا تَكُونُوا كَالَّتِي نَقَضَتْ غَزْلَهَا مِنْ بَعْدِ قُوَّةٍ أَنْكَاثًا تَتَّخِذُونَ أَيْمَانَكُمْ دَخَلًا بَيْنَكُمْ أَنْ تَكُونَ…",
-       "مَنْ عَمِلَ صَالِحًا مِنْ ذَكَرٍ أَوْ أُنْثَىٰ وَهُوَ مُؤْمِنٌ فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً ۖ وَلَنَجْزِيَنَّهُمْ أَجْرَهُمْ…"
-      ]
-     ]
+     "cards": 127
     },
     {
      "title": "Surah 17: Al-Isra",
      "size": 508122,
      "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_17_%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1.apkg",
      "notes": 111,
-     "cards": 110,
-     "sample": [
-      [
-       "أَفَأَصْفَاكُمْ رَبُّكُمْ بِالْبَنِينَ وَاتَّخَذَ مِنَ الْمَلَائِكَةِ إِنَاثًا ۚ إِنَّكُمْ لَتَقُولُونَ قَوْلًا عَظِيمًا وَلَقَدْ…",
-       "وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَكَ وَبَيْنَ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ حِجَابًا مَسْتُورًا"
-      ],
-      [
-       "ذَٰلِكَ مِمَّا أَوْحَىٰ إِلَيْكَ رَبُّكَ مِنَ الْحِكْمَةِ ۗ وَلَا تَجْعَلْ مَعَ اللَّهِ إِلَٰهًا آخَرَ فَتُلْقَىٰ فِي جَهَنَّمَ مَلُومًا…",
-       "تُسَبِّحُ لَهُ السَّمَاوَاتُ السَّبْعُ وَالْأَرْضُ وَمَنْ فِيهِنَّ ۚ وَإِنْ مِنْ شَيْءٍ إِلَّا يُسَبِّحُ بِحَمْدِهِ وَلَٰكِنْ لَا…"
-      ],
-      [
-       "وَأَنَّ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ أَعْتَدْنَا لَهُمْ عَذَابًا أَلِيمًا وَيَدْعُ الْإِنْسَانُ بِالشَّرِّ دُعَاءَهُ بِالْخَيْرِ…",
-       "مَنِ اهْتَدَىٰ فَإِنَّمَا يَهْتَدِي لِنَفْسِهِ ۖ وَمَنْ ضَلَّ فَإِنَّمَا يَضِلُّ عَلَيْهَا ۚ وَلَا تَزِرُ وَازِرَةٌ وِزْرَ أُخْرَىٰ ۗ…"
-      ],
-      [
-       "وَكُلَّ إِنْسَانٍ أَلْزَمْنَاهُ طَائِرَهُ فِي عُنُقِهِ ۖ وَنُخْرِجُ لَهُ يَوْمَ الْقِيَامَةِ كِتَابًا يَلْقَاهُ مَنْشُورًا اقْرَأْ…",
-       "مَنْ كَانَ يُرِيدُ الْعَاجِلَةَ عَجَّلْنَا لَهُ فِيهَا مَا نَشَاءُ لِمَنْ نُرِيدُ ثُمَّ جَعَلْنَا لَهُ جَهَنَّمَ يَصْلَاهَا مَذْمُومًا…"
-      ]
-     ]
+     "cards": 110
     },
     {
      "title": "Surah 18: Al-Kahf",
      "size": 446682,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_18_%D8%A7%D9%84%D9%83%D9%87%D9%81.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_18_%D8%A7%D9%84%D9%83%D9%87%D9%81.apkg",
+     "notes": 110,
+     "cards": 109
     },
     {
      "title": "Surah 19: Maryam",
      "size": 295130,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_19_%D9%85%D8%B1%D9%8A%D9%85.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_19_%D9%85%D8%B1%D9%8A%D9%85.apkg",
+     "notes": 98,
+     "cards": 97
     },
     {
      "title": "Surah 20: Ta-Ha",
      "size": 389338,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_20_%D8%B7%D9%87.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_20_%D8%B7%D9%87.apkg",
+     "notes": 135,
+     "cards": 134
     },
     {
      "title": "Surah 21: Al-Anbiya",
      "size": 393434,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_21_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_21_%D8%A7%D9%84%D8%A3%D9%86%D8%A8%D9%8A%D8%A7%D8%A1.apkg",
+     "notes": 112,
+     "cards": 111
     },
     {
      "title": "Surah 22: Al-Hajj",
      "size": 364762,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_22_%D8%A7%D9%84%D8%AD%D8%AC.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_22_%D8%A7%D9%84%D8%AD%D8%AC.apkg",
+     "notes": 78,
+     "cards": 77
     },
     {
      "title": "Surah 23: Al-Muminun",
      "size": 323802,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_23_%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_23_%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.apkg",
+     "notes": 118,
+     "cards": 117
     },
     {
      "title": "Surah 24: An-Nur",
      "size": 344282,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_24_%D8%A7%D9%84%D9%86%D9%88%D8%B1.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_24_%D8%A7%D9%84%D9%86%D9%88%D8%B1.apkg",
+     "notes": 64,
+     "cards": 63
     },
     {
      "title": "Surah 25: Al-Furqan",
      "size": 307418,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_25_%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_25_%D8%A7%D9%84%D9%81%D8%B1%D9%82%D8%A7%D9%86.apkg",
+     "notes": 77,
+     "cards": 76
     },
     {
      "title": "Surah 26: Ash-Shuara",
      "size": 364762,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_26_%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D8%A1.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_26_%D8%A7%D9%84%D8%B4%D8%B9%D8%B1%D8%A7%D8%A1.apkg",
+     "notes": 227,
+     "cards": 226
     },
     {
      "title": "Surah 27: An-Naml",
      "size": 348378,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_27_%D8%A7%D9%84%D9%86%D9%85%D9%84.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_27_%D8%A7%D9%84%D9%86%D9%85%D9%84.apkg",
+     "notes": 93,
+     "cards": 92
     },
     {
      "title": "Surah 28: Al-Qasas",
      "size": 393434,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_28_%D8%A7%D9%84%D9%82%D8%B5%D8%B5.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_28_%D8%A7%D9%84%D9%82%D8%B5%D8%B5.apkg",
+     "notes": 88,
+     "cards": 87
     },
     {
      "title": "Surah 29: Al-Ankabut",
      "size": 315610,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_29_%D8%A7%D9%84%D8%B9%D9%86%D9%83%D8%A8%D9%88%D8%AA.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_29_%D8%A7%D9%84%D8%B9%D9%86%D9%83%D8%A8%D9%88%D8%AA.apkg",
+     "notes": 69,
+     "cards": 68
     },
     {
      "title": "Surah 30: Ar-Rum",
      "size": 262362,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_30_%D8%A7%D9%84%D8%B1%D9%88%D9%85.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_30_%D8%A7%D9%84%D8%B1%D9%88%D9%85.apkg",
+     "notes": 60,
+     "cards": 59
     },
     {
      "title": "Surah 31: Luqman",
      "size": 168154,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_31_%D9%84%D9%82%D9%85%D8%A7%D9%86.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_31_%D9%84%D9%82%D9%85%D8%A7%D9%86.apkg",
+     "notes": 34,
+     "cards": 33
     },
     {
      "title": "Surah 32: As-Sajdah",
      "size": 159962,
-     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_32_%D8%A7%D9%84%D8%B3%D8%AC%D8%AF%D8%A9.apkg"
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_32_%D8%A7%D9%84%D8%B3%D8%AC%D8%AF%D8%A9.apkg",
+     "notes": 30,
+     "cards": 29
+    },
+    {
+     "title": "Surah 33: Al-Ahzab",
+     "size": 348378,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_33_%D8%A7%D9%84%D8%A3%D8%AD%D8%B2%D8%A7%D8%A8.apkg",
+     "notes": 73,
+     "cards": 72
+    },
+    {
+     "title": "Surah 34: Saba",
+     "size": 258266,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_34_%D8%B3%D8%A8%D8%A3.apkg",
+     "notes": 54,
+     "cards": 53
+    },
+    {
+     "title": "Surah 35: Fatir",
+     "size": 225498,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_35_%D9%81%D8%A7%D8%B7%D8%B1.apkg",
+     "notes": 45,
+     "cards": 44
+    },
+    {
+     "title": "Surah 36: Ya-Sin",
+     "size": 217306,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_36_%D9%8A%D8%B3.apkg",
+     "notes": 83,
+     "cards": 82
+    },
+    {
+     "title": "Surah 37: As-Saffat",
+     "size": 266458,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_37_%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D8%A7%D8%AA.apkg",
+     "notes": 182,
+     "cards": 181
+    },
+    {
+     "title": "Surah 38: Sad",
+     "size": 221402,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_38_%D8%B5.apkg",
+     "notes": 88,
+     "cards": 87
+    },
+    {
+     "title": "Surah 39: Az-Zumar",
+     "size": 336090,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_39_%D8%A7%D9%84%D8%B2%D9%85%D8%B1.apkg",
+     "notes": 75,
+     "cards": 74
+    },
+    {
+     "title": "Surah 40: Ghafir",
+     "size": 368858,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_40_%D8%BA%D8%A7%D9%81%D8%B1.apkg",
+     "notes": 85,
+     "cards": 84
+    },
+    {
+     "title": "Surah 41: Fussilat",
+     "size": 254170,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_41_%D9%81%D8%B5%D9%84%D8%AA.apkg",
+     "notes": 54,
+     "cards": 53
+    },
+    {
+     "title": "Surah 42: Ash-Shura",
+     "size": 245978,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_42_%D8%A7%D9%84%D8%B4%D9%88%D8%B1%D9%89.apkg",
+     "notes": 53,
+     "cards": 52
+    },
+    {
+     "title": "Surah 43: Az-Zukhruf",
+     "size": 266458,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_43_%D8%A7%D9%84%D8%B2%D8%AE%D8%B1%D9%81.apkg",
+     "notes": 89,
+     "cards": 88
+    },
+    {
+     "title": "Surah 44: Ad-Dukhan",
+     "size": 127194,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_44_%D8%A7%D9%84%D8%AF%D8%AE%D8%A7%D9%86.apkg",
+     "notes": 59,
+     "cards": 58
+    },
+    {
+     "title": "Surah 45: Al-Jathiyah",
+     "size": 184538,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_45_%D8%A7%D9%84%D8%AC%D8%A7%D8%AB%D9%8A%D8%A9.apkg",
+     "notes": 37,
+     "cards": 36
+    },
+    {
+     "title": "Surah 46: Al-Ahqaf",
+     "size": 188634,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_46_%D8%A7%D9%84%D8%A3%D8%AD%D9%82%D8%A7%D9%81.apkg",
+     "notes": 35,
+     "cards": 34
+    },
+    {
+     "title": "Surah 47: Muhammad",
+     "size": 196826,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_47_%D9%85%D8%AD%D9%85%D8%AF.apkg",
+     "notes": 38,
+     "cards": 37
+    },
+    {
+     "title": "Surah 48: Al-Fath",
+     "size": 168154,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_48_%D8%A7%D9%84%D9%81%D8%AA%D8%AD.apkg",
+     "notes": 29,
+     "cards": 28
+    },
+    {
+     "title": "Surah 49: Al-Hujurat",
+     "size": 123098,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_49_%D8%A7%D9%84%D8%AD%D8%AC%D8%B1%D8%A7%D8%AA.apkg",
+     "notes": 18,
+     "cards": 17
+    },
+    {
+     "title": "Surah 50: Qaf",
+     "size": 131290,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_50_%D9%82.apkg",
+     "notes": 45,
+     "cards": 44
+    },
+    {
+     "title": "Surah 51: Adh-Dhariyat",
+     "size": 131290,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_51_%D8%A7%D9%84%D8%B0%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA.apkg",
+     "notes": 60,
+     "cards": 59
+    },
+    {
+     "title": "Surah 52: At-Tur",
+     "size": 119002,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_52_%D8%A7%D9%84%D8%B7%D9%88%D8%B1.apkg",
+     "notes": 49,
+     "cards": 48
+    },
+    {
+     "title": "Surah 53: An-Najm",
+     "size": 135386,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_53_%D8%A7%D9%84%D9%86%D8%AC%D9%85.apkg",
+     "notes": 62,
+     "cards": 61
+    },
+    {
+     "title": "Surah 54: Al-Qamar",
+     "size": 131290,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_54_%D8%A7%D9%84%D9%82%D9%85%D8%B1.apkg",
+     "notes": 55,
+     "cards": 54
+    },
+    {
+     "title": "Surah 55: Ar-Rahman",
+     "size": 139482,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_55_%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86.apkg",
+     "notes": 78,
+     "cards": 77
+    },
+    {
+     "title": "Surah 56: Al-Waqiah",
+     "size": 151770,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_56_%D8%A7%D9%84%D9%88%D8%A7%D9%82%D8%B9%D8%A9.apkg",
+     "notes": 96,
+     "cards": 95
+    },
+    {
+     "title": "Surah 57: Al-Hadid",
+     "size": 176346,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_57_%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF.apkg",
+     "notes": 29,
+     "cards": 28
+    },
+    {
+     "title": "Surah 58: Al-Mujadilah",
+     "size": 147674,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_58_%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D8%AF%D9%84%D8%A9.apkg",
+     "notes": 22,
+     "cards": 21
+    },
+    {
+     "title": "Surah 59: Al-Hashr",
+     "size": 155866,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_59_%D8%A7%D9%84%D8%AD%D8%B4%D8%B1.apkg",
+     "notes": 24,
+     "cards": 23
+    },
+    {
+     "title": "Surah 60: Al-Mumtahanah",
+     "size": 114906,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_60_%D8%A7%D9%84%D9%85%D9%85%D8%AA%D8%AD%D9%86%D8%A9.apkg",
+     "notes": 13,
+     "cards": 12
+    },
+    {
+     "title": "Surah 61: As-Saff",
+     "size": 98522,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_61_%D8%A7%D9%84%D8%B5%D9%81.apkg",
+     "notes": 14,
+     "cards": 13
+    },
+    {
+     "title": "Surah 62: Al-Jumuah",
+     "size": 86234,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_62_%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9.apkg",
+     "notes": 11,
+     "cards": 10
+    },
+    {
+     "title": "Surah 63: Al-Munafiqun",
+     "size": 90330,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_63_%D8%A7%D9%84%D9%85%D9%86%D8%A7%D9%81%D9%82%D9%88%D9%86.apkg",
+     "notes": 11,
+     "cards": 10
+    },
+    {
+     "title": "Surah 64: At-Taghabun",
+     "size": 114906,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_64_%D8%A7%D9%84%D8%AA%D8%BA%D8%A7%D8%A8%D9%86.apkg",
+     "notes": 18,
+     "cards": 17
+    },
+    {
+     "title": "Surah 65: At-Talaq",
+     "size": 102618,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_65_%D8%A7%D9%84%D8%B7%D9%84%D8%A7%D9%82.apkg",
+     "notes": 12,
+     "cards": 11
+    },
+    {
+     "title": "Surah 66: At-Tahrim",
+     "size": 98522,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_66_%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D9%85.apkg",
+     "notes": 12,
+     "cards": 11
+    },
+    {
+     "title": "Surah 67: Al-Mulk",
+     "size": 131290,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_67_%D8%A7%D9%84%D9%85%D9%84%D9%83.apkg",
+     "notes": 30,
+     "cards": 29
+    },
+    {
+     "title": "Surah 68: Al-Qalam",
+     "size": 119002,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_68_%D8%A7%D9%84%D9%82%D9%84%D9%85.apkg",
+     "notes": 52,
+     "cards": 51
+    },
+    {
+     "title": "Surah 69: Al-Haqqah",
+     "size": 110810,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_69_%D8%A7%D9%84%D8%AD%D8%A7%D9%82%D8%A9.apkg",
+     "notes": 52,
+     "cards": 51
+    },
+    {
+     "title": "Surah 70: Al-Maarij",
+     "size": 102618,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_70_%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B1%D8%AC.apkg",
+     "notes": 44,
+     "cards": 43
+    },
+    {
+     "title": "Surah 71: Nuh",
+     "size": 98522,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_71_%D9%86%D9%88%D8%AD.apkg",
+     "notes": 28,
+     "cards": 27
+    },
+    {
+     "title": "Surah 72: Al-Jinn",
+     "size": 106714,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_72_%D8%A7%D9%84%D8%AC%D9%86.apkg",
+     "notes": 28,
+     "cards": 27
+    },
+    {
+     "title": "Surah 73: Al-Muzzammil",
+     "size": 82138,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_73_%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84.apkg",
+     "notes": 20,
+     "cards": 19
+    },
+    {
+     "title": "Surah 74: Al-Muddaththir",
+     "size": 110810,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_74_%D8%A7%D9%84%D9%85%D8%AF%D8%AB%D8%B1.apkg",
+     "notes": 56,
+     "cards": 55
+    },
+    {
+     "title": "Surah 75: Al-Qiyamah",
+     "size": 86234,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_75_%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D9%85%D8%A9.apkg",
+     "notes": 40,
+     "cards": 39
+    },
+    {
+     "title": "Surah 76: Al-Insan",
+     "size": 114906,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_76_%D8%A7%D9%84%D8%A5%D9%86%D8%B3%D8%A7%D9%86.apkg",
+     "notes": 31,
+     "cards": 30
+    },
+    {
+     "title": "Surah 77: Al-Mursalat",
+     "size": 94426,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_77_%D8%A7%D9%84%D9%85%D8%B1%D8%B3%D9%84%D8%A7%D8%AA.apkg",
+     "notes": 50,
+     "cards": 49
+    },
+    {
+     "title": "Surah 78: An-Naba",
+     "size": 90330,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_78_%D8%A7%D9%84%D9%86%D8%A8%D8%A3.apkg",
+     "notes": 40,
+     "cards": 39
+    },
+    {
+     "title": "Surah 79: An-Naziat",
+     "size": 90330,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_79_%D8%A7%D9%84%D9%86%D8%A7%D8%B2%D8%B9%D8%A7%D8%AA.apkg",
+     "notes": 46,
+     "cards": 45
+    },
+    {
+     "title": "Surah 80: Abasa",
+     "size": 82138,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_80_%D8%B9%D8%A8%D8%B3.apkg",
+     "notes": 42,
+     "cards": 41
+    },
+    {
+     "title": "Surah 81: At-Takwir",
+     "size": 73946,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_81_%D8%A7%D9%84%D8%AA%D9%83%D9%88%D9%8A%D8%B1.apkg",
+     "notes": 29,
+     "cards": 28
+    },
+    {
+     "title": "Surah 82: Al-Infitar",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_82_%D8%A7%D9%84%D8%A5%D9%86%D9%81%D8%B7%D8%A7%D8%B1.apkg",
+     "notes": 19,
+     "cards": 18
+    },
+    {
+     "title": "Surah 83: Al-Mutaffifin",
+     "size": 90330,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_83_%D8%A7%D9%84%D9%85%D8%B7%D9%81%D9%81%D9%8A%D9%86.apkg",
+     "notes": 36,
+     "cards": 35
+    },
+    {
+     "title": "Surah 84: Al-Inshiqaq",
+     "size": 73946,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_84_%D8%A7%D9%84%D8%A5%D9%86%D8%B4%D9%82%D8%A7%D9%82.apkg",
+     "notes": 25,
+     "cards": 24
+    },
+    {
+     "title": "Surah 85: Al-Buruj",
+     "size": 78042,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_85_%D8%A7%D9%84%D8%A8%D8%B1%D9%88%D8%AC.apkg",
+     "notes": 22,
+     "cards": 21
+    },
+    {
+     "title": "Surah 86: At-Tariq",
+     "size": 65754,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_86_%D8%A7%D9%84%D8%B7%D8%A7%D8%B1%D9%82.apkg",
+     "notes": 17,
+     "cards": 16
+    },
+    {
+     "title": "Surah 87: Al-Ala",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_87_%D8%A7%D9%84%D8%A3%D8%B9%D9%84%D9%89.apkg",
+     "notes": 19,
+     "cards": 18
+    },
+    {
+     "title": "Surah 88: Al-Ghashiyah",
+     "size": 73946,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_88_%D8%A7%D9%84%D8%BA%D8%A7%D8%B4%D9%8A%D8%A9.apkg",
+     "notes": 26,
+     "cards": 25
+    },
+    {
+     "title": "Surah 89: Al-Fajr",
+     "size": 86234,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_89_%D8%A7%D9%84%D9%81%D8%AC%D8%B1.apkg",
+     "notes": 30,
+     "cards": 29
+    },
+    {
+     "title": "Surah 90: Al-Balad",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_90_%D8%A7%D9%84%D8%A8%D9%84%D8%AF.apkg",
+     "notes": 20,
+     "cards": 19
+    },
+    {
+     "title": "Surah 91: Ash-Shams",
+     "size": 65754,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_91_%D8%A7%D9%84%D8%B4%D9%85%D8%B3.apkg",
+     "notes": 15,
+     "cards": 14
+    },
+    {
+     "title": "Surah 92: Al-Layl",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_92_%D8%A7%D9%84%D9%84%D9%8A%D9%84.apkg",
+     "notes": 21,
+     "cards": 20
+    },
+    {
+     "title": "Surah 93: Ad-Duha",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_93_%D8%A7%D9%84%D8%B6%D8%AD%D9%89.apkg",
+     "notes": 11,
+     "cards": 10
+    },
+    {
+     "title": "Surah 94: Ash-Sharh",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_94_%D8%A7%D9%84%D8%B4%D8%B1%D8%AD.apkg",
+     "notes": 8,
+     "cards": 7
+    },
+    {
+     "title": "Surah 95: At-Tin",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_95_%D8%A7%D9%84%D8%AA%D9%8A%D9%86.apkg",
+     "notes": 8,
+     "cards": 7
+    },
+    {
+     "title": "Surah 96: Al-Alaq",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_96_%D8%A7%D9%84%D8%B9%D9%84%D9%82.apkg",
+     "notes": 19,
+     "cards": 18
+    },
+    {
+     "title": "Surah 97: Al-Qadr",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_97_%D8%A7%D9%84%D9%82%D8%AF%D8%B1.apkg",
+     "notes": 5,
+     "cards": 4
+    },
+    {
+     "title": "Surah 98: Al-Bayyinah",
+     "size": 69850,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_98_%D8%A7%D9%84%D8%A8%D9%8A%D9%86%D8%A9.apkg",
+     "notes": 8,
+     "cards": 7
+    },
+    {
+     "title": "Surah 99: Az-Zalzalah",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_99_%D8%A7%D9%84%D8%B2%D9%84%D8%B2%D9%84%D8%A9.apkg",
+     "notes": 8,
+     "cards": 7
+    },
+    {
+     "title": "Surah 100: Al-Adiyat",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_100_%D8%A7%D9%84%D8%B9%D8%A7%D8%AF%D9%8A%D8%A7%D8%AA.apkg",
+     "notes": 11,
+     "cards": 10
+    },
+    {
+     "title": "Surah 101: Al-Qariah",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_101_%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%B9%D8%A9.apkg",
+     "notes": 11,
+     "cards": 10
+    },
+    {
+     "title": "Surah 102: At-Takathur",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_102_%D8%A7%D9%84%D8%AA%D9%83%D8%A7%D8%AB%D8%B1.apkg",
+     "notes": 8,
+     "cards": 7
+    },
+    {
+     "title": "Surah 103: Al-Asr",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_103_%D8%A7%D9%84%D8%B9%D8%B5%D8%B1.apkg",
+     "notes": 3,
+     "cards": 2
+    },
+    {
+     "title": "Surah 104: Al-Humazah",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_104_%D8%A7%D9%84%D9%87%D9%85%D8%B2%D8%A9.apkg",
+     "notes": 9,
+     "cards": 8
+    },
+    {
+     "title": "Surah 105: Al-Fil",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_105_%D8%A7%D9%84%D9%81%D9%8A%D9%84.apkg",
+     "notes": 5,
+     "cards": 4
+    },
+    {
+     "title": "Surah 106: Quraysh",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_106_%D9%82%D8%B1%D9%8A%D8%B4.apkg",
+     "notes": 4,
+     "cards": 3
+    },
+    {
+     "title": "Surah 107: Al-Maun",
+     "size": 61658,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_107_%D8%A7%D9%84%D9%85%D8%A7%D8%B9%D9%88%D9%86.apkg",
+     "notes": 7,
+     "cards": 6
+    },
+    {
+     "title": "Surah 108: Al-Kawthar",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_108_%D8%A7%D9%84%D9%83%D9%88%D8%AB%D8%B1.apkg",
+     "notes": 3,
+     "cards": 2
+    },
+    {
+     "title": "Surah 109: Al-Kafirun",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_109_%D8%A7%D9%84%D9%83%D8%A7%D9%81%D8%B1%D9%88%D9%86.apkg",
+     "notes": 6,
+     "cards": 5
+    },
+    {
+     "title": "Surah 110: An-Nasr",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_110_%D8%A7%D9%84%D9%86%D8%B5%D8%B1.apkg",
+     "notes": 3,
+     "cards": 2
+    },
+    {
+     "title": "Surah 111: Al-Masad",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_111_%D8%A7%D9%84%D9%85%D8%B3%D8%AF.apkg",
+     "notes": 5,
+     "cards": 4
+    },
+    {
+     "title": "Surah 112: Al-Ikhlas",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_112_%D8%A7%D9%84%D8%A5%D8%AE%D9%84%D8%A7%D8%B5.apkg",
+     "notes": 4,
+     "cards": 3
+    },
+    {
+     "title": "Surah 113: Al-Falaq",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_113_%D8%A7%D9%84%D9%81%D9%84%D9%82.apkg",
+     "notes": 5,
+     "cards": 4
+    },
+    {
+     "title": "Surah 114: An-Nas",
+     "size": 53466,
+     "url": "https://github.com/WoumBoum/QuranAnkiFlashCards/raw/main/decks/sourate_114_%D8%A7%D9%84%D9%86%D8%A7%D8%B3.apkg",
+     "notes": 6,
+     "cards": 5
     }
    ]
   },
@@ -13008,7 +14715,9 @@
     {
      "title": "Programming Techniques",
      "size": 491876,
-     "url": "https://github.com/bennycondueb/My-Anki-Flashcards/raw/main/Programming%20Techniques.apkg"
+     "url": "https://github.com/bennycondueb/My-Anki-Flashcards/raw/main/Programming%20Techniques.apkg",
+     "notes": 18,
+     "cards": 18
     }
    ]
   },
@@ -13332,42 +15041,58 @@
     {
      "title": "Spanish words, English meanings",
      "size": 4697938,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-en.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-en.apkg",
+     "notes": 506,
+     "cards": 1012
     },
     {
      "title": "Spanish words, Spanish meanings",
      "size": 4714322,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-es.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-es.apkg",
+     "notes": 506,
+     "cards": 1012
     },
     {
      "title": "Spanish words, French meanings",
      "size": 4702034,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-fr.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-fr.apkg",
+     "notes": 506,
+     "cards": 1012
     },
     {
      "title": "Spanish words, Chinese meanings",
      "size": 4693842,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-zh-CN.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-es-zh-CN.apkg",
+     "notes": 506,
+     "cards": 1012
     },
     {
      "title": "French words, German meanings",
      "size": 6054739,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-de.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-de.apkg",
+     "notes": 485,
+     "cards": 970
     },
     {
      "title": "French words, English meanings",
      "size": 6054739,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-en.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-en.apkg",
+     "notes": 485,
+     "cards": 970
     },
     {
      "title": "French words, Spanish meanings",
      "size": 6054739,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-es.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-es.apkg",
+     "notes": 485,
+     "cards": 970
     },
     {
      "title": "French words, French meanings",
      "size": 6067027,
-     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-fr.apkg"
+     "url": "https://github.com/Caesarcph/wordfront-courses/releases/download/anki-2026-12-22/wordfront-fr-fr.apkg",
+     "notes": 485,
+     "cards": 970
     }
    ]
   },
@@ -13983,11 +15708,6 @@
      "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_b2_japanisch.apkg"
     },
     {
-     "title": "B1 words",
-     "size": 66013766,
-     "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_b1_japanisch.apkg"
-    },
-    {
      "title": "Simple past forms",
      "size": 7558570,
      "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_praeteritum_japanisch.apkg",
@@ -14013,11 +15733,6 @@
      ]
     },
     {
-     "title": "Verbs",
-     "size": 11659090,
-     "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_verben_japanisch.apkg"
-    },
-    {
      "title": "Life in Germany test",
      "size": 2236845,
      "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/leben_in_deutschland.apkg",
@@ -14041,6 +15756,16 @@
        "✅ Richtige Antwort: D…"
       ]
      ]
+    },
+    {
+     "title": "B1 words",
+     "size": 66013766,
+     "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_b1_japanisch.apkg"
+    },
+    {
+     "title": "Verbs",
+     "size": 11659090,
+     "url": "https://github.com/fank/anki-deutsch-japanisch/releases/download/v0.8.0/deutsch_verben_japanisch.apkg"
     }
    ]
   },
@@ -14154,7 +15879,7 @@
    ],
    "license": "See licence",
    "stars": 0,
-   "updated": "2026-12-20",
+   "updated": "2026-12-23",
    "version": "v1.0.0",
    "source": "https://github.com/iggykimi/anki-catala-actiu",
    "files": [
@@ -15685,317 +17410,394 @@
     {
      "title": "Maryknoll book 1, lesson 1 (characters)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson1_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson1_vocab_hanji_front.apkg",
+     "notes": 17,
+     "cards": 17,
+     "sample": [
+      [
+       "𠢕早",
+       "Gâu-chá Gâu7-chá 𠢕早 早安 Good morning"
+      ],
+      [
+       "學生",
+       "ha̍k-seng ha̍k3-seng 學生 學生 student"
+      ],
+      [
+       "老師",
+       "Lāu-su Lāu3-su 老師 老師 teacher"
+      ],
+      [
+       "偌濟",
+       "lōa-chē lōa3-chē 偌濟 多少 how much/how many"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 1 (romanised)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson1_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson1_vocab_poj_front.apkg",
+     "notes": 17,
+     "cards": 17,
+     "sample": [
+      [
+       "ài",
+       "ài ài 愛 愛/喜歡/要/得 to like/love; to want/desire; to need/require/cost; must"
+      ],
+      [
+       "Gâu-chá",
+       "Gâu-chá Gâu7-chá 𠢕早 早安 Good morning"
+      ],
+      [
+       "hó",
+       "hó hó 好 好 to be good/ok/all right/fine."
+      ],
+      [
+       "lí",
+       "lí lí 你 你 you (singular)"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 2 (characters)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson2_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson2_vocab_hanji_front.apkg",
+     "notes": 21,
+     "cards": 21,
+     "sample": [
+      [
+       "牧師娘",
+       "Bo̍k-su-niû Bo̍k3-su7-niû 牧師娘 牧師娘 wife of a Protestant minister Used also in direct address."
+      ],
+      [
+       "果子",
+       "kóe-chí kóe1-chí 果子 水果 fruit"
+      ],
+      [
+       "閣來坐/才閣來坐",
+       "Kòh lâi chē./Chiah kòh lâi chē. Kòh2 lâi7 chē./Chiah2 kòh2 lâi7 chē. 閣來坐/才閣來坐 再來坐/再光臨 Come again. Spoken by a host to visitor who…"
+      ],
+      [
+       "毋是",
+       "m̄-sī m̄3-sī 毋是 不是 not Negates the statement;Negative of \"sī\"."
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 2 (romanised)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson2_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson2_vocab_poj_front.apkg",
+     "notes": 21,
+     "cards": 21,
+     "sample": [
+      [
+       "bô",
+       "bô bô 無 沒有 no/none/not have/without Negative of \"ū\""
+      ],
+      [
+       "chē",
+       "chē chē 坐 坐 to sit;to ride vehicle;to take (a taxi)"
+      ],
+      [
+       "in",
+       "in in 𪜶 他(她)們 they/them"
+      ],
+      [
+       "lín",
+       "lín lín 恁 你們 you (plural);your (singular possesive)"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 3 (characters)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson3_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson3_vocab_hanji_front.apkg",
+     "notes": 21,
+     "cards": 21,
+     "sample": [
+      [
+       "未?",
+       "bōe? bōe3? 未? 了嗎? not yet? An enclitic used to form a question."
+      ],
+      [
+       "有人",
+       "ū lâng ū3 lâng 有人 有人 there is someone who.../there are people who..."
+      ],
+      [
+       "失禮",
+       "sit-lé sit2-lé 失禮 失禮/對不起/抱歉 Sorry;Please excuse me;to be impolite"
+      ],
+      [
+       "咖啡",
+       "ka-pi ka7-pi 咖啡 咖啡 coffee"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 3 (romanised)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson3_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson3_vocab_poj_front.apkg",
+     "notes": 21,
+     "cards": 21,
+     "sample": [
+      [
+       "bōe?",
+       "bōe? bōe3? 未? 了嗎? not yet? An enclitic used to form a question."
+      ],
+      [
+       "kóng",
+       "kóng kóng 講 說/講 to speak/say/tell"
+      ],
+      [
+       "ū lâng",
+       "ū lâng ū3 lâng 有人 有人 there is someone who.../there are people who..."
+      ],
+      [
+       "sit-lé",
+       "sit-lé sit2-lé 失禮 失禮/對不起/抱歉 Sorry;Please excuse me;to be impolite"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 4 (characters)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson4_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson4_vocab_hanji_front.apkg",
+     "notes": 26,
+     "cards": 26,
+     "sample": [
+      [
+       "原子筆",
+       "goán-chú-pit goán1-chú1-pit 原子筆 原子筆 ballpoint pen"
+      ],
+      [
+       "也/嘛",
+       "iā/mā iā/mā 也/嘛 也 also/too;either;even"
+      ],
+      [
+       "鉛筆",
+       "iân-pit iân7-pit 鉛筆 鉛筆 pencil"
+      ],
+      [
+       "猶未",
+       "iáu-bōe iáu1-bōe 猶未 還沒 not yet"
+      ]
+     ]
     },
     {
      "title": "Maryknoll book 1, lesson 4 (romanised)",
      "size": 935742,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson4_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson4_vocab_poj_front.apkg",
+     "notes": 26,
+     "cards": 26
     },
     {
      "title": "Maryknoll book 1, lesson 5 (characters)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson5_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson5_vocab_hanji_front.apkg",
+     "notes": 36,
+     "cards": 36
     },
     {
      "title": "Maryknoll book 1, lesson 5 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson5_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson5_vocab_poj_front.apkg",
+     "notes": 36,
+     "cards": 36
     },
     {
      "title": "Maryknoll book 1, lesson 6 (characters)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson6_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson6_vocab_hanji_front.apkg",
+     "notes": 31,
+     "cards": 31
     },
     {
      "title": "Maryknoll book 1, lesson 6 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson6_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson6_vocab_poj_front.apkg",
+     "notes": 31,
+     "cards": 31
     },
     {
      "title": "Maryknoll book 1, lesson 7 (characters)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson7_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson7_vocab_hanji_front.apkg",
+     "notes": 40,
+     "cards": 40
     },
     {
      "title": "Maryknoll book 1, lesson 7 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson7_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson7_vocab_poj_front.apkg",
+     "notes": 40,
+     "cards": 40
     },
     {
      "title": "Maryknoll book 1, lesson 8 (characters)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson8_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson8_vocab_hanji_front.apkg",
+     "notes": 45,
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 8 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson8_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson8_vocab_poj_front.apkg",
+     "notes": 45,
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 9 (characters)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson9_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson9_vocab_hanji_front.apkg",
+     "notes": 45,
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 9 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson9_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson9_vocab_poj_front.apkg",
+     "notes": 45,
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 10 (characters)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson10_vocab_hanji_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "查某/女",
-       "chā-bó·/lí chā3-bó·/lí 查某/女 女 female (of humans only)"
-      ],
-      [
-       "利便",
-       "lī-piān lī3-piān 利便 便利/方便 convenient / handy"
-      ],
-      [
-       "差不多",
-       "chha-put-to chha7-put2-to 差不多 差不多 almost / nearly / around / (lit.) differ very little; (of language ability) adequate"
-      ],
-      [
-       "庄跤",
-       "chng-kha chng7-kha 庄跤 鄉村/鄉下 rural area Generally any place outside the larger cities and their suburbs."
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 10 (romanised)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson10_vocab_poj_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "chā-bó·/lí",
-       "chā-bó·/lí chā3-bó·/lí 查某/女 女 female (of humans only)"
-      ],
-      [
-       "hàn",
-       "hàn hàn 漢 個子 measure word used only with tōa/sè and only of persons"
-      ],
-      [
-       "lī-piān",
-       "lī-piān lī3-piān 利便 便利/方便 convenient / handy"
-      ],
-      [
-       "sin",
-       "sin sin 新 新 new"
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 11 (characters)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson11_vocab_hanji_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "甌/甌仔",
-       "au/au-á au/au7-á 甌/甌仔 杯子 cup Usually not used of a tall one. Measure word: tè."
-      ],
-      [
-       "一定",
-       "it-tēng it2-tēng 一定 一定 certain / definite; certainly / definitely Negative: bô it-tēng."
-      ],
-      [
-       "幾+量詞+仔",
-       "kúi + Measure Word + á kúi1 + Measure Word + á 幾+量詞+仔 幾+量詞 a few"
-      ],
-      [
-       "普通",
-       "phó·-thong phó·1-thong 普通 普通 ordinary / common; ordinarily"
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 11 (romanised)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson11_vocab_poj_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "au/au-á",
-       "au/au-á au/au7-á 甌/甌仔 杯子 cup Usually not used of a tall one. Measure word: tè."
-      ],
-      [
-       "it-tēng",
-       "it-tēng it2-tēng 一定 一定 certain / definite; certainly / definitely Negative: bô it-tēng."
-      ],
-      [
-       "kúi + Measure Word + á",
-       "kúi + Measure Word + á kúi1 + Measure Word + á 幾+量詞+仔 幾+量詞 a few"
-      ],
-      [
-       "phó·-thong",
-       "phó·-thong phó·1-thong 普通 普通 ordinary / common; ordinarily"
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 12 (characters)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson12_vocab_hanji_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "已經",
-       "í-keng í1-keng 已經 已經 already Always requires the \"a\" of the perfect tense."
-      ],
-      [
-       "灶跤",
-       "chàu-kha chàu2-kha 灶跤 廚房 kitchen Measure word: keng."
-      ],
-      [
-       "腥臊",
-       "chheⁿ-chhau chheⁿ7-chhau 腥臊 盛餐 abundant and delicious dinner"
-      ],
-      [
-       "誰/啥人",
-       "chiâ/siáng/siáⁿ-lâng chiâ/siáng/siáⁿ1-lâng 誰/啥人 誰 who? Synonymous with sím-mih-lâng."
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 12 (romanised)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson12_vocab_poj_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "bái",
-       "bái bái 䆀 醜/壞 ugly / bad / difficult Used of people, weather, situations. Opposite of súi or hó. bē-bái = \"not bad\" (often = very good)."
-      ],
-      [
-       "chiū/tō",
-       "chiū/tō chiū/tō 就 就 (connective particle) then / as soon as / a natural consequence / thereupon chiū-hó / tō-hó = and that will be…"
-      ],
-      [
-       "í-keng",
-       "í-keng í1-keng 已經 已經 already Always requires the \"a\" of the perfect tense."
-      ],
-      [
-       "òaⁿ",
-       "òaⁿ òaⁿ 晏 晚/遲 late Opposite of chá. òaⁿ-òaⁿ = rather late; khah òaⁿ = later / rather late."
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 13 (characters)",
      "size": 943934,
      "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson13_vocab_hanji_front.apkg",
      "notes": 45,
-     "cards": 45,
-     "sample": [
-      [
-       "阿里山",
-       "A-lí-san A7-lí1-san 阿里山 阿里山 Alishan A mountain near Chiayi (a resort area)."
-      ],
-      [
-       "歡喜",
-       "hoaⁿ-hí hoaⁿ7-hí 歡喜 高興/歡喜 happy / glad / delight; be happy about"
-      ],
-      [
-       "車頭/車站",
-       "chhia-thâu/chhia-chām chhia7-thâu/chhia7-chām 車頭/車站 車站 train / bus station Measure word: ê."
-      ],
-      [
-       "全票",
-       "choân-phiò choân7-phiò 全票 全票 full-fare ticket Measure word: tiuⁿ. Opposite: pòaⁿ-phiò = half-fare ticket."
-      ]
-     ]
+     "cards": 45
     },
     {
      "title": "Maryknoll book 1, lesson 13 (romanised)",
      "size": 943934,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson13_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-1/decks/maryknoll_book1_lesson13_vocab_poj_front.apkg",
+     "notes": 45,
+     "cards": 45
     },
     {
      "title": "Maryknoll book 2, all lessons (characters)",
      "size": 1238846,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_all_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_all_hanji_front.apkg",
+     "notes": 917,
+     "cards": 915
     },
     {
      "title": "Maryknoll book 2, all lessons (romanised)",
      "size": 1238846,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_all_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_all_poj_front.apkg",
+     "notes": 917,
+     "cards": 917
     },
     {
      "title": "Maryknoll book 2, lesson 14 (characters)",
      "size": 952126,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson14_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson14_vocab_hanji_front.apkg",
+     "notes": 88,
+     "cards": 88
     },
     {
      "title": "Maryknoll book 2, lesson 14 (romanised)",
      "size": 952126,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson14_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson14_vocab_poj_front.apkg",
+     "notes": 88,
+     "cards": 88
     },
     {
      "title": "Maryknoll book 2, lesson 15 (characters)",
      "size": 948030,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson15_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson15_vocab_hanji_front.apkg",
+     "notes": 76,
+     "cards": 76
     },
     {
      "title": "Maryknoll book 2, lesson 15 (romanised)",
      "size": 948030,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson15_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson15_vocab_poj_front.apkg",
+     "notes": 76,
+     "cards": 76
     },
     {
      "title": "Maryknoll book 2, lesson 16 (characters)",
      "size": 948030,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson16_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson16_vocab_hanji_front.apkg",
+     "notes": 61,
+     "cards": 61
     },
     {
      "title": "Maryknoll book 2, lesson 16 (romanised)",
      "size": 948030,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson16_vocab_poj_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson16_vocab_poj_front.apkg",
+     "notes": 61,
+     "cards": 61
     },
     {
      "title": "Maryknoll book 2, lesson 17 (characters)",
      "size": 948030,
-     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson17_vocab_hanji_front.apkg"
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson17_vocab_hanji_front.apkg",
+     "notes": 71,
+     "cards": 71
+    },
+    {
+     "title": "Maryknoll book 2, lesson 17 (romanised)",
+     "size": 948030,
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson17_vocab_poj_front.apkg",
+     "notes": 71,
+     "cards": 71
+    },
+    {
+     "title": "Maryknoll book 2, lesson 21 (characters)",
+     "size": 948030,
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson21_vocab_hanji_front.apkg",
+     "notes": 51,
+     "cards": 51
+    },
+    {
+     "title": "Maryknoll book 2, lesson 21 (romanised)",
+     "size": 948030,
+     "url": "https://github.com/mchaver/taiwanese-anki-decks/raw/main/maryknoll-book-2/decks/maryknoll_book2_lesson21_vocab_poj_front.apkg",
+     "notes": 51,
+     "cards": 51
     }
    ]
   },
@@ -19445,42 +21247,58 @@
     {
      "title": "French unit 13",
      "size": 67748,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2013%20-%20Tu%20as%20quel%20%C3%A2ge_.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2013%20-%20Tu%20as%20quel%20%C3%A2ge_.apkg",
+     "notes": 80,
+     "cards": 183
     },
     {
      "title": "French unit 14",
      "size": 64463,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2014%20-%20Qu%27est-ce%20que%20tu%20aimes%20porter_.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2014%20-%20Qu%27est-ce%20que%20tu%20aimes%20porter_.apkg",
+     "notes": 52,
+     "cards": 132
     },
     {
      "title": "French unit 15",
      "size": 61026,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2015%20-%20Il%20a%20les%20cheveux%20noirs%21.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2015%20-%20Il%20a%20les%20cheveux%20noirs%21.apkg",
+     "notes": 28,
+     "cards": 72
     },
     {
      "title": "French unit 16",
      "size": 65061,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2016%20-%20Quelle%20est%20ton%20adresse_.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2016%20-%20Quelle%20est%20ton%20adresse_.apkg",
+     "notes": 56,
+     "cards": 123
     },
     {
      "title": "French unit 17",
      "size": 60580,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2017%20-%20%C3%80%20pied%2C%20%C3%A0%20v%C3%A9lo%2C%20en%20tram%20....apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2017%20-%20%C3%80%20pied%2C%20%C3%A0%20v%C3%A9lo%2C%20en%20tram%20....apkg",
+     "notes": 32,
+     "cards": 67
     },
     {
      "title": "French unit 18",
      "size": 60064,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2018%20-%20Voici%20votre%20maison%20de%20vacances%21.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2018%20-%20Voici%20votre%20maison%20de%20vacances%21.apkg",
+     "notes": 22,
+     "cards": 51
     },
     {
      "title": "French unit 19",
      "size": 59708,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2019%20-%20Qu%E2%80%99est-ce%20que%20tu%20aimes%20faire_.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2019%20-%20Qu%E2%80%99est-ce%20que%20tu%20aimes%20faire_.apkg",
+     "notes": 23,
+     "cards": 55
     },
     {
      "title": "French unit 20",
      "size": 58251,
-     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2020%20-%20Je%20m%E2%80%99appelle%20Fanny%21.apkg"
+     "url": "https://github.com/VederJay/vlaamse-anki-decks/raw/main/lager/jaar%205/Frans/En%20action%205/Frans__Unit%C3%A9%2020%20-%20Je%20m%E2%80%99appelle%20Fanny%21.apkg",
+     "notes": 9,
+     "cards": 21
     }
    ]
   },
@@ -19569,17 +21387,77 @@
     {
      "title": "Idioms, volume II",
      "size": 194691,
-     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/idioms/Idioms_Volume_II.apkg"
+     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/idioms/Idioms_Volume_II.apkg",
+     "notes": 400,
+     "cards": 800,
+     "sample": [
+      [
+       "(Something) stand in your way /stænd ɪn jɔː weɪ /",
+       "Ngăn cản bạn, cản trở tiến trình No one will stand in your way if you work hard. Don't let fear stand in your way of trying new things. -…"
+      ],
+      [
+       "First and foremost //fɜːrst ænd ˈfɔːr.moʊst/ /",
+       "Trước tiên và quan trọng nhất First and foremost, we must stay calm. - -"
+      ],
+      [
+       "Make it two /meɪk ɪt tuː /",
+       "Lấy hai cái, cho tôi hai phần “One coffee, please.” “Make it two.” If you’re ordering dessert, make it two. - -"
+      ],
+      [
+       "Swim like a fish /swɪm laɪk ə fɪʃ /",
+       "Bơi rất giỏi, bơi như cá She swims like a fish and entered the competition. Don’t worry in the pool—he swims like a fish. - great swimmer;…"
+      ]
+     ]
     },
     {
      "title": "Idioms, volume III",
      "size": 5218197,
-     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/idioms/Idioms_Volume_III.apkg"
+     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/idioms/Idioms_Volume_III.apkg",
+     "notes": 684,
+     "cards": 1368,
+     "sample": [
+      [
+       "Word 🔊 (not) a jot of /ə dʒɒt/ Meaning [Press Space] Examples Hidden... [Image] Word Family ? Synonym ? Antonym ? Notes ?",
+       "Word 🔊 (not) a jot of /ə dʒɒt/ Meaning không một mảy may, không một chút xíu nào Examples He showed not a jot of sympathy when she told…"
+      ],
+      [
+       "Word 🔊 catch a chill /kætʃ ə tʃɪl/ Meaning [Press Space] Examples Hidden... [Image] Word Family ? Synonym ? Antonym ? Notes ?",
+       "Word 🔊 catch a chill /kætʃ ə tʃɪl/ Meaning bị cảm lạnh, hứng phải lạnh đủ để sinh bệnh Examples She went out without a jacket and caught a…"
+      ],
+      [
+       "Word 🔊 have the cheek to do sth /hæv ðə tʃiːk tə duː ˌsʌmθɪŋ/ Meaning [Press Space] Examples Hidden... [Image] Word Family ? Synonym ?…",
+       "Word 🔊 have the cheek to do sth /hæv ðə tʃiːk tə duː ˌsʌmθɪŋ/ Meaning có mặt dày mày dạn, trơ tráo làm điều gì đó không nên làm Examples…"
+      ],
+      [
+       "Word 🔊 out of turn /aʊt əv tɜːrn/ Meaning [Press Space] Examples Hidden... [Image] Word Family ? Synonym ? Antonym ? Notes ?",
+       "Word 🔊 out of turn /aʊt əv tɜːrn/ Meaning ① không đúng lượt, không theo thứ tự ② (nói gì đó) không đúng lúc, không phù hợp hoặc vượt quá…"
+      ]
+     ]
     },
     {
      "title": "Phrasal Verbs",
      "size": 94322,
-     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/phrasal-verbs/Phrasal%20Verbs.apkg"
+     "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/phrasal-verbs/Phrasal%20Verbs.apkg",
+     "notes": 186,
+     "cards": 372,
+     "sample": [
+      [
+       "Account for",
+       "Giải thích How do you account for the show's success?"
+      ],
+      [
+       "Đến, xuất hiện",
+       "Come along"
+      ],
+      [
+       "Give in",
+       "Đầu hàng, chấp nhận thất bại After hours of arguing, she finally gave in and agreed to his plan. The company gave in to the demands of the…"
+      ],
+      [
+       "Di chuyển theo hướng của",
+       "Make for They made for the nearest exit when the fire alarm sounded. My uncle had already made for home when Mom arrived."
+      ]
+     ]
     },
     {
      "title": "Vocabulary, April 2026",
@@ -19726,75 +21604,21 @@
      "size": 2345096,
      "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/vocabulary/01_intermediate_B1_1k-5k/EN_Vocab_Nov_2025.apkg",
      "notes": 913,
-     "cards": 1826,
-     "sample": [
-      [
-       "abalone /ˌæb.əˈloʊ.ni /",
-       "bào ngư Abalone is considered a delicacy in many Asian countries. ear-shell, sea snail, haliotis"
-      ],
-      [
-       "drown /draʊn /",
-       "chết đuối, bị ngạt nước (verb) làm chết đuối, nhấn chìm (verb) (nghĩa bóng) bị áp đảo, chìm ngập (verb) Many people drowned in the flood.…"
-      ],
-      [
-       "kỳ quặc, lập dị, hơi điên rồ (adj) lơ mơ, bối rối, mất phương hướng (adj) (thường do mệt hay dùng thuốc)",
-       "loopy /ˈluː.pi / That movie was really loopy, but I loved it. I felt loopy after staying up all night. loop (n/v) crazy, wacky, eccentric,…"
-      ],
-      [
-       "thay đổi, biến động, không cố định (adj) hay thay đổi, không ổn định (adj)",
-       "shifting /ˈʃɪf.tɪŋ / The shifting sands made it hard to walk along the beach. She gave him a shifting smile that revealed uncertainty.…"
-      ]
-     ]
+     "cards": 1826
     },
     {
      "title": "Vocabulary, September 2025",
      "size": 2375418,
      "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/vocabulary/01_intermediate_B1_1k-5k/EN_Vocab_Sep_2025.apkg",
      "notes": 1053,
-     "cards": 2106,
-     "sample": [
-      [
-       "abdicate /ˈæbdəkˌeit /",
-       "thoái vị từ chối The king abdicated his throne to marry a commoner. She decided to abdicate her role as the charity organizer. abdicable…"
-      ],
-      [
-       "doorknnob /dˈoʊɹnɑb /",
-       "tay nắm cửa The doorknob at the community center is broken and needs repair. knob: núm, tay nắm latch"
-      ],
-      [
-       "drama tâm lý tình cảm",
-       "melodrama /mˈɛlədɹɑmə / Many students do not enjoy melodrama in their social studies class. melodramatic melodramatically sentimentalism"
-      ],
-      [
-       "nhăn nheo, co rút, héo hon (verb)",
-       "shrivel /ʃɹˈɪvl / The flowers shrivel without water in the hot sun. shrivel up: tương tự nhưng nhấn mạnh hơn (co rút / héo hoàn toàn)…"
-      ]
-     ]
+     "cards": 2106
     },
     {
      "title": "Vocabulary, September 2026",
      "size": 802393,
      "url": "https://github.com/WannJJ/english-vocabulary-anki-decks/raw/main/decks/vocabulary/EN_Vocab_Sep_2026.apkg",
      "notes": 1568,
-     "cards": 3136,
-     "sample": [
-      [
-       "Word abacus /ˈæb.ə.kəs/ Phát âm EN 💬 What is the meaning? Meaning · Examples · Synonyms · Antonyms · Word Family · Notes",
-       "Word abacus /ˈæb.ə.kəs/ Phát âm EN Meaning bàn tính (khung tính với hạt) (n) Examples The children used an abacus to learn basic…"
-      ],
-      [
-       "Word depolarize depolarise /diːˈpəʊ.lə.raɪz/ Phát âm EN 💬 What is the meaning? Meaning · Examples · Synonyms · Antonyms · Word Family ·…",
-       "Word depolarize depolarise /diːˈpəʊ.lə.raɪz/ Phát âm EN Meaning khử phân cực, làm giảm hoặc triệt tiêu sự phân cực (v, physics/biology)…"
-      ],
-      [
-       "Word irredeemable /ˌɪr.ɪˈdiː.mə.bl̩/ Phát âm EN 💬 What is the meaning? Meaning · Examples · Synonyms · Antonyms · Word Family · Notes",
-       "Word irredeemable /ˌɪr.ɪˈdiː.mə.bl̩/ Phát âm EN Meaning không thể cứu vãn, sửa chữa hoặc cải thiện được (adj) không thể đổi lấy tiền mặt…"
-      ],
-      [
-       "Word recherché recherche /rəˈʃɜː.ʃeɪ/ Phát âm EN 💬 What is the meaning? Meaning · Examples · Synonyms · Antonyms · Word Family · Notes",
-       "Word recherché recherche /rəˈʃɜː.ʃeɪ/ Phát âm EN Meaning hiếm gặp, kén chọn, khó tiếp cận — thường do quá tinh tế hoặc cầu kỳ (adj)…"
-      ]
-     ]
+     "cards": 3136
     }
    ]
   },
@@ -20185,122 +22009,170 @@
     {
      "title": "History dates and people",
      "size": 110810,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-en.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-en.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "History dates and people (French)",
      "size": 110810,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-fr.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-fr.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "History dates and people (German)",
      "size": 119002,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-de.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-de.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "History dates and people (Hebrew)",
      "size": 78042,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-he.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-he.apkg",
+     "notes": 20,
+     "cards": 20
     },
     {
      "title": "History dates and people (Spanish)",
      "size": 123098,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-es.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/history-dates-figures-es.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Italian core vocabulary",
      "size": 139482,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/it-core-vocabulary-it.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/it-core-vocabulary-it.apkg",
+     "notes": 201,
+     "cards": 201
     },
     {
      "title": "Italian spelling rules",
      "size": 172250,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/it-orthography-rules-it.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/it-orthography-rules-it.apkg",
+     "notes": 200,
+     "cards": 200
     },
     {
      "title": "Korean core vocabulary",
      "size": 180442,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ko-core-vocabulary-ko.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ko-core-vocabulary-ko.apkg",
+     "notes": 260,
+     "cards": 260
     },
     {
      "title": "Korean spelling rules",
      "size": 209114,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ko-orthography-rules-ko.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ko-orthography-rules-ko.apkg",
+     "notes": 220,
+     "cards": 220
     },
     {
      "title": "Maths definitions",
      "size": 110810,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-en.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-en.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Maths definitions (French)",
      "size": 119002,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-fr.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-fr.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Maths definitions (German)",
      "size": 114906,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-de.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-de.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Maths definitions (Hebrew)",
      "size": 119002,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-he.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-he.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Maths definitions (Spanish)",
      "size": 119002,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-es.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/math-definitions-es.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Neuroanatomy terms (Hebrew)",
      "size": 4344699,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/neuroanatomy-terms-he.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/neuroanatomy-terms-he.apkg",
+     "notes": 151,
+     "cards": 151
     },
     {
      "title": "Portuguese core vocabulary",
      "size": 123098,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/pt-core-vocabulary-pt.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/pt-core-vocabulary-pt.apkg",
+     "notes": 160,
+     "cards": 160
     },
     {
      "title": "Portuguese spelling rules",
      "size": 200922,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/pt-orthography-rules-pt.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/pt-orthography-rules-pt.apkg",
+     "notes": 240,
+     "cards": 240
     },
     {
      "title": "Psychometric exam prep (Hebrew)",
      "size": 237786,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/psychometric-prep-he.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/psychometric-prep-he.apkg",
+     "notes": 243,
+     "cards": 243
     },
     {
      "title": "Russian core vocabulary",
      "size": 221402,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ru-core-vocabulary-ru.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/ru-core-vocabulary-ru.apkg",
+     "notes": 280,
+     "cards": 280
     },
     {
      "title": "Science terms",
      "size": 110810,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-en.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-en.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Science terms (French)",
      "size": 110810,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-fr.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-fr.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Science terms (German)",
      "size": 114906,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-de.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-de.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Science terms (Hebrew)",
      "size": 119002,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-he.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-he.apkg",
+     "notes": 105,
+     "cards": 105
     },
     {
      "title": "Science terms (Spanish)",
      "size": 114906,
-     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-es.apkg"
+     "url": "https://github.com/yitzhakbg/AnkiTov/raw/main/content/seed/packages/science-terms-es.apkg",
+     "notes": 105,
+     "cards": 105
     }
    ]
   },
@@ -20346,27 +22218,6 @@
    ]
   },
   {
-   "id": "zeru-ha/LimbusCompany-Anki-deck",
-   "title": "Korean through Limbus Company",
-   "about": "Korean from the game's story text, with English translations.",
-   "category": "Languages",
-   "languages": [
-    "Korean"
-   ],
-   "license": "See licence",
-   "stars": 0,
-   "updated": "2026-10-10",
-   "version": "v1.2-en",
-   "source": "https://github.com/zeru-ha/LimbusCompany-Anki-deck",
-   "files": [
-    {
-     "title": "Korean with English",
-     "size": 1756057615,
-     "url": "https://github.com/zeru-ha/LimbusCompany-Anki-deck/releases/download/v1.2-en/Limbus_Company_Anki_EN.apkg"
-    }
-   ]
-  },
-  {
    "id": "zenodo/18319154",
    "title": "Scottish Gaelic phrases",
    "about": "1,080 phrases from Wiktionary with their English meanings, in both directions.",
@@ -20402,6 +22253,47 @@
       [
        "seachdnar de bhalaich",
        "seven boys"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zenodo/22264562",
+   "title": "Mathematics of reinforcement learning",
+   "about": "681 cards that build intuition for probability, Markov chains and optimisation, chapter by chapter.",
+   "category": "Maths & science",
+   "languages": [
+    "English"
+   ],
+   "license": "CC-BY-NC-4.0",
+   "stars": 0,
+   "updated": "2026-09-03",
+   "version": "1.0.0",
+   "source": "https://zenodo.org/records/22264562",
+   "files": [
+    {
+     "title": "Complete deck",
+     "size": 414202,
+     "url": "https://zenodo.org/records/22264562/files/Mathematical_Foundations_for_Reinforcement_Learning_Learning-First_Intuition_Anki_Card_Deck_v1.0.0.apkg?download=1",
+     "notes": 681,
+     "cards": 681,
+     "sample": [
+      [
+       "Part I · Chapter 2 · Chapter Orientation MFRL-LF-I-C02-001 · Core CONCEPT The One Big Idea Conceptual core Probability begins with…",
+       "Recall aloud Reconstruct the chapter's chain from possible worlds to an induced law.Why must legal events be specified before…"
+      ],
+      [
+       "Part I · Chapter 6 · 6.2 The Algebra of Conditioning MFRL-LF-I-C06-020 · Core CONCEPT Conditional Centering Conceptual core For \\(X\\in…",
+       "Recall aloud How is a conditionally centered residual constructed?What is its defining conditional property?What stronger properties do…"
+      ],
+      [
+       "Part II · Chapter 10 · Stochastic Recursions and Stepsizes MFRL-LF-II-C10-003 · Core CONCEPT Mean Drift: The Direction on Average…",
+       "Recall aloud How is the mean drift interpreted?What does a root of \\(h\\) represent?What supplies the drift in a Q-learning update? Open…"
+      ],
+      [
+       "Part III · Chapter 14 · Posterior Expectations as Martingales MFRL-LF-III-C14-016 · Core CONCEPT Bayesian Martingale Calibration Boundary…",
+       "Recall aloud Explain Bayesian Martingale Calibration Boundary in your own words.Interpret its central intuition or mathematical…"
       ]
      ]
     }
@@ -20450,43 +22342,23 @@
    ]
   },
   {
-   "id": "zenodo/22264562",
-   "title": "Mathematics of reinforcement learning",
-   "about": "681 cards that build intuition for probability, Markov chains and optimisation, chapter by chapter.",
-   "category": "Maths & science",
+   "id": "zeru-ha/LimbusCompany-Anki-deck",
+   "title": "Korean through Limbus Company",
+   "about": "Korean from the game's story text, with English translations.",
+   "category": "Languages",
    "languages": [
-    "English"
+    "Korean"
    ],
-   "license": "CC-BY-NC-4.0",
+   "license": "See licence",
    "stars": 0,
-   "updated": "2026-09-03",
-   "version": "1.0.0",
-   "source": "https://zenodo.org/records/22264562",
+   "updated": "2026-10-10",
+   "version": "v1.2-en",
+   "source": "https://github.com/zeru-ha/LimbusCompany-Anki-deck",
    "files": [
     {
-     "title": "Complete deck",
-     "size": 414202,
-     "url": "https://zenodo.org/records/22264562/files/Mathematical_Foundations_for_Reinforcement_Learning_Learning-First_Intuition_Anki_Card_Deck_v1.0.0.apkg?download=1",
-     "notes": 681,
-     "cards": 681,
-     "sample": [
-      [
-       "Part I · Chapter 2 · Chapter Orientation MFRL-LF-I-C02-001 · Core CONCEPT The One Big Idea Conceptual core Probability begins with…",
-       "Recall aloud Reconstruct the chapter's chain from possible worlds to an induced law.Why must legal events be specified before…"
-      ],
-      [
-       "Part I · Chapter 6 · 6.2 The Algebra of Conditioning MFRL-LF-I-C06-020 · Core CONCEPT Conditional Centering Conceptual core For \\(X\\in…",
-       "Recall aloud How is a conditionally centered residual constructed?What is its defining conditional property?What stronger properties do…"
-      ],
-      [
-       "Part II · Chapter 10 · Stochastic Recursions and Stepsizes MFRL-LF-II-C10-003 · Core CONCEPT Mean Drift: The Direction on Average…",
-       "Recall aloud How is the mean drift interpreted?What does a root of \\(h\\) represent?What supplies the drift in a Q-learning update? Open…"
-      ],
-      [
-       "Part III · Chapter 14 · Posterior Expectations as Martingales MFRL-LF-III-C14-016 · Core CONCEPT Bayesian Martingale Calibration Boundary…",
-       "Recall aloud Explain Bayesian Martingale Calibration Boundary in your own words.Interpret its central intuition or mathematical…"
-      ]
-     ]
+     "title": "Korean with English",
+     "size": 1756057615,
+     "url": "https://github.com/zeru-ha/LimbusCompany-Anki-deck/releases/download/v1.2-en/Limbus_Company_Anki_EN.apkg"
     }
    ]
   }

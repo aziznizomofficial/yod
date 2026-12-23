@@ -46,8 +46,9 @@
         box.text.contentEditable = field.plain ? "plaintext-only" : "true";
         box.text.dir = field.rtl ? "rtl" : "auto";
         box.text.dataset.hint = field.hint;
-        box.text.style.fontSize = `${Math.min(34, Math.max(17, field.size))}px`;
-        if (field.font) box.text.style.fontFamily = `"${field.font}", -apple-system, sans-serif`;
+        box.text.style.fontSize = `${Math.min(34, Math.max(17, field.size)) / 17}rem`;
+        // Arial is what Anki writes down when nobody has chosen a font.
+        if (field.font && field.font !== "Arial") box.text.style.fontFamily = `"${field.font}", Arabic, -apple-system, sans-serif`;
         box.text.setAttribute("aria-label", field.name);
         box.text.innerHTML = field.html;
         box.html.spellcheck = false;

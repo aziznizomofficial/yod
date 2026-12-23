@@ -33,7 +33,8 @@ final class AppModel {
     enum BrowseRequest: Equatable { case deck(String), search(String) }
     struct StudyRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64 }
     struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var like: Anki_Notes_Note? }
-    struct ImportRequest: Identifiable, Equatable { var id = UUID(); var url: URL; var title: String? }
+    /// Several files are the parts of one series.
+    struct ImportRequest: Identifiable, Equatable { var id = UUID(); var files: [URL]; var title: String? }
 
     private var openTask: Task<Void, Never>?
 
@@ -86,8 +87,9 @@ final class AppModel {
                 await refresh()
                 phase = .ready
                 #if DEBUG
-                if Demo.isOn, CommandLine.arguments.contains("-import") { importing = ImportRequest(url: Demo.package) }
+                if Demo.isOn, CommandLine.arguments.contains("-import") { importing = ImportRequest(files: [Demo.package]) }
                 if let place = Demo.place { handle(place) }
+                Demo.turn()
                 #endif
                 await collectSharedNotes()
             } catch {
@@ -289,7 +291,7 @@ final class AppModel {
 
     func handle(_ url: URL) {
         if url.isFileURL {
-            importing = ImportRequest(url: url)
+            importing = ImportRequest(files: [url])
         } else if url.scheme == "yod" {
             switch url.host() {
             case "study":

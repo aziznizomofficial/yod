@@ -1,8 +1,9 @@
 import Foundation
 import Observation
+import Synchronization
 import YodCore
 
-/// Brings one file into the collection: look inside, choose, add.
+/// Brings a file, or a series of them, into the collection: look inside, choose, add.
 @Observable
 final class ImportModel {
     enum Step: Equatable { case reading(String), ready, working(String), done(ImportSummary), replaced, failed(String) }
@@ -22,27 +23,30 @@ final class ImportModel {
     var tags = ""
 
     @ObservationIgnored private let app: AppModel
-    @ObservationIgnored private let source: URL
-    @ObservationIgnored private var file: URL?
+    @ObservationIgnored private let sources: [URL]
+    /// Our own copies, in a folder that disappears with this object.
+    @ObservationIgnored private var files: [URL] = []
+    @ObservationIgnored private let folder = FileManager.default.temporaryDirectory.appending(path: "Import-\(UUID().uuidString)", directoryHint: .isDirectory)
+    @ObservationIgnored private let stop = Stop()
 
     init(app: AppModel, request: AppModel.ImportRequest) {
         self.app = app
-        source = request.url
-        title = request.title ?? request.url.deletingPathExtension().lastPathComponent
+        sources = request.files
+        title = request.title ?? request.files[0].deletingPathExtension().lastPathComponent
     }
 
     isolated deinit {
-        if let file { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        stop.isWanted.store(true, ordering: .relaxed)
+        try? FileManager.default.removeItem(at: folder)
     }
 
     // MARK: Reading
 
     func read() async {
-        guard file == nil else { return }
+        guard files.isEmpty else { return }
         do {
-            let copy = try await Self.copy(source)
-            file = copy
-            guard let kind = DeckFile(copy) else { throw EngineError(kind: .invalidInput, message: "Yod can open .apkg, .colpkg, .csv, .tsv and .txt files.") }
+            files = try await Self.copy(sources, into: folder)
+            guard let kind = DeckFile(files[0]) else { throw EngineError(kind: .invalidInput, message: "Yod can open .apkg, .colpkg, .csv, .tsv and .txt files.") }
             self.kind = kind
             if kind == .text {
                 notetypes = try await app.engine.perform { try $0.getNotetypeNames().entries }
@@ -50,7 +54,8 @@ final class ImportModel {
             } else {
                 step = .reading("Looking inside…")
                 options = try await app.engine.perform { try $0.getImportAnkiPackagePresets() }
-                sample = try await Task.detached(priority: .userInitiated) { try DeckSample(copy, kind: kind) }.value
+                let report = report { [weak self] in self?.step = .reading($0) }
+                sample = try await Task.detached(priority: .userInitiated) { [files] in try DeckSample(files, kind: kind, report: report) }.value
                 // Somebody else's progress is no use to you, but your own is. A deck without any needs no question.
                 if sample?.studied == 0 { options.withScheduling = false }
             }
@@ -61,23 +66,36 @@ final class ImportModel {
     }
 
     /// Files from other apps are only readable for a moment, and a shared deck may be replaced while it is read.
-    @concurrent private static func copy(_ url: URL) async throws -> URL {
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Import-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let target = folder.appending(path: url.lastPathComponent)
-        var failure: NSError?, problem: (any Error)?
-        NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &failure) { url in
-            do { try FileManager.default.copyItem(at: url, to: target) } catch { problem = error }
+    @concurrent private static func copy(_ sources: [URL], into folder: URL) async throws -> [URL] {
+        try sources.enumerated().map { n, url in
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            let place = folder.appending(path: "\(n)", directoryHint: .isDirectory), target = place.appending(path: url.lastPathComponent)
+            try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            var failure: NSError?, problem: (any Error)?
+            NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &failure) { url in
+                do { try FileManager.default.copyItem(at: url, to: target) } catch { problem = error }
+            }
+            if let error = failure ?? problem { throw error }
+            return target
         }
-        if let error = failure ?? problem { throw error }
-        return target
+    }
+
+    /// Asked for from the main thread, looked at by the engine between two files.
+    private final class Stop: Sendable { let isWanted = Atomic(false) }
+
+    /// Tells how far a series is, and ends it when that was asked for.
+    private func report(_ show: @escaping @MainActor (String) -> Void) -> @Sendable (Int) throws -> Void {
+        let all = files.count
+        return { [stop] n in
+            if stop.isWanted.exchange(false, ordering: .relaxed) { throw CancellationError() }
+            Task { @MainActor in show("\(n + 1) of \(all)") }
+        }
     }
 
     /// Changing how the text is split or which note type it fills makes the engine match the columns again.
     func readTable(delimiter: Anki_ImportExport_CsvMetadata.Delimiter? = nil, notetype: Int64? = nil, isHTML: Bool? = nil) async throws {
-        guard let file else { return }
+        guard let file = files.first else { return }
         var request = Anki_ImportExport_CsvMetadataRequest()
         request.path = file.path(percentEncoded: false)
         let isFirst = table.columnLabels.isEmpty
@@ -113,20 +131,23 @@ final class ImportModel {
     // MARK: Adding
 
     func run() async {
-        guard let file else { return }
-        let watch = Task { [weak self, engine = app.engine] in
+        guard let file = files.first else { return }
+        let watch = files.count > 1 ? nil : Task { [weak self, engine = app.engine] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(200))
                 let progress = try? await engine.performNow { try $0.latestProgress() }
                 if case .importing(let text)? = progress?.value, !text.isEmpty, !Task.isCancelled, case .working = self?.step { self?.step = .working(text.strippingIsolates) }
             }
         }
-        defer { watch.cancel() }
+        defer { watch?.cancel() }
         step = .working("Adding…")
         do {
             switch kind {
             case .package:
-                let summary = try await app.engine.perform { [options] in try $0.importPackage(file, options: options) }
+                let report = report { [weak self] text in if case .working = self?.step { self?.step = .working(text) } }
+                let summary = try await app.engine.perform { [files, title, options] engine in
+                    files.count == 1 ? try engine.importPackage(file, options: options) : try engine.importSeries(files, named: title, options: options, report: report)
+                }
                 await app.refresh()
                 step = .done(summary)
             case .text:
@@ -140,10 +161,15 @@ final class ImportModel {
             }
             sample = nil
             if app.settings.autoSync { app.sync.syncSoon(media: app.settings.syncMedia) }
+        } catch is CancellationError {
+            step = .ready
         } catch {
             step = .failed(error.localizedDescription)
         }
     }
 
-    func cancel() { Task { try? await app.engine.performNow { try $0.setWantsAbort() } } }
+    func cancel() {
+        stop.isWanted.store(true, ordering: .relaxed)
+        Task { try? await app.engine.performNow { try $0.setWantsAbort() } }
+    }
 }

@@ -389,6 +389,77 @@ final class YodUITests: XCTestCase {
         wait(app.staticTexts["Rivers"])
     }
 
+    /// A deck file that somebody taps in the Files app.
+    func testOpeningAFile() {
+        launch("-file")
+        let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
+        files.launch()
+        for step in ["Browse", "On My iPhone", "Yod,", "Rivers"] {
+            let place = files.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", step)).firstMatch
+            if place.waitForExistence(timeout: 4) { place.tap() }
+            sleep(1)
+        }
+        shot("files")
+        wait(app.buttons["Add to my collection"], 20)
+        shot("file-opened")
+    }
+
+    /// The same screens with the phone on its side.
+    func testTurningThePhone() {
+        launch("-sideways")
+        sleep(2)
+        shot("side-home")
+        XCTAssert(app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height, "the app stayed upright")
+        button("Continue").tap()
+        wait(app.buttons["Show answer"])
+        sleep(1)
+        shot("side-question")
+        app.buttons["Show answer"].tap()
+        sleep(1)
+        shot("side-answer")
+        app.buttons["Close"].firstMatch.tap()
+        sleep(1)
+        app.buttons["Add note"].tap()
+        wait(app.navigationBars["New note"])
+        sleep(2)
+        shot("side-editor")
+        app.navigationBars["New note"].buttons["Close"].tap()
+        sleep(1)
+        app.tabBars.buttons["Stats"].tap()
+        sleep(2)
+        shot("side-stats")
+    }
+
+    /// Needs the internet.
+    func testGettingASeries() {
+        launch()
+        app.tabBars.buttons["Discover"].tap()
+        let search = app.searchFields.firstMatch
+        wait(search)
+        search.tap()
+        search.typeText("maryam\n")
+        button("Quran memorisation").tap()
+        wait(app.buttons["Get all"])
+        sleep(1)
+        shot("series")
+        app.buttons["Get all"].tap()
+        sleep(1)
+        shot("series-loading")
+        wait(app.buttons["Add to my collection"], 90)
+        sleep(1)
+        shot("series-inside")
+        app.buttons["Add to my collection"].tap()
+        wait(app.buttons["Done"], 60)
+        shot("series-added")
+        app.buttons["Done"].tap()
+        app.tabBars.buttons["Study"].tap()
+        let deck = app.staticTexts["Quran memorisation by surah"].firstMatch
+        for _ in 0..<4 where !deck.isHittable { app.swipeUp(velocity: .slow) }
+        wait(deck)
+        sleep(1)
+        shot("series-home")
+    }
+
     /// Needs the internet.
     func testGettingADeck() {
         launch()

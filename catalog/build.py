@@ -57,6 +57,7 @@ NOT_A_DECK = re.compile(r"add-?on|plugin|generator|converter|\bconvert|library f
                         r"exporter|template|note type|notetype|extension|scraper|telegram bot|\bbot\b|android app|"
                         r"web app|desktop app|create anki|creates? (an )?anki|generat\w* anki|anki client|import", re.I)
 TEST_FILE = re.compile(r"test|sample|example|template|demo|fixture|empty|dummy|blank", re.I)
+MOST_FILES = 200  # of one repository
 
 
 def gh(*args, retries=4):
@@ -64,8 +65,8 @@ def gh(*args, retries=4):
         p = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
         if p.returncode == 0:
             return json.loads(p.stdout)
-        if "rate limit" in p.stderr.lower() or "secondary" in p.stderr.lower():
-            time.sleep(20 * (attempt + 1))
+        if re.search("rate limit|secondary|HTTP 429", p.stderr, re.I):
+            time.sleep(35 * (attempt + 1))
         elif "HTTP 5" in p.stderr:
             time.sleep(3)
         else:
@@ -73,9 +74,8 @@ def gh(*args, retries=4):
     raise RuntimeError("GitHub kept refusing the request")
 
 
-def find_repos() -> set[str]:
-    old = HERE / "decks.json"  # decks found before are looked at again, whatever the searches return this time
-    names = {d["id"] for d in json.loads(old.read_text())["decks"] if "zenodo.org" not in d["source"]} if old.exists() else set()
+def find_repos(old: dict) -> set[str]:
+    names = {name for name in old if not name.startswith("zenodo/")}  # looked at again, whatever the searches return this time
     for query in SEARCHES:
         for page in range(1, 6):
             r = gh("-X", "GET", "search/repositories", "-f", f"q={query}", "-f", "sort=stars",
@@ -105,10 +105,11 @@ FIELDS = """nameWithOwner name description stargazerCount pushedAt isArchived is
    releaseAssets(first:60){nodes{name size downloadUrl downloadCount}}}}"""
 
 
-def details(names: list[str]) -> list[dict]:
+def details(names: list[str]) -> tuple[list[dict], set[str]]:
+    """What GitHub says about these repositories, and those it said nothing about."""
     chunks = [names[i:i + 25] for i in range(0, len(names), 25)]
 
-    def one(chunk):
+    def one(chunk, retries=3):
         parts = []
         for i, full in enumerate(chunk):
             owner, name = full.split("/")
@@ -116,13 +117,17 @@ def details(names: list[str]) -> list[dict]:
         p = subprocess.run(["gh", "api", "graphql", "-f", "query={" + " ".join(parts) + "}"],
                            capture_output=True, text=True)
         try:  # a deleted repository gives an error next to the good answers
-            return [r for r in json.loads(p.stdout)["data"].values() if r]
-        except (ValueError, KeyError, TypeError):
+            return [r for r in json.loads(p.stdout)["data"].values() if r], []
+        except (ValueError, KeyError, TypeError, AttributeError):
             print("chunk failed:", p.stderr[:200], file=sys.stderr)
-            return []
+            if not retries:
+                return [], chunk
+            time.sleep(20)
+            return one(chunk, retries - 1)
 
     with ThreadPoolExecutor(4) as pool:
-        return [r for rs in pool.map(one, chunks) for r in rs]
+        answers = list(pool.map(one, chunks))
+    return [r for found, _ in answers for r in found], {name for _, silent in answers for name in silent}
 
 
 def tree_files(repo: dict) -> list[dict]:
@@ -130,10 +135,7 @@ def tree_files(repo: dict) -> list[dict]:
     branch = (repo["defaultBranchRef"] or {}).get("name")
     if not branch:
         return []
-    try:
-        tree = gh(f"repos/{repo['nameWithOwner']}/git/trees/{quote(branch, safe='')}?recursive=1", retries=2)
-    except RuntimeError:
-        return []
+    tree = gh(f"repos/{repo['nameWithOwner']}/git/trees/{quote(branch, safe='')}?recursive=1")
     base = f"https://github.com/{repo['nameWithOwner']}/raw/{quote(branch)}/"
     return [{"name": e["path"].rsplit("/", 1)[-1], "size": e.get("size", 0), "url": base + quote(e["path"]), "path": e["path"]}
             for e in tree.get("tree", []) if e["path"].lower().endswith(".apkg")]
@@ -145,6 +147,11 @@ def pretty(name: str) -> str:
     name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)
     name = re.sub(r"\s+", " ", name).strip()
     return name[:1].upper() + name[1:]
+
+
+def natural(text: str) -> list:
+    """A sort key that puts lesson 2 before lesson 10."""
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"([0-9]+)", text)]
 
 
 def match(table, text, default=None):
@@ -171,7 +178,7 @@ def entry(repo: dict) -> dict | None:
     files = [f for f in files if f["size"] > 3000 and not TEST_FILE.search(f.get("path", f["name"]))]
     if not files or looks_like_tool:
         return None
-    files.sort(key=lambda f: (-f.get("downloads", 0), f["name"].lower()))
+    files.sort(key=lambda f: (-f.get("downloads", 0), natural(f["name"])))
     lic = repo["licenseInfo"]
     return {
         "id": repo["nameWithOwner"],
@@ -184,11 +191,11 @@ def entry(repo: dict) -> dict | None:
         "updated": repo["pushedAt"][:10],
         "version": version,
         "source": repo["url"],
-        "files": [{"title": pretty(f["name"]), "size": f["size"], "url": f["url"]} for f in files[:40]],
+        "files": [{"title": pretty(f["name"]), "size": f["size"], "url": f["url"]} for f in files[:MOST_FILES]],
     }
 
 
-def zenodo() -> list[dict]:
+def zenodo(old: dict, retries=3) -> list[dict]:
     """Decks that researchers published on zenodo.org. Each has a licence and an address that will not change."""
     request = urllib.request.Request("https://zenodo.org/api/records?q=files.entries.key:*.apkg&size=25", headers={"User-Agent": "deck-catalogue"})
     try:
@@ -196,7 +203,10 @@ def zenodo() -> list[dict]:
             records = json.load(reply)["hits"]["hits"]
     except (OSError, ValueError, KeyError) as problem:
         print("zenodo:", problem, file=sys.stderr)
-        return []
+        if not retries:
+            return [deck for name, deck in old.items() if name.startswith("zenodo/")]
+        time.sleep(20)
+        return zenodo(old, retries - 1)
     decks = []
     for record in records:
         about, page = record["metadata"], f"https://zenodo.org/records/{record['id']}"
@@ -214,15 +224,24 @@ def zenodo() -> list[dict]:
 
 
 def main():
-    repos = details(sorted(find_repos()))
+    file = HERE / "decks.json"
+    old = {d["id"]: d for d in json.loads(file.read_text())["decks"]} if file.exists() else {}
+    repos, silent = details(sorted(find_repos(old)))
+
+    def deck(repo):
+        try:
+            return entry(repo)
+        except RuntimeError as problem:  # no answer, which is not the same as no deck
+            print(repo["nameWithOwner"], problem, file=sys.stderr)
+            return old.get(repo["nameWithOwner"])
+
     with ThreadPoolExecutor(6) as pool:
-        decks = [e for e in pool.map(entry, repos) if e] + zenodo()
+        decks = [d for d in pool.map(deck, repos) if d] + [old[name] for name in silent if name in old] + zenodo(old)
     decks.sort(key=lambda d: (-d["stars"], d["id"].lower()))
-    out = {"updated": date.today().isoformat(), "decks": decks}
-    old = HERE / "decks.json"
-    if old.exists() and len(decks) < 0.6 * len(json.loads(old.read_text())["decks"]):
+    if len(decks) < 0.6 * len(old):
         sys.exit(f"only {len(decks)} decks found, far fewer than before: keeping the old file")
-    old.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    out = {"updated": date.today().isoformat(), "decks": decks}
+    file.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(decks)} decks, {sum(len(d['files']) for d in decks)} files")
 
 

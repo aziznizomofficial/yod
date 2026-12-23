@@ -5,6 +5,8 @@
 # DEVICE  the simulator (default: iPhone 17 Pro Max)
 # PARTS   how many simulators share the work (default: 1)
 # OUT     where the pictures go (default: a new folder in build)
+# LOOK    light or dark (default: light)
+# TEXT    the text size chosen in iOS, such as extra-large or accessibility-large (default: large, which is Apple's own)
 root=${0:A:h:h}/build
 cd "${0:A:h:h}/app"
 export PATH="/opt/homebrew/bin:$PATH"
@@ -37,6 +39,8 @@ walk() { # part, simulator, walks
   xcrun simctl boot $id 2>/dev/null
   xcrun simctl bootstatus $id >/dev/null
   # The same clock and a full battery in every picture.
+  xcrun simctl ui $id appearance ${LOOK:-light}
+  xcrun simctl ui $id content_size ${TEXT:-large}
   xcrun simctl status_bar $id override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
   xcodebuild test-without-building -xctestrun $plan -destination "id=$id" -resultBundlePath $out/log/part-$part.xcresult \
     -only-testing:YodUITests/YodUITests/${^@} > $out/log/part-$part.log 2>&1

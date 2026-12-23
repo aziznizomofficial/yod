@@ -19,9 +19,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIMIT = 8_000_000  # larger files are listed without a sample
-FILES_PER_DECK = 12
-FEWEST_CARDS = 12
+LIMIT = 8_000_000  # larger files are listed without their numbers
+SAMPLES = 12  # so many files of a repository show some of their cards
+FEWEST_CARDS = 12  # with fewer, a file is somebody's experiment
+SERIES = 10  # but among so many files of one repository a short one is simply a short lesson
 SCRIPTS = [("Japanese", "Japanese", r"[\u3040-\u30ff]"), ("Languages", "Korean", r"[\uac00-\ud7af]"),
            ("Arabic & Islam", "Arabic", r"[\u0621-\u064a]"), ("Chinese", "Chinese", r"[\u4e00-\u9fff]")]
 
@@ -89,10 +90,12 @@ def look(url: str) -> dict:
 
 
 def main():
+    from build import natural  # not at the top: a child process sees nothing but Python itself and Anki
+
     catalog = json.loads((HERE / "decks.json").read_text())
     memory = HERE / "inside.json"
     known = json.loads(memory.read_text()) if memory.exists() else {}
-    wanted = [(f["url"], f["size"]) for d in catalog["decks"] for f in d["files"][:FILES_PER_DECK] if f["size"] <= LIMIT]
+    wanted = [(f["url"], f["size"]) for d in catalog["decks"] for f in d["files"] if f["size"] <= LIMIT]
     new = [] if "--offline" in sys.argv else [(u, s) for u, s in wanted if known.get(u, {}).get("size") != s]
     print(f"{len(wanted)} files, {len(new)} new", file=sys.stderr, flush=True)
     with ThreadPoolExecutor(5) as pool:
@@ -112,10 +115,10 @@ def main():
         words = curated.get(deck["id"], {})
         if words.get("skip"):
             continue
-        files, seen = [], set()
+        files, seen, fewest = [], set(), 1 if len(deck["files"]) >= SERIES else FEWEST_CARDS
         for f in deck["files"]:
             inside = known.get(f["url"])
-            if inside and ("error" in inside or inside["cards"] < FEWEST_CARDS):
+            if inside and ("error" in inside or inside["cards"] < fewest):
                 dropped += 1
                 continue
             if inside:
@@ -129,7 +132,9 @@ def main():
         if not files:
             continue
         if not any("/releases/" in f["url"] for f in files):  # those are in the order of their downloads
-            files.sort(key=lambda f: [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", f["title"])])
+            files.sort(key=lambda f: natural(f["title"]))
+        for f in files[SAMPLES:]:
+            f.pop("sample", None)
         text = " ".join(" ".join(s) for f in files for s in f.get("sample", []))
         for category, language, letters in SCRIPTS:
             if len(re.findall(letters, text)) > 12:

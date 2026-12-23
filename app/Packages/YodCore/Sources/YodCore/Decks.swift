@@ -65,16 +65,27 @@ extension Engine {
     /// Run a change so that Undo takes all of it back at once, under this name. False when there is nothing to take back,
     /// because nothing changed or Anki cannot undo it. A change that fails half-way is taken back right here.
     public func asOneStep(_ name: String, _ work: (Engine) throws -> Void) throws -> Bool {
+        try asOneStep(name) { engine, _ in try work(engine) }
+    }
+
+    /// The same for long work, which has to call `join` now and then: Anki remembers only the last thirty steps.
+    public func asOneStep(_ name: String, _ work: (Engine, _ join: () throws -> Void) throws -> Void) throws -> Bool {
         let mark = try addCustomUndoEntry(.init(name))
-        do { try work(self) } catch {
+        var hasChanges = false, isWhole = true
+        func join() throws {
+            guard try getUndoStatus().undo != name else { return } // nothing but the mark itself
+            hasChanges = true
+            if (try? mergeUndoEntries(mark)) == nil { isWhole = false }
+        }
+        do {
+            try work(self, join)
+            try join()
+        } catch {
             while let top = try? getUndoStatus().undo, !top.isEmpty, (try? undo()) != nil, top != name {}
             throw error
         }
-        guard try getUndoStatus().undo != name else {
-            try undo() // nothing but the mark itself
-            return false
-        }
-        return (try? mergeUndoEntries(mark)) != nil
+        if !hasChanges { try undo() }
+        return hasChanges && isWhole
     }
 
     // MARK: Cards outside a study session
