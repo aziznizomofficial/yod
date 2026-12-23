@@ -14,12 +14,15 @@ cp $src/js/{reviewer,mathjax}.js $dst/js/
 cp $src/css/{reviewer,webview}.css $dst/css/
 cp -R $src/js/vendor/mathjax/{output,a11y,tex-chtml-full.js} $dst/js/vendor/mathjax/
 cp -R $src/sveltekit/_app app/Resources/Web/_app
-# The page's own content policy names hashes for a web server; the app's loader is the gatekeeper here.
+# The page shows text from other people's notes. Its own policy lets only Anki's scripts run; here they come from the app.
 # Desktop sets the fonts and colours from outside, so they are added here. iOS zooms into inputs below 16 px.
 python3 - $src/sveltekit/index.html $dst/page.html <<'P'
 import re, sys
 html = open(sys.argv[1]).read()
-html = re.sub(r'\s*<meta http-equiv="content-security-policy"[^>]*>', "", html, flags=re.I)
+html, found = re.subn(r"script-src 'self' ('sha256-[A-Za-z0-9+/=]+')",
+                      r"script-src yodcard://local/_app/ yodcard://local/_anki/ \1; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'", html)
+if found != 1:
+    sys.exit("Anki's page has no content policy any more. Look at how it protects itself now.")
 style = """<style>
 		html, body, button, input, textarea { font-family: -apple-system, system-ui, sans-serif; }
 		html { -webkit-text-size-adjust: 100%; }

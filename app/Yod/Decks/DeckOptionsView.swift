@@ -59,16 +59,9 @@ private struct OptionsForm: View {
                 NavigationLink { EasyDaysForm(config: $model.config) } label: { Label("Easy days", systemImage: "calendar.day.timeline.left") }
                 NavigationLink { AdvancedForm(model: model) } label: { Label("Advanced", systemImage: "gearshape.2") }
             }
-            .labelStyle(.titleAndIcon)
         }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu("Save", systemImage: "checkmark") {
-                    Button("Save") { save(.normal) }
-                    if model.hasChildren { Button("Save and use for all decks inside") { save(.applyToChildren) } }
-                    if model.fsrs { Button("Save and optimise all presets") { save(.computeAllParams) } }
-                } primaryAction: { save(.normal) }
-            }
+            ToolbarItem(placement: .confirmationAction) { Button("Save", systemImage: "checkmark") { save(.normal) } }
         }
         .disabled(model.progress != nil)
         .overlay(alignment: .bottom) {
@@ -125,6 +118,7 @@ private struct OptionsForm: View {
                     Button("New preset", systemImage: "plus") { name = ""; naming = .add }
                     Button("Copy this preset", systemImage: "plus.square.on.square") { name = model.preset.name + " copy"; naming = .copy }
                     Button("Rename", systemImage: "pencil") { name = model.preset.name; naming = .rename }
+                    if model.hasChildren { Button("Save for all decks inside", systemImage: "arrow.down.to.line") { save(.applyToChildren) } }
                     Button("Delete", systemImage: "trash", role: .destructive) { confirmsDelete = true }.disabled(model.isDefaultPreset)
                 }
                 .labelStyle(.iconOnly)
@@ -170,6 +164,7 @@ private struct OptionsForm: View {
                 }
                 if let plan = model.plan { NavigationLink { OutlookView(model: model, plan: plan) } label: { Label("Look ahead", systemImage: "chart.line.uptrend.xyaxis") } }
                 Button("Learn from my reviews", systemImage: "wand.and.sparkles") { Task { message = await model.optimize() } }.disabled(!model.canOptimize)
+                if model.presets.count > 1 { Button("Save, and learn for all presets", systemImage: "square.stack.3d.up") { save(.computeAllParams) } }
                 Toggle("Move cards to their new dates when saving", isOn: $model.reschedule)
             }
         } header: { Text("Scheduling") } footer: {
@@ -195,8 +190,8 @@ private struct OptionsForm: View {
         Section {
             StepsRow("Learning steps", minutes: $model.config.learnSteps)
             if !model.fsrs {
-                NumberRow("First interval, days", value: $model.config.graduatingIntervalGood)
-                NumberRow("Easy interval, days", value: $model.config.graduatingIntervalEasy)
+                NumberRow("First interval", value: $model.config.graduatingIntervalGood, unit: "days")
+                NumberRow("Easy interval", value: $model.config.graduatingIntervalEasy, unit: "days")
             }
             StepsRow("After forgetting", minutes: $model.config.relearnSteps)
         } header: { Text("Learning") } footer: {
@@ -300,7 +295,7 @@ private struct TimingForm: View {
             Section {
                 Toggle("Show the timer", isOn: $config.showTimer)
                 Toggle("Stop it when the answer shows", isOn: $config.stopTimerOnAnswer)
-                NumberRow("Count at most, seconds", value: $config.capAnswerTimeToSecs, in: 5...7200)
+                NumberRow("Count at most", value: $config.capAnswerTimeToSecs, in: 5...7200, unit: "seconds")
             } header: { Text("Timer") } footer: { Text("Longer answers count as this many seconds, for the times you put the phone down.") }
             Section {
                 DecimalRow("Front, seconds", value: $config.secondsToShowQuestion)
@@ -358,9 +353,9 @@ private struct AdvancedForm: View {
     var body: some View {
         Form {
             Section("Intervals") {
-                NumberRow("Longest interval, days", value: $model.config.maximumReviewInterval, in: 1...36_500)
+                NumberRow("Longest interval", value: $model.config.maximumReviewInterval, in: 1...36_500, unit: "days")
                 if !model.fsrs {
-                    NumberRow("Shortest after forgetting, days", value: $model.config.minimumLapseInterval)
+                    NumberRow("Shortest after forgetting", value: $model.config.minimumLapseInterval, unit: "days")
                     DecimalRow("Starting ease", value: $model.config.initialEase)
                     DecimalRow("Easy bonus", value: $model.config.easyMultiplier)
                     DecimalRow("Hard interval", value: $model.config.hardMultiplier)
@@ -408,18 +403,24 @@ struct NumberRow: View {
     var title: String
     @Binding var value: UInt32
     var range: ClosedRange<UInt32>
+    var unit: String?
 
-    init(_ title: String, value: Binding<UInt32>, in range: ClosedRange<UInt32> = 0...9999) {
+    init(_ title: String, value: Binding<UInt32>, in range: ClosedRange<UInt32> = 0...9999, unit: String? = nil) {
         self.title = title
         _value = value
         self.range = range
+        self.unit = unit
     }
 
     var body: some View {
-        LabeledContent(title) {
+        HStack(spacing: 5) {
+            Text(title)
+            Spacer(minLength: 8)
             TextField(title, value: Binding(get: { value }, set: { value = min(range.upperBound, max(range.lowerBound, $0)) }), format: .number.grouping(.never))
-                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 90)
+                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 70)
+            if let unit { Text(unit).foregroundStyle(.secondary) }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 

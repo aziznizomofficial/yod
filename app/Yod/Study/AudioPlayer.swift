@@ -20,8 +20,14 @@ final class AudioPlayer: NSObject {
     @ObservationIgnored private let media: URL
     @ObservationIgnored private let settings: Settings
     @ObservationIgnored private var queue: [Track] = []
+    /// Whatever has to be ready before the next sound can start.
+    @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private var player: AVAudioPlayer?
-    @ObservationIgnored private let voice = AVSpeechSynthesizer()
+    @ObservationIgnored private lazy var voice: AVSpeechSynthesizer = {
+        let voice = AVSpeechSynthesizer()
+        voice.delegate = self
+        return voice
+    }()
     /// What is being spoken. Reports about anything older come too late and are ignored.
     @ObservationIgnored private var spoken: ObjectIdentifier?
     @ObservationIgnored private var recorder: AVAudioRecorder?
@@ -31,40 +37,39 @@ final class AudioPlayer: NSObject {
     init(media: URL, settings: Settings) {
         self.media = media
         self.settings = settings
-        super.init()
-        voice.delegate = self
     }
 
     func play(_ tracks: [Track]) {
         stop()
         guard !tracks.isEmpty else { return onFinish() }
         queue = tracks
-        activate()
-        next()
+        begin { $0.next() }
+    }
+
+    /// Get the phone ready, then go on, unless something else was asked for in the meantime.
+    private func begin(_ start: @escaping (AudioPlayer) -> Void) {
+        isPlaying = true
+        starting = Task {
+            await Sound.prepare(for: .study(inSilentMode: settings.playInSilentMode))
+            if !Task.isCancelled { start(self) }
+        }
     }
 
     func stop() {
+        starting?.cancel()
         queue = []
         player?.stop()
         player = nil
+        if spoken != nil { voice.stopSpeaking(at: .immediate) }
         spoken = nil
-        if voice.isSpeaking { voice.stopSpeaking(at: .immediate) }
         if isPlaying { onTrack(nil) }
         isPlaying = false
     }
 
-    /// Let music from other apps come back to full volume.
     func end() {
         stop()
-        stopRecording()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
-    private func activate() {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(settings.playInSilentMode ? .playback : .ambient, mode: .spokenAudio,
-                                 options: settings.playInSilentMode ? [.duckOthers] : [])
-        try? session.setActive(true)
+        endRecording()
+        Sound.finish()
     }
 
     private func next() {
@@ -82,16 +87,22 @@ final class AudioPlayer: NSObject {
             let url = media.appending(path: name)
             if ["mp4", "mov", "m4v", "mpg", "mpeg", "webm", "avi", "mkv"].contains(url.pathExtension.lowercased()) {
                 showVideo(url)
-            } else if let player = try? AVAudioPlayer(contentsOf: url) {
-                self.player = player
-                player.delegate = self
-                if !player.play() { next() }
             } else {
-                next()
+                starting = Task {
+                    if await !playFile(url), !Task.isCancelled { next() }
+                }
             }
         case .speech(let text, let language, let voices, let speed):
             speak(text, language: language, voices: voices, speed: speed)
         }
+    }
+
+    private func playFile(_ url: URL) async -> Bool {
+        let new = await Sound.player(for: url)
+        guard !Task.isCancelled else { return false }
+        player = new
+        new?.delegate = self
+        return new?.play() ?? false
     }
 
     private func showVideo(_ url: URL) {
@@ -104,13 +115,12 @@ final class AudioPlayer: NSObject {
 
     // MARK: Speech
 
-    /// Read text in whatever language it is written in.
+    /// Read text aloud. A card often mixes languages, so every line gets a voice of its own.
     func read(_ text: String) {
         guard !text.isEmpty else { return }
-        stop()
-        activate()
-        isPlaying = true
-        speak(text, language: Self.language(of: text), voices: [], speed: 1)
+        play(text.split(separator: "\n").map(String.init).map { line in
+            Track(sound: .speech(text: line, language: Self.language(of: line), voices: [], speed: 1), side: .question, index: -1)
+        })
     }
 
     static func language(of text: String) -> String {
@@ -119,29 +129,29 @@ final class AudioPlayer: NSObject {
             let persian = text.unicodeScalars.contains { [0x067E, 0x0686, 0x0698, 0x06AF].contains($0.value) }
             return persian ? "fa-IR" : "ar-SA"
         }
-        return NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue ?? AVSpeechSynthesisVoice.currentLanguageCode()
+        // A single word fits many languages. Those this phone is used in are the likeliest.
+        let recognizer = NLLanguageRecognizer()
+        let own = Locale.preferredLanguages.map { NLLanguage(String($0.prefix { $0 != "-" })) }
+        recognizer.languageHints = Dictionary(own.map { ($0, 0.5) }) { first, _ in first }
+        recognizer.processString(text)
+        return recognizer.dominantLanguage?.rawValue ?? AVSpeechSynthesisVoice.currentLanguageCode()
     }
 
-    static func canRead(_ text: String) -> Bool { !text.isEmpty && bestVoice(language(of: text)) != nil }
+    static func canRead(_ text: String) -> Bool {
+        text.split(separator: "\n").contains { Voices.shared.best(for: language(of: String($0))) != nil }
+    }
 
     private func speak(_ text: String, language: String, voices: [String], speed: Float) {
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = Self.bestVoice(language.replacing("_", with: "-"), preferred: voices)
-        utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate,
-                             AVSpeechUtteranceDefaultSpeechRate * Float(settings.speechRate) * (speed > 0 ? speed : 1))
-        spoken = ObjectIdentifier(utterance)
-        voice.speak(utterance)
-    }
-
-    private static func bestVoice(_ language: String, preferred: [String] = []) -> AVSpeechSynthesisVoice? {
-        let all = AVSpeechSynthesisVoice.speechVoices()
-        for name in preferred {
-            let plain = name.replacing("Apple_", with: "").replacing("_", with: " ")
-            if let match = all.first(where: { $0.name.localizedCaseInsensitiveContains(plain) }) { return match }
+        starting = Task {
+            await Voices.shared.load()
+            guard !Task.isCancelled else { return }
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = Voices.shared.best(for: language.replacing("_", with: "-"), preferred: voices)
+            utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate,
+                                 AVSpeechUtteranceDefaultSpeechRate * Float(settings.speechRate) * (speed > 0 ? speed : 1))
+            spoken = ObjectIdentifier(utterance)
+            voice.speak(utterance)
         }
-        let code = language.prefix { $0 != "-" }
-        return all.filter { $0.language == language || $0.language.hasPrefix("\(code)-") }
-            .max { ($0.quality.rawValue, $0.language == language ? 1 : 0) < ($1.quality.rawValue, $1.language == language ? 1 : 0) }
     }
 
     // MARK: Your own voice
@@ -151,29 +161,30 @@ final class AudioPlayer: NSObject {
     func startRecording() async {
         guard await AVAudioApplication.requestRecordPermission() else { return }
         stop()
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
-        try? session.setActive(true)
+        await Sound.prepare(for: .recording)
         recorder = try? AVAudioRecorder(url: recording, settings: Self.recordingFormat)
         isRecording = recorder?.record() ?? false
     }
 
     func stopRecording() {
         guard isRecording else { return }
+        endRecording()
+        playRecording()
+    }
+
+    private func endRecording() {
+        guard isRecording else { return }
         recorder?.stop()
         recorder = nil
         isRecording = false
         hasRecording = true
-        playRecording()
     }
 
     func playRecording() {
         stop()
-        activate()
-        guard let player = try? AVAudioPlayer(contentsOf: recording) else { return }
-        self.player = player
-        player.delegate = self
-        isPlaying = player.play()
+        begin { player in
+            player.starting = Task { player.isPlaying = await player.playFile(player.recording) }
+        }
     }
 
     func forgetRecording() { hasRecording = false }

@@ -61,7 +61,7 @@ struct CustomStudyView: View {
                                 if tags.remove(tag.name) == nil { tags.insert(tag.name) }
                             } label: {
                                 HStack {
-                                    Text(tag.name).foregroundStyle(.primary)
+                                    Text(tag.name).foregroundStyle(Color.primary)
                                     Spacer()
                                     if tags.contains(tag.name) { Image(systemName: "checkmark").foregroundStyle(.tint) }
                                 }

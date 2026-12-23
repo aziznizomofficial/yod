@@ -47,7 +47,7 @@ YOD_BUNDLE_ID=your.name.yod yod/deploy/install.sh
 
 The first build compiles Anki's engine, which takes about ten minutes. Without a Mac, sign the `.ipa` from [Releases](https://github.com/aziznizomofficial/yod/releases) with a tool such as AltStore or Sideloadly.
 
-**Bring your collection:** sign in to AnkiWeb in the app, open a `.colpkg` file, or put `collection.anki2` and `collection.media` into *Files › On My iPhone › Yod › Transfer* before the first start.
+**Bring your collection:** sign in to AnkiWeb in the app, open a `.colpkg` file, or copy `collection.anki2` and `collection.media` from another Anki into *Files › On My iPhone › Yod › Transfer*. That folder is there as long as Yod has no cards.
 
 ## Your data
 

@@ -186,7 +186,7 @@ private struct TextForm: View {
                         ForEach(model.notetypes, id: \.id) { Text($0.name).tag($0.id) }
                     }
                 }
-                Button { picksDeck = true } label: { LabeledContent("Deck") { Text(deckName) }.foregroundStyle(.primary) }
+                Button { picksDeck = true } label: { LabeledContent("Deck") { Text(deckName) }.foregroundStyle(Color.primary) }
                     .disabled({ if case .deckColumn = model.table.deck { true } else { false } }())
             }
             if !model.fields.isEmpty {

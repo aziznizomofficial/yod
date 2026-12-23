@@ -144,9 +144,12 @@ public enum CardRenderer {
         }
     }
 
+    /// The words of a side, for reading aloud and for the widget. What starts a new line on the card does so here too.
     private static func readable(_ engine: Engine, _ html: String) -> String {
-        let plain = html.replacing(playPattern, with: " ").replacing(typePattern, with: " ")
-        return engine.plainText(plain).trimmingCharacters(in: .whitespacesAndNewlines)
+        html.replacing(#/(?is)<(style|script)\b.*?</\1>/#, with: "").replacing(playPattern, with: " ").replacing(typePattern, with: " ")
+            .split(separator: #/(?i)</?(?:br|hr|div|p|li|ul|ol|table|tr|h[1-6]|blockquote|section)\b[^>]*>/#)
+            .map { engine.plainText(String($0)).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     // MARK: Type-in answers

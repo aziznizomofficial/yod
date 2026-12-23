@@ -18,9 +18,11 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { TodayCard() }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                if hasCards || app.activity.longestStreak > 0 {
+                    Section { TodayCard() }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
                 if let end = Signature.expires, end.timeIntervalSinceNow < 36 * 3600 { Section { RenewRow(end: end) } }
                 if app.sync.isBusy || app.sync.mediaStatus != nil || failure != nil { Section { SyncRow() } }
                 decks
@@ -29,6 +31,10 @@ struct HomeView: View {
             .navigationTitle("Study")
             .toolbar { toolbar }
             .refreshable { app.sync.account == nil ? await app.refresh() : await app.sync.sync(media: app.settings.syncMedia) }
+        }
+        .task(id: app.study == nil) {
+            guard app.study == nil, (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
+            CardPage.prepare(engine: app.engine, media: app.files.media)
         }
         .sheet(item: $sheet, content: sheetView)
         .alert("Rename deck", isPresented: isSet($renaming)) {
@@ -70,23 +76,34 @@ struct HomeView: View {
 
     // MARK: Decks
 
+    private var isTree: Bool { app.decks.contains { !$0.children.isEmpty } }
+    private var hasCards: Bool { app.allDecks.contains { $0.cards > 0 } }
+
     @ViewBuilder private var decks: some View {
-        if app.allDecks.allSatisfy({ $0.cards == 0 }) {
+        if !hasCards {
             Section {
                 ContentUnavailableView {
                     Label("No cards yet", systemImage: "rectangle.stack.badge.plus")
                 } description: {
                     Text("Bring your collection over from AnkiWeb, get a ready-made deck, or write your first card.")
                 } actions: {
-                    if app.sync.account == nil { Button("Sign in to AnkiWeb") { sheet = .account }.buttonStyle(.glassProminent) }
-                    Button("Find a deck") { app.tab = .discover }.buttonStyle(.glass)
+                    VStack(spacing: 12) {
+                        if app.sync.account == nil {
+                            Button { sheet = .account } label: { Text("Sign in to AnkiWeb").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glassProminent)
+                        }
+                        Button { app.tab = .discover } label: { Text("Find a deck").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glass)
+                        Button { app.adding = .init(deck: nil) } label: { Text("Write a card").font(.headline).frame(width: 220, height: 32) }.buttonStyle(.glass)
+                    }
+                    .padding(.top, 8)
                 }
+                .padding(.top, 60)
             }
             .listRowBackground(Color.clear)
         }
-        Section {
+        // A new collection holds one empty deck, which says nothing.
+        if hasCards || app.allDecks.count > 1 { Section {
             ForEach(app.decks.flatMap { $0.visible() }, id: \.deck.id) { row in
-                Button { Task { await app.startStudying(row.deck.id) } } label: { DeckRow(deck: row.deck, depth: row.depth) }
+                Button { Task { await app.startStudying(row.deck.id) } } label: { DeckRow(deck: row.deck, depth: row.depth, isTree: isTree) }
                     .buttonStyle(.plain)
                     .contextMenu { menu(row.deck) }
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -99,7 +116,7 @@ struct HomeView: View {
             }
         } header: {
             if !app.decks.isEmpty { Text("Decks") }
-        }
+        } }
     }
 
     @ViewBuilder private func menu(_ deck: DeckNode) -> some View {
@@ -173,18 +190,23 @@ func isSet<T>(_ value: Binding<T?>) -> Binding<Bool> {
 struct DeckRow: View {
     var deck: DeckNode
     var depth: Int
+    /// Some deck in the list has decks inside, so every name leaves room for the arrow and they all line up.
+    var isTree: Bool
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        HStack(spacing: 10) {
-            if !deck.children.isEmpty {
+        HStack(spacing: 8) {
+            if isTree, deck.children.isEmpty {
+                Color.clear.frame(width: 22, height: 1)
+            } else if isTree {
                 Button {
                     Task { await app.toggleCollapsed(deck) }
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.footnote.bold()).foregroundStyle(.secondary)
                         .rotationEffect(.degrees(deck.isCollapsed ? 0 : 90))
-                        .frame(width: 28, height: 36).contentShape(.rect)
+                        .frame(width: 22, height: 36)
+                        .contentShape(.rect.inset(by: -8))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(deck.isCollapsed ? "Show decks inside" : "Hide decks inside")
@@ -215,7 +237,7 @@ struct DeckRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.leading, Double(depth) * 18)
+        .padding(.leading, Double(depth) * 18 - (isTree ? 6 : 0))
         .padding(.vertical, 5)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
@@ -249,7 +271,7 @@ struct TodayCard: View {
                     .accessibilityLabel("Streak: \(app.activity.streak) days")
                     WeekStrip(week: app.activity.week, goal: app.settings.dailyGoal)
                     if app.activity.answered > 0 {
-                        Text("\(minutes) today, \(accuracy) remembered").font(.footnote).foregroundStyle(.secondary)
+                        Text("\(minutes) today, \(accuracy) right").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)

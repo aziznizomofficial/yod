@@ -18,7 +18,8 @@ struct AnkiWebView: View {
     var address: URL
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var page = DownloadingPage()
+    @State private var made = Once<DownloadingPage>()
+    private var page: DownloadingPage { made { DownloadingPage() } }
 
     var body: some View {
         NavigationStack {

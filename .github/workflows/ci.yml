@@ -6,77 +6,33 @@ on:
   pull_request:
   workflow_dispatch:
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
-env:
-  FRAMEWORK: app/Packages/YodCore/YodEngine.xcframework
 jobs:
-  # Anki's engine takes a while to compile and rarely changes, so it is built once and kept.
-  engine:
-    runs-on: macos-26
-    timeout-minutes: 90
-    strategy: { matrix: { slice: [sim, mac] } }
-    steps:
-      - uses: actions/checkout@v5
-      - id: version
-        run: echo "anki=$(git rev-parse HEAD:vendor/anki)" >> $GITHUB_OUTPUT
-      - uses: actions/cache@v4
-        id: kept
-        with:
-          path: ${{ env.FRAMEWORK }}
-          key: engine-${{ matrix.slice }}-${{ steps.version.outputs.anki }}-${{ hashFiles('engine/**', 'tools/build-engine.sh') }}
-      - if: steps.kept.outputs.cache-hit != 'true'
-        run: |
-          git submodule update --init --recursive --depth 1
-          brew install protobuf
-          (cd engine && rustup toolchain install)
-          tools/build-engine.sh ${{ matrix.slice }}
-
   core:
-    needs: engine
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - id: version
-        run: echo "anki=$(git rev-parse HEAD:vendor/anki)" >> $GITHUB_OUTPUT
-      - uses: actions/cache/restore@v4
-        with:
-          path: ${{ env.FRAMEWORK }}
-          key: engine-mac-${{ steps.version.outputs.anki }}-${{ hashFiles('engine/**', 'tools/build-engine.sh') }}
-          fail-on-cache-miss: true
-      - run: swift test --package-path app/Packages/YodCore
-
-  screens:
-    needs: engine
     runs-on: macos-26
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { part: study, walks: "testStudying testFinishingADeck testAddingANote testImportingADeck" }
-          - { part: look, walks: "testBrowsing testStats testDiscover testSettings" }
-          - { part: decks, walks: "testDeckActions testLookingAhead testStartingEmpty testDark" }
     steps:
       - uses: actions/checkout@v5
-      - id: version
-        run: echo "anki=$(git rev-parse HEAD:vendor/anki)" >> $GITHUB_OUTPUT
-      - uses: actions/cache/restore@v4
-        with:
-          path: ${{ env.FRAMEWORK }}
-          key: engine-sim-${{ steps.version.outputs.anki }}-${{ hashFiles('engine/**', 'tools/build-engine.sh') }}
-          fail-on-cache-miss: true
+      - uses: ./.github/actions/engine
+        with: { for: mac }
+      # Anki's own sync server, so the sync tests talk to the real thing.
+      - run: python3 -m venv build/anki && build/anki/bin/pip install --quiet anki==26.11
+      - run: YOD_PYTHON=$PWD/build/anki/bin/python swift test --package-path app/Packages/YodCore
+
+  screens:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/engine
+        with: { for: sim }
       - run: brew install xcodegen
-      - run: tools/screens.sh ${{ matrix.walks }}
-      - if: always()
-        run: |
-          mkdir -p build/small
-          for picture in build/screens/*.png; do sips -Z 1300 -s format jpeg -s formatOptions 80 $picture --out build/small/$(basename $picture .png).jpg >/dev/null || true; done
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "small-${{ matrix.part }}", path: "build/small", retention-days: 14 }
+      # Left out: testSyncing needs a server, testWidget a widget on the Home Screen, testSharing the internet.
+      - run: >
+          OUT=$PWD/build/screens tools/walk.sh testStudying testFinishingADeck testAddingANote testImportingADeck testBrowsing testStats
+          testDiscover testSettings testDeckActions testLookingAhead testStartingEmpty testDark
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "screens-${{ matrix.part }}", path: "build/screens", retention-days: 14 }
+        with: { name: screens, path: "build/screens/*.*", retention-days: 14 }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: "log-${{ matrix.part }}", path: "build/*.log", retention-days: 14 }
+        with: { name: log, path: "build/screens/log/*.log", retention-days: 14 }

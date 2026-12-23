@@ -68,7 +68,7 @@ struct LookupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .halfSheet()
         .task { if !query.isEmpty { await search() } }
         .sheet(isPresented: $showsSystemDictionary) { SystemDictionary(term: word).ignoresSafeArea() }
     }
@@ -109,7 +109,7 @@ struct LookupView: View {
     private func recordingRow(_ recording: Lookup.Recording) -> some View {
         HStack {
             Button { Task { await play(recording) } } label: {
-                Label { Text(recording.title).lineLimit(2).foregroundStyle(.primary) } icon: {
+                Label { Text(recording.title).lineLimit(2).foregroundStyle(Color.primary) } icon: {
                     if loading == recording.url { ProgressView() } else { Image(systemName: "play.circle.fill").font(.title3) }
                 }
             }
@@ -146,7 +146,7 @@ struct LookupView: View {
 
     private func play(_ recording: Lookup.Recording) async {
         guard let data = await fetch(recording) else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        await Sound.prepare(for: .listening)
         player = try? AVAudioPlayer(data: data)
         player?.play()
     }

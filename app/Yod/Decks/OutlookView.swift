@@ -133,7 +133,14 @@ struct OutlookView: View {
         .chartXSelection(value: Binding<Date?>(get: { nil }, set: { date in
             picked = date.map { max(0, Int($0.timeIntervalSinceNow / 86_400)) / span.step }
         }))
-        .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) }
+        .chartXAxis {
+            AxisMarks(values: [0, points.count / 2, points.count - 1].map(day)) { value in
+                AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == 2 ? .topTrailing : .top) {
+                    if let date = value.as(Date.self) { Text(value.index == 0 ? "today" : date.formatted(.dateTime.month(.abbreviated).year())) }
+                }
+            }
+        }
+        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel() } }
         .frame(height: 170)
         .animation(nil, value: picked)
         .sensoryFeedback(trigger: picked) { _, new in new == nil || !app.settings.haptics ? nil : .selection }

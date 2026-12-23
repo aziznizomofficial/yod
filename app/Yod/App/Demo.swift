@@ -1,4 +1,5 @@
 #if DEBUG
+import SQLite3
 import UIKit
 import YodCore
 
@@ -11,8 +12,14 @@ nonisolated enum Demo {
         let store = UserDefaults(suiteName: "demo")!
         store.removePersistentDomain(forName: "demo")
         store.set(!CommandLine.arguments.contains("-welcome"), forKey: "welcomed")
-        store.set(40, forKey: "dailyGoal")
+        store.set(20, forKey: "dailyGoal")
+        if CommandLine.arguments.contains("-dark") { store.set("dark", forKey: "appearance") }
         return store
+    }
+
+    /// `-open yod://study` starts right there.
+    static var place: URL? {
+        CommandLine.arguments.firstIndex(of: "-open").flatMap { CommandLine.arguments[safe: $0 + 1] }.flatMap(URL.init)
     }
 
     static func clear() {
@@ -56,26 +63,15 @@ nonisolated enum Demo {
         let capitals = try add("World capitals", basic, [
             "France Paris", "Japan Tokyo", "Kenya Nairobi", "Norway Oslo", "Peru Lima", "Egypt Cairo", "Canada Ottawa", "Turkey Ankara", "Spain Madrid", "Italy Rome",
             "Chile Santiago", "Cuba Havana", "Ghana Accra", "Iran Tehran", "Iraq Baghdad", "Jordan Amman", "Laos Vientiane", "Malta Valletta", "Nepal Kathmandu", "Oman Muscat",
+            "Austria Vienna", "Belgium Brussels", "Bolivia Sucre", "Colombia Bogotá", "Croatia Zagreb", "Denmark Copenhagen", "Estonia Tallinn", "Finland Helsinki", "Georgia Tbilisi",
+            "Greece Athens", "Hungary Budapest", "Iceland Reykjavík", "India Delhi", "Ireland Dublin", "Latvia Riga", "Lebanon Beirut", "Libya Tripoli", "Mongolia Ulaanbaatar",
+            "Morocco Rabat", "Poland Warsaw", "Portugal Lisbon", "Romania Bucharest", "Rwanda Kigali", "Senegal Dakar", "Serbia Belgrade", "Sweden Stockholm", "Tunisia Tunis",
+            "Uganda Kampala", "Ukraine Kyiv", "Uzbekistan Tashkent", "Yemen Sanaa", "Zambia Lusaka",
         ].map { $0.split(separator: " ").map(String.init) }, tags: ["geography"])
 
-        // Months of reviews for the charts. They all belong to one deck, so the others keep their cards for today.
-        var random = SystemRandomNumberGenerator()
-        let cards = try engine.searchCards("nid:" + capitals.map(String.init).joined(separator: ","))
-        for day in stride(from: 110, through: 0, by: -1) where day < 9 || Int.random(in: 0..<7, using: &random) > 0 {
-            for n in 0..<(day == 0 ? 23 : Int.random(in: 8...34, using: &random)) {
-                let luck = Int.random(in: 0..<100, using: &random)
-                var answer = Anki_Scheduler_CardAnswer()
-                answer.cardID = cards.randomElement()!
-                let own = try engine.getSchedulingStates(.init(answer.cardID))
-                answer.currentState = own.current
-                (answer.rating, answer.newState) = luck < 11 ? (.again, own.again) : luck < 20 ? (.hard, own.hard) : luck < 90 ? (.good, own.good) : (.easy, own.easy)
-                let morning = Calendar.current.date(byAdding: .day, value: -day, to: Calendar.current.startOfDay(for: .now))!
-                let hour = day == 0 ? 0.1 : [7.5, 8, 8.5, 13, 20, 21, 21.5].randomElement()!
-                answer.answeredAtMillis = Int64(morning.addingTimeInterval(hour * 3600 + Double(n) * 9).timeIntervalSince1970 * 1000)
-                answer.millisecondsTaken = UInt32.random(in: 2200...9800, using: &random)
-                try engine.answerCard(answer)
-            }
-        }
+        let elements = try add("Chemical elements", basic, stride(from: 0, to: symbols.count, by: 2).map { [symbols[$0], symbols[$0 + 1]] }, tags: ["chemistry"])
+        try writeHistory(engine, of: engine.searchCards("nid:" + (capitals + elements).map(String.init).joined(separator: ",")))
+
         // Some cards are due today, some are in the middle of being learned.
         func ids(_ notes: some Sequence<Int64>) throws -> [Int64] { try engine.searchCards("nid:" + notes.map(String.init).joined(separator: ",")) }
         try engine.setDue(cards: ids(arabic.prefix(9)), days: "0")
@@ -86,6 +82,68 @@ nonisolated enum Demo {
         try engine.setMarked(true, note: spanish[1])
         try engine.select(deck: engine.deck(named: "Arabic"))
         if CommandLine.arguments.contains("-import") { try makePackage(engine) }
+    }
+
+    /// Four months of studying, written straight into the review log: every card comes back a little later each time, and
+    /// now and then one is forgotten. FSRS then works out from the log how well each card is known.
+    private static func writeHistory(_ engine: Engine, of cards: [Int64]) throws {
+        try engine.setDue(cards: cards, days: "1")
+        let decks = try engine.getDeckConfigsForUpdate(.init(engine.deck(named: "World capitals")))
+        try engine.close()
+        var random = Dice(), answers = [Int: Int](), database: OpaquePointer?
+        var log = "BEGIN;"
+        let midnight = Calendar.current.startOfDay(for: .now), pauses: Set = [30, 37, 38, 51, 60, 73, 74, 75, 92, 104]
+        for (n, card) in cards.enumerated() {
+            var day = 118 - n * 112 / cards.count, interval = 0, reviews = 0, lapses = 0
+            while day >= 0 {
+                if pauses.contains(day) { day -= 1; continue }
+                let luck = Int.random(in: 0..<100, using: &random), forgets = interval > 0 && luck < (interval < 21 ? 12 : 8)
+                let next = forgets ? 1 : interval == 0 ? Int.random(in: 1...3, using: &random) : max(interval + 1, Int(Double(interval) * .random(in: 1.7...2.8, using: &random)))
+                let start = day == 0 ? Date.now.addingTimeInterval(-900) : midnight.addingTimeInterval([7.4, 8, 12.5, 18, 21][(day * 7 + day / 3) % 5] * 3600 - Double(day) * 86_400)
+                let time = Int64((start.timeIntervalSince1970 + Double(answers[day, default: 0]) * 9) * 1000)
+                let button = forgets ? 1 : luck < 22 ? 2 : luck < 90 ? 3 : 4
+                log += "INSERT INTO revlog VALUES(\(time),\(card),-1,\(button),\(next),\(interval == 0 ? -600 : interval),2500,\(Int.random(in: 2200...9800, using: &random)),\(interval == 0 ? 0 : 1));"
+                answers[day, default: 0] += 1
+                (reviews, lapses, interval, day) = (reviews + 1, lapses + (forgets ? 1 : 0), next, day - next)
+            }
+            log += "UPDATE cards SET reps = \(reviews), lapses = \(lapses) WHERE id = \(card);"
+        }
+        sqlite3_open(files.collection.path(percentEncoded: false), &database)
+        let result = sqlite3_exec(database, log + "COMMIT;", nil, nil, nil)
+        sqlite3_close(database)
+        assert(result == SQLITE_OK)
+        try engine.open(files)
+
+        var request = Anki_DeckConfig_UpdateDeckConfigsRequest()
+        request.targetDeckID = try engine.deck(named: "World capitals")
+        request.configs = [decks.allConfig[0].config]
+        request.limits = decks.currentDeck.limits
+        request.fsrs = true
+        request.fsrsReschedule = true
+        try engine.updateDeckConfigs(request)
+    }
+
+    private static let symbols = """
+        H Hydrogen He Helium Li Lithium Be Beryllium B Boron C Carbon N Nitrogen O Oxygen F Fluorine Ne Neon Na Sodium Mg Magnesium Al Aluminium Si Silicon \
+        P Phosphorus S Sulfur Cl Chlorine Ar Argon K Potassium Ca Calcium Sc Scandium Ti Titanium V Vanadium Cr Chromium Mn Manganese Fe Iron Co Cobalt \
+        Ni Nickel Cu Copper Zn Zinc Ga Gallium Ge Germanium As Arsenic Se Selenium Br Bromine Kr Krypton Rb Rubidium Sr Strontium Y Yttrium Zr Zirconium \
+        Nb Niobium Mo Molybdenum Tc Technetium Ru Ruthenium Rh Rhodium Pd Palladium Ag Silver Cd Cadmium In Indium Sn Tin Sb Antimony Te Tellurium I Iodine \
+        Xe Xenon Cs Caesium Ba Barium La Lanthanum Ce Cerium Pr Praseodymium Nd Neodymium Pm Promethium Sm Samarium Eu Europium Gd Gadolinium Tb Terbium \
+        Dy Dysprosium Ho Holmium Er Erbium Tm Thulium Yb Ytterbium Lu Lutetium Hf Hafnium Ta Tantalum W Tungsten Re Rhenium Os Osmium Ir Iridium Pt Platinum \
+        Au Gold Hg Mercury Tl Thallium Pb Lead Bi Bismuth Po Polonium At Astatine Rn Radon Fr Francium Ra Radium Ac Actinium Th Thorium Pa Protactinium \
+        U Uranium Np Neptunium Pu Plutonium Am Americium Cm Curium Bk Berkelium Cf Californium Es Einsteinium Fm Fermium Md Mendelevium No Nobelium
+        """.split(separator: " ").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// The same numbers at every start, so that pictures can be compared.
+    private struct Dice: RandomNumberGenerator {
+        private var state: UInt64 = 26
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
     }
 
     /// A deck file to import, made from a deck that is then deleted again.
@@ -116,13 +174,13 @@ nonisolated enum Demo {
         example.clearOrd()
         type.fields.append(example)
         type.templates[0].config.qFormat = "<div class=word>{{Word}}</div>"
-        type.templates[0].config.aFormat = "<div class=word>{{Word}}</div><hr id=answer><div class=meaning>{{Meaning}}</div><div class=example>{{Example}}</div>"
+        type.templates[0].config.aFormat = "<div class=word>{{Word}}</div><hr id=answer>\n<div class=meaning>{{Meaning}}</div>\n<div class=example>{{Example}}</div>"
         type.config.css = """
         .card { font-family: -apple-system, sans-serif; text-align: center; color: #1c1c1e; background: #fbfaf7; }
         .nightMode.card { color: #f5f3ee; background: #17161c; }
-        .word { font-size: 64px; line-height: 1.7; }
+        .word { font-family: "Geeza Pro", -apple-system; font-size: 60px; line-height: 1.7; }
         .meaning { font-size: 30px; font-weight: 600; }
-        .example { font-size: 24px; margin-top: 18px; opacity: .55; line-height: 1.8; }
+        .example { font-family: "Geeza Pro", -apple-system; font-size: 24px; margin-top: 18px; opacity: .55; line-height: 1.8; }
         hr { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 10px 60px 26px; }
         """
         return try engine.addNotetype(type).id

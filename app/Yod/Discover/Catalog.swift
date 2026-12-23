@@ -25,6 +25,14 @@ nonisolated struct Catalog: Codable, Sendable, Equatable {
             let text = "\(title) \(about) \(category) \(languages.joined(separator: " ")) \(id) \(files.prefix(12).map(\.title).joined(separator: " "))"
             return words.allSatisfy { text.localizedStandardContains($0) }
         }
+
+        /// How well it fits a search, best first: teaches that language, says so in the title, is written in it, mentions it.
+        func distance(to words: [String]) -> Int {
+            func all(in text: String) -> Bool { words.allSatisfy { text.localizedStandardContains($0) } }
+            let teaches = ["Languages", "English", "Japanese", "Chinese", "Arabic & Islam"].contains(category)
+            if teaches, all(in: "\(category) \(languages.first ?? "")") { return 0 }
+            return all(in: title) ? 1 : all(in: about) ? 2 : 3
+        }
     }
 
     struct File: Codable, Sendable, Hashable, Identifiable {

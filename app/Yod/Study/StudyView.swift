@@ -3,7 +3,8 @@ import SwiftUI
 import YodCore
 
 struct StudyView: View {
-    @State private var model: StudyModel
+    var deck: Int64
+    @State private var made = Once<StudyModel>()
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
@@ -23,9 +24,7 @@ struct StudyView: View {
         var id: String { "\(self)" }
     }
 
-    init(app: AppModel, deck: Int64) {
-        _model = State(initialValue: StudyModel(app: app, deck: deck))
-    }
+    private var model: StudyModel { made { StudyModel(app: app, deck: deck) } }
 
     var body: some View {
         screen
@@ -176,8 +175,7 @@ struct StudyView: View {
                     .animation(.snappy, value: model.progress)
                 if model.item?.options.showTimer == true {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        Text(Duration.seconds(min(model.stopwatch.seconds, Double(model.item?.options.maxAnswerSeconds ?? 60))),
-                             format: .time(pattern: .minuteSecond))
+                        Text(Duration.seconds(model.clock), format: .time(pattern: .minuteSecond))
                             .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                     }
                 }
@@ -350,6 +348,7 @@ struct StudyView: View {
             Button("Close", action: close).keyboardShortcut(.escape, modifiers: [])
         }
         .opacity(0)
+        .accessibilityElement(children: .ignore) // hiding alone leaves the buttons in VoiceOver's reach
         .accessibilityHidden(true)
         // While typing an answer, letters and digits belong to the text box.
         .disabled(model.item?.card.typed != nil && model.side == .question)
@@ -486,7 +485,8 @@ struct SwipePan: UIGestureRecognizerRepresentable {
 
 /// Paper over the card, for practising handwriting. Works with a finger or a Pencil.
 struct Whiteboard: View {
-    @State private var canvas = PKCanvasView()
+    @State private var made = Once<PKCanvasView>()
+    private var canvas: PKCanvasView { made { PKCanvasView() } }
 
     var body: some View {
         Canvas(view: canvas)

@@ -22,7 +22,7 @@ struct DeckPicker: View {
                 ForEach(decks) { deck in
                     Button { choose(deck); dismiss() } label: {
                         HStack {
-                            Text(deck.fullName.replacing("::", with: " › ")).foregroundStyle(.primary)
+                            Text(deck.fullName.replacing("::", with: " › ")).foregroundStyle(Color.primary)
                             Spacer()
                             if deck.id == selected { Image(systemName: "checkmark").foregroundStyle(.tint).bold() }
                         }
@@ -38,7 +38,7 @@ struct DeckPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .halfSheet()
     }
 
     private func create(_ name: String) {
@@ -74,7 +74,7 @@ struct TagPicker: View {
                     Section("Chosen") {
                         ForEach(selected, id: \.self) { tag in
                             Button { selected.removeAll { $0 == tag } } label: {
-                                HStack { Text(tag).foregroundStyle(.primary); Spacer(); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                                HStack { Text(tag).foregroundStyle(Color.primary); Spacer(); Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                             }
                         }
                     }
@@ -84,7 +84,7 @@ struct TagPicker: View {
                         Button { add(typed) } label: { Label("Create “\(typed)”", systemImage: "plus") }
                     }
                     ForEach(all.filter { !selected.contains($0) && (search.isEmpty || $0.localizedStandardContains(typed)) }, id: \.self) { tag in
-                        Button(tag) { add(tag) }.foregroundStyle(.primary)
+                        Button(tag) { add(tag) }.foregroundStyle(Color.primary)
                     }
                 }
             }
@@ -105,5 +105,12 @@ struct TagPicker: View {
     private func add(_ tag: String) {
         if !selected.contains(tag) { selected.append(tag) }
         search = ""
+    }
+}
+
+extension View {
+    /// A sheet that opens at half height. Solid, because bright buttons behind it would shine through the glass.
+    func halfSheet() -> some View {
+        presentationDetents([.medium, .large]).presentationBackground(Color(.systemGroupedBackground))
     }
 }

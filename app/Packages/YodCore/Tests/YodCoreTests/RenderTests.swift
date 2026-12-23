@@ -19,6 +19,14 @@ import Testing
         #expect(card.typed == nil)
     }
 
+    @Test func linesStayLinesInReadableText() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["<style>.a{color:red}</style>one<script>if (1<br) x = '<div>'</script> two", "<div>girl</div><div><b>بِنْتٌ</b> x</div>more<br><br>end [sound:a.mp3]"])
+        let card = try render(box)
+        #expect(card.questionText == "one two")
+        #expect(card.answerText == "girl\nبِنْتٌ x\nmore\nend")
+    }
+
     @Test func soundsBecomePlayButtons() throws {
         let box = try Sandbox()
         try box.add("Basic", ["hello [sound:a b.mp3]", "x [sound:two.mp3]"])

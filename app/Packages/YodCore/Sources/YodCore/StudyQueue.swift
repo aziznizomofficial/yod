@@ -9,6 +9,8 @@ public struct StudyItem: Sendable, Identifiable {
     public var counts: Counts
     public var isMarked: Bool
     public var options: StudyOptions
+    /// JavaScript from "Custom scheduling" in Anki's deck options, which adjusts what each answer does. Mostly empty.
+    public var customScheduling: String
 
     public var id: Int64 { queued.card.id }
     public var flag: CardFlag { CardFlag(rawValue: queued.card.flags & 0b111) ?? .none }
@@ -59,7 +61,8 @@ extension Engine {
             intervals: try describeNextStates(queued.states).vals.map(\.strippingIsolates),
             counts: Counts(new: Int(queue.newCount), learning: Int(queue.learningCount), review: Int(queue.reviewCount)),
             isMarked: try getNote(.init(queued.card.noteID)).tags.contains { $0.lowercased() == "marked" },
-            options: try studyOptions(for: queued.card))
+            options: try studyOptions(for: queued.card),
+            customScheduling: customScheduling())
     }
 
     public func studyOptions(for card: Anki_Cards_Card) throws -> StudyOptions {

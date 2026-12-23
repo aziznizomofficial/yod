@@ -1,5 +1,4 @@
 import Foundation
-import os
 import SwiftProtobuf
 import YodEngine
 
@@ -15,6 +14,7 @@ public struct EngineError: LocalizedError, Sendable {
     public var isInterrupted: Bool { kind == .interrupted }
     public var isSignInProblem: Bool { kind == .syncAuthError }
     public var isOffline: Bool { kind == .networkError }
+    public var isCollectionClosed: Bool { kind == .invalidInput && message.hasPrefix("CollectionNotOpen") }
 
     public init(kind: Kind, message: String) {
         self.kind = kind
@@ -29,8 +29,6 @@ public struct EngineError: LocalizedError, Sendable {
 public final class Engine: @unchecked Sendable {
     private let handle: OpaquePointer
     private let queue = DispatchQueue(label: "yod.collection", qos: .userInitiated)
-    /// How Anki words the undo step for choosing a deck, in the person's language.
-    let selectLabel = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     public init(languages: [String] = ["en"]) throws {
         var config = Anki_Backend_BackendInit()
@@ -94,6 +92,13 @@ public struct CollectionFiles: Sendable, Equatable {
     public var collection: URL { folder.appending(path: "collection.anki2") }
     public var media: URL { folder.appending(path: "collection.media", directoryHint: .isDirectory) }
     public var mediaDB: URL { folder.appending(path: "collection.media.db2") }
+
+    /// Forget which files are already in sync. The next media sync finds out by comparing them.
+    public func forgetSyncedMedia() {
+        for ending in ["", "-wal", "-shm"] {
+            try? FileManager.default.removeItem(at: folder.appending(path: mediaDB.lastPathComponent + ending))
+        }
+    }
 }
 
 extension Engine {
@@ -108,6 +113,13 @@ extension Engine {
 
     public func close() throws {
         try closeCollection(Anki_Collection_CloseCollectionRequest())
+    }
+
+    /// Nobody has put anything in yet: no notes, and no decks, presets or note types apart from Anki's own.
+    public func isUntouched() throws -> Bool {
+        guard try searchNotes("").isEmpty else { return false }
+        return try getDeckNames(.init()).entries.count <= 1 && getNotetypeNames().entries.count <= 6
+            && getDeckConfigsForUpdate(.init(1)).allConfig.count == 1
     }
 }
 

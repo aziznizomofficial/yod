@@ -23,7 +23,7 @@ struct CardInfoView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .halfSheet()
         .task {
             let card = card
             do { stats = try await app.engine.perform { try $0.cardStats(.init(card)) } } catch { app.show(error); dismiss() }

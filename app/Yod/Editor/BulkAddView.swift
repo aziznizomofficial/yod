@@ -108,9 +108,9 @@ struct BulkAddView: View {
 
     private var target: some View {
         Section {
-            Button { sheet = .deck } label: { LabeledContent("Deck", value: app.deck(deck)?.name ?? "Default") }.foregroundStyle(.primary)
+            Button { sheet = .deck } label: { LabeledContent("Deck", value: app.deck(deck)?.name ?? "Default") }.foregroundStyle(Color.primary)
             Picker("Note type", selection: $type) { ForEach(types, id: \.id) { Text($0.name).tag($0.id) } }
-            Button { sheet = .tags } label: { LabeledContent("Tags", value: tags.isEmpty ? "None" : tags.joined(separator: ", ")) }.foregroundStyle(.primary)
+            Button { sheet = .tags } label: { LabeledContent("Tags", value: tags.isEmpty ? "None" : tags.joined(separator: ", ")) }.foregroundStyle(Color.primary)
             Picker("Between the parts", selection: $separator) { ForEach(BulkText.Separator.allCases) { Text($0.title).tag($0) } }
             Toggle("Swap \(fieldNames.first ?? "front") and \(fieldNames[safe: 1]?.lowercasedFirst ?? "back")", isOn: $isSwapped)
         }

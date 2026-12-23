@@ -53,15 +53,16 @@ struct FinishedView: View {
                 .formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: 1))
             return "A card you are still learning comes back in \(wait)."
         }
-        let streak = app.activity.streak
-        return streak > 1 ? "\(streak) days in a row. See you tomorrow." : "Come back tomorrow for the next ones."
+        let streak = app.activity.streak > 1 ? "\(app.activity.streak) days in a row." : ""
+        if nextDeck != nil { return streak.nonEmpty ?? "One down." }
+        return streak.isEmpty ? "Come back tomorrow for the next ones." : "\(streak) See you tomorrow."
     }
 
     private var sessionNumbers: some View {
         HStack(spacing: 0) {
             Figure(value: "\(model.session.answered)", label: "answers")
             Divider().frame(height: 36)
-            Figure(value: model.session.accuracy.formatted(.percent.precision(.fractionLength(0))), label: "remembered")
+            Figure(value: model.session.accuracy.formatted(.percent.precision(.fractionLength(0))), label: "right")
             Divider().frame(height: 36)
             Figure(value: Duration.seconds(model.session.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow, maximumUnitCount: 1)), label: "studied")
         }

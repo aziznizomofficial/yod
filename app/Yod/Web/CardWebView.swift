@@ -9,6 +9,7 @@ final class CardPage: NSObject {
     enum Side: String { case question, answer }
 
     @ObservationIgnored let webView: WKWebView
+    @ObservationIgnored private let site: LocalSite
     /// The colour behind the card, taken from its template so the whole screen can match.
     private(set) var background: Color?
     private(set) var backgroundIsDark = false
@@ -19,6 +20,14 @@ final class CardPage: NSObject {
     @ObservationIgnored var onSubmitTyped: () -> Void = {}
     @ObservationIgnored var onShown: (Side) -> Void = { _ in }
     @ObservationIgnored var onReload: () -> Void = {}
+
+    // Starting the web process is the slow part. A page made in advance shows the first card of a session at once.
+    private static var spare: CardPage?
+    static func prepare(engine: Engine, media: URL) { if spare == nil { spare = CardPage(engine: engine, media: media) } }
+    static func next(engine: Engine, media: URL) -> CardPage {
+        defer { spare = nil }
+        return spare ?? CardPage(engine: engine, media: media)
+    }
 
     private struct Setup: Encodable, Equatable, Sendable {
         var night = false
@@ -34,10 +43,12 @@ final class CardPage: NSObject {
 
     init(engine: Engine, media: URL) {
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(LocalSite(engine: engine, media: media), forURLScheme: LocalSite.scheme)
+        site = LocalSite(engine: engine, media: media)
+        config.setURLSchemeHandler(site, forURLScheme: LocalSite.scheme)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.websiteDataStore = .default()
+        // What a card stores stays, but away from the browser that is signed in to AnkiWeb.
+        config.websiteDataStore = WKWebsiteDataStore(forIdentifier: UUID(uuidString: "CA4D5000-0000-4000-8000-000000000001")!)
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         config.userContentController.add(WeakMessageHandler(self), name: "yod")
@@ -87,6 +98,21 @@ final class CardPage: NSObject {
             await webView.run("yodCard.blur")
             await webView.run("yodCard.answer", html, style, serial)
         }
+    }
+
+    /// Let the collection's own scheduling script adjust what each answer does. Returns what it hands back.
+    func runScheduling(_ script: String, statesWithContext: Data) async throws -> Data? {
+        var reply: Data?
+        site.answers = ["getSchedulingStatesWithContext": { _ in statesWithContext },
+                        "setSchedulingStates": { reply = $0; return Data() }]
+        defer { site.answers = [:] }
+        // On lines of its own, because a script may end with a comment.
+        _ = try await webView.callAsyncJavaScript("""
+            await anki.mutateNextCardStates("yod", async (states, customData, ctx) => {
+            \(script)
+            });
+            """, contentWorld: .page)
+        return reply
     }
 
     func typedAnswer() async -> String? { await webView.ask("yodCard.typed") }
@@ -170,11 +196,16 @@ extension CardPage: WKNavigationDelegate, WKUIDelegate {
 enum Browser {
     static func open(_ url: URL) {
         guard let scheme = url.scheme?.lowercased() else { return }
-        guard ["http", "https"].contains(scheme) else {
-            if ["mailto", "tel", "shortcuts"].contains(scheme) { UIApplication.shared.open(url) }
-            return
+        if ["http", "https"].contains(scheme) {
+            topController?.present(SFSafariViewController(url: url), animated: true)
+        } else {
+            // Dictionaries and Shortcuts have addresses of their own. Scripts can press links too, so people decide.
+            UIAlertController("Open another app?", String(url.absoluteString.prefix(200)), actions: [("Open", {
+                UIApplication.shared.open(url) { opened in
+                    if !opened { AppModel.shared.toast = Toast(text: "No app opens “\(scheme)” links", symbol: "questionmark.app", isError: true) }
+                }
+            })]).showWhenPossible()
         }
-        topController?.present(SFSafariViewController(url: url), animated: true)
     }
 
     static var topController: UIViewController? {

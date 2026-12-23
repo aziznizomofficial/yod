@@ -20,6 +20,45 @@ import Testing
         #expect(again.flag == .blue && !again.isMarked)
     }
 
+    /// Data saved by an older Anki or an add-on may break today's rules. It stays as it is unless a script changes it.
+    @Test func aCardWithOldCustomDataCanBeAnswered() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["question", "answer"])
+        try box.engine.close()
+        try box.sql(#"UPDATE cards SET data = '{"cd":"{\"averylongkeyname\":1}"}'"#)
+        try box.engine.open(box.files)
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        let item = try #require(try box.engine.nextStudyItem())
+        try box.engine.answerCard(item.queued.answer(.good, milliseconds: 1500))
+        #expect(try box.engine.getCard(.init(item.id)).customData == #"{"averylongkeyname":1}"#)
+    }
+
+    @Test func aSchedulingScriptChangesWhatAnAnswerDoes() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["question", "answer"])
+        try box.engine.select(deck: box.engine.deck(named: "Test"))
+        #expect(try box.engine.nextStudyItem()?.customScheduling == "")
+        var script = Anki_Config_SetConfigJsonRequest()
+        script.key = "cardStateCustomizer"
+        script.valueJson = Data(#""states.easy.normal.review.scheduledDays = 9;""#.utf8)
+        try box.engine.setConfigJson(script)
+        let item = try #require(try box.engine.nextStudyItem())
+        #expect(item.customScheduling == "states.easy.normal.review.scheduledDays = 9;")
+
+        // What reviewer.js asks for, and what it sends back once the script has run.
+        let question = try Anki_Frontend_SchedulingStatesWithContext(serializedBytes: item.statesWithContext())
+        #expect(question.context.deckName == "Test")
+        var reply = Anki_Frontend_SetSchedulingStatesRequest()
+        reply.states = question.states
+        reply.states.easy.normal.review.scheduledDays = 9
+        reply.states.easy.customData = #"{"v":1}"#
+        let changed = try box.engine.item(item, customizedBy: reply.serializedData())
+        #expect(changed.intervals.last == "9d" && changed.intervals.first == item.intervals.first)
+        try box.engine.answerCard(changed.queued.answer(.easy, milliseconds: 1500))
+        let card = try box.engine.getCard(.init(item.id))
+        #expect(card.interval == 9 && card.customData == #"{"v":1}"#)
+    }
+
     @Test func finishingADeckEndsTheQueue() throws {
         let box = try Sandbox()
         try box.add("Basic", ["Q", "A"])

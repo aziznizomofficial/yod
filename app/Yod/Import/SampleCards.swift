@@ -36,6 +36,7 @@ struct SampleCards: View {
             .font(.subheadline)
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
+            .padding([.horizontal, .bottom], 10) // room for the buttons' shadows
         }
         .task {
             guard page == nil else { return }

@@ -60,8 +60,17 @@ final class AppModel {
         files = Self.realFiles
         #endif
         backups = Backups(engine: engine)
-        sync = SyncModel(engine: engine, backups: backups)
+        sync = SyncModel(engine: engine, files: files, backups: backups)
         sync.onChange = { [weak self] in await self?.refresh() }
+        sync.isStudying = { [weak self] in self?.study != nil }
+        sync.onQuestion = { [weak self] in self?.ask($0) }
+    }
+
+    private func ask(_ question: SyncModel.Question) {
+        let actions = question.answers(cards: cards).map { [sync] answer in
+            (title: answer.title, action: { () -> Void in Task { await sync.answer(upload: answer.upload) } })
+        }
+        UIAlertController(question.title, question.message, cancel: "Decide later", actions: actions).showWhenPossible()
     }
 
     private static var realFiles: CollectionFiles {
@@ -77,10 +86,8 @@ final class AppModel {
         let task = Task {
             do {
                 let files = files
-                try await engine.perform { engine in
-                    try engine.open(files)
-                    _ = try Transfer.adoptIfEmpty(engine, files)
-                }
+                try await engine.perform { try $0.open(files) }
+                await adoptTransfer()
                 #if DEBUG
                 if Demo.isOn { try await engine.perform { try Demo.fill($0) } }
                 #endif
@@ -88,6 +95,7 @@ final class AppModel {
                 phase = .ready
                 #if DEBUG
                 if Demo.isOn, CommandLine.arguments.contains("-import") { importing = ImportRequest(url: Demo.package) }
+                if let place = Demo.place { handle(place) }
                 #endif
                 await collectSharedNotes()
             } catch {
@@ -96,6 +104,17 @@ final class AppModel {
         }
         openTask = task
         await task.value
+    }
+
+    /// Files > On My iPhone > Yod > Transfer.
+    private let transfer = Transfer(folder: URL.documentsDirectory.appending(path: "Transfer", directoryHint: .isDirectory))
+
+    /// Use a collection that was copied onto this phone, as long as there is none yet. True when there was one.
+    @discardableResult private func adoptTransfer() async -> Bool {
+        do { return try await engine.perform { [transfer, files] in try transfer.adoptIfEmpty($0, files) } } catch {
+            show(error)
+            return false
+        }
     }
 
     func retryOpen() async {
@@ -133,6 +152,7 @@ final class AppModel {
     }
 
     var allDecks: [DeckNode] { decks.flatMap(\.all) }
+    var cards: Int { decks.reduce(0) { $0 + $1.cards } }
     var due: Counts {
         decks.reduce(into: Counts()) {
             $0.new += $1.counts.new
@@ -182,7 +202,7 @@ final class AppModel {
         do {
             let undone = try await engine.perform { try $0.undoChange() }
             await refresh()
-            toast = undone.map { Toast(text: "Undid \($0.lowercasedFirst)", symbol: "arrow.uturn.backward.circle.fill") }
+            toast = undone.map { Toast(text: "Undone: \($0.lowercased())", symbol: "arrow.uturn.backward.circle.fill") }
                 ?? Toast(text: "There is nothing to undo", symbol: "arrow.uturn.backward.circle")
         } catch {
             show(error)
@@ -191,6 +211,7 @@ final class AppModel {
 
     func show(_ error: Error) {
         if (error as? EngineError)?.isInterrupted == true || error is CancellationError { return }
+        if (error as? EngineError)?.isCollectionClosed == true { return phase = .failed("It was closed for a moment and did not open again.") }
         toast = Toast(text: error.localizedDescription, symbol: "exclamationmark.triangle.fill", isError: true)
     }
 
@@ -204,6 +225,7 @@ final class AppModel {
 
     func startStudying(_ deck: Int64) async {
         await sync.yieldToStudy()
+        guard self.deck(deck) != nil else { return toast = Toast(text: "This deck is no longer here", symbol: "questionmark.folder", isError: true) }
         UserDefaults.standard.set(deck, forKey: "lastDeck")
         study = StudyRequest(deck: deck)
     }
@@ -216,24 +238,28 @@ final class AppModel {
 
     // MARK: Leaving and returning
 
+    @ObservationIgnored private var isInFront = false
+
     func becameActive() async {
+        isInFront = true
         await open()
         guard phase == .ready, study == nil else { return }
-        do {
-            let files = files
-            if Transfer.isReady, try await engine.perform({ try Transfer.adoptIfEmpty($0, files) }) { settings.welcomed = false } // shows what arrived
-        } catch { show(error) }
+        if transfer.isReady, await adoptTransfer() { settings.welcomed = false } // shows what arrived
         await refresh()
         await collectSharedNotes()
         if settings.autoSync { await sync.sync(quiet: true, media: settings.syncMedia) }
     }
 
     func enteredBackground() async {
+        isInFront = false
         guard phase == .ready else { return }
         await publish()
         await Reminders.schedule(from: snapshot, settings: settings)
-        if settings.autoSync { await sync.sync(quiet: true, media: false) }
         Refresher.schedule()
+        guard settings.autoSync else { return }
+        // Someone who only reads a message in the middle of a session comes back at once, and wants to keep Undo.
+        if study != nil { try? await Task.sleep(for: .seconds(10)) }
+        if !isInFront { await sync.sync(quiet: true, media: false, duringSession: true) }
     }
 
     /// Widgets, badge and reminders hear about changes a moment later and only once, so they never hold up a screen.
@@ -268,7 +294,7 @@ final class AppModel {
                 let id = Int64(url.lastPathComponent)
                 Task {
                     await open()
-                    if let deck = id ?? suggestedDeck?.id { await startStudying(deck) }
+                    if let deck = id.flatMap(deck)?.id ?? suggestedDeck?.id { await startStudying(deck) }
                 }
             case "add": adding = AddRequest()
             case "browse": tab = .browse

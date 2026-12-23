@@ -163,7 +163,7 @@ private struct EditorScreen: View {
         ToolbarItem(placement: .confirmationAction) {
             if model.isAdding {
                 Button("Add") { Task { if await model.add() { addedCount += 1; app.toast = Toast(text: "Note added", canUndo: true) } } }
-                    .bold()
+                    .buttonStyle(.glassProminent)
                     .disabled(!model.hasContent || model.isSaving || model.isOcclusion)
             } else {
                 Button("Save", systemImage: "checkmark", action: save).disabled(model.isSaving)

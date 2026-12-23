@@ -118,7 +118,7 @@ private struct AccountLabel: View {
         return switch app.sync.state {
         case .syncing(let text): text
         case .failed(let text): text
-        case .conflict: "Choose which copy to keep"
+        case .question: "Waiting for your answer"
         case .idle: app.sync.lastSync.map { "Synced \($0.formatted(.relative(presentation: .named)))" } ?? "Not synced yet"
         }
     }
@@ -162,7 +162,7 @@ private struct CardLookSettings: View {
                     page?.background ?? Color(.systemBackground)
                     if let page { CardWebView(page: page).allowsHitTesting(false) }
                 }
-                .frame(height: 240)
+                .frame(height: 320)
                 .listRowInsets(EdgeInsets())
                 .accessibilityHidden(true)
             }
@@ -215,7 +215,7 @@ private struct SchedulingSettings: View {
         Form {
             Section {
                 Picker("The next day starts at", selection: $anki.scheduling.rollover) { ForEach(UInt32(0)..<24, id: \.self) { Text(String(format: "%02d:00", $0)).tag($0) } }
-                NumberRow("Show learning cards early, minutes", value: Binding(get: { anki.scheduling.learnAheadSecs / 60 }, set: { anki.scheduling.learnAheadSecs = $0 * 60 }), in: 0...999)
+                NumberRow("Show learning cards early", value: Binding(get: { anki.scheduling.learnAheadSecs / 60 }, set: { anki.scheduling.learnAheadSecs = $0 * 60 }), in: 0...999, unit: "minutes")
             } footer: { Text("When nothing else is left, a card you are learning comes back this much before its time.") }
             Section {
                 Picker("New cards", selection: $anki.scheduling.newReviewMix) {
@@ -286,7 +286,7 @@ private struct AboutView: View {
 
     private func credit(_ name: String, _ text: String, _ url: String) -> some View {
         Link(destination: URL(string: url)!) {
-            VStack(alignment: .leading, spacing: 2) { Text(name).foregroundStyle(.primary); Text(text).font(.footnote).foregroundStyle(.secondary) }
+            VStack(alignment: .leading, spacing: 2) { Text(name).foregroundStyle(Color.primary); Text(text).font(.footnote).foregroundStyle(Color.secondary) }
         }
     }
 }

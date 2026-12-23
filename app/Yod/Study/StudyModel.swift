@@ -72,18 +72,26 @@ final class StudyModel {
     private(set) var undoTitle: String?
     private(set) var isAutoAdvancing = false
     private(set) var note: String?
-    /// Seconds spent on this card, stopped while the app is in the background.
-    private(set) var stopwatch = Stopwatch()
+    /// Time spent on this card. It stands still while the app is in the background.
+    @ObservationIgnored private var stopwatch = Stopwatch()
+    /// What the clock showed when the answer appeared, if it is meant to stop there.
+    private var stoppedClock: Double?
+    var clock: Double { min(stoppedClock ?? stopwatch.seconds, Double(item?.options.maxAnswerSeconds ?? 60)) }
 
     @ObservationIgnored private var isBusy = false
+    @ObservationIgnored private var isPaused = false
     @ObservationIgnored private var typed: String?
+    @ObservationIgnored private var customizing: Task<Void, Never>?
+    @ObservationIgnored private var customizingFailed = false
+    /// Waits on the finished screen for the next card that is still being learned.
+    @ObservationIgnored private var comeback: Task<Void, Never>?
     @ObservationIgnored private var autoTimer: Task<Void, Never>?
     @ObservationIgnored private var noteTimer: Task<Void, Never>?
 
     init(app: AppModel, deck: Int64) {
         self.app = app
         self.deck = deck
-        page = CardPage(engine: app.engine, media: app.files.media)
+        page = CardPage.next(engine: app.engine, media: app.files.media)
         audio = AudioPlayer(media: app.files.media, settings: app.settings)
         page.onTap = { [weak self] in self?.tapped($0) }
         page.onSubmitTyped = { [weak self] in self?.reveal() }
@@ -108,8 +116,9 @@ final class StudyModel {
         app.session = self
         let deck = deck
         do {
-            try await app.engine.perform { try $0.select(deck: deck) }
+            try await app.engine.perform { try $0.beginSession(in: deck) }
             try await loadNext()
+            await Voices.shared.load()
         } catch {
             app.show(error)
             phase = .finished
@@ -138,6 +147,7 @@ final class StudyModel {
     private func loadNext() async throws { present(try await app.engine.perform(Self.next)) }
 
     private func present(_ next: Next, keepSide: Bool = false) {
+        comeback?.cancel()
         undoTitle = next.undo
         guard let item = next.item else {
             self.item = nil
@@ -149,10 +159,17 @@ final class StudyModel {
                             moreReviews: info.reviewRemaining, moreNew: info.newRemaining, isFiltered: info.isFilteredDeck)
             phase = .finished
             Task { await app.finishedStudying() }
+            if info.learnRemaining > 0 {
+                comeback = Task {
+                    try? await Task.sleep(for: .seconds(info.secsUntilNextLearn + 1))
+                    if !Task.isCancelled { await rejoin() }
+                }
+            }
             return
         }
         let stays = keepSide && side == .answer && item.id == self.item?.id
         self.item = item
+        customize(item)
         phase = .studying
         if stays {
             Task { await showAnswer(item) }
@@ -161,8 +178,26 @@ final class StudyModel {
             typed = nil
             audio.forgetRecording()
             page.showQuestion(item.card)
-            stopwatch = Stopwatch(running: true)
+            stopwatch = Stopwatch(running: !isPaused)
+            stoppedClock = nil
             playSounds()
+        }
+    }
+
+    /// Run the scheduling script from Anki's deck options, if there is one, while the person looks at the card.
+    private func customize(_ item: StudyItem) {
+        customizing = nil
+        guard !item.customScheduling.isEmpty else { return }
+        customizing = Task {
+            do {
+                let states = try item.statesWithContext()
+                guard let reply = try await page.runScheduling(item.customScheduling, statesWithContext: states) else { return }
+                let new = try await app.engine.perform { try $0.item(item, customizedBy: reply) }
+                if self.item?.id == item.id { self.item = new }
+            } catch where !customizingFailed {
+                customizingFailed = true
+                say("The custom scheduling script failed. This card is scheduled as usual.")
+            } catch {}
         }
     }
 
@@ -170,6 +205,7 @@ final class StudyModel {
     /// may have begun. If the same card is still next, nothing on the screen moves.
     func rejoin() async {
         guard phase != .loading, !isBusy else { return }
+        await app.sync.yieldToStudy()
         let deck = deck
         let next = try? await app.engine.perform { engine in
             try engine.select(deck: deck)
@@ -178,12 +214,14 @@ final class StudyModel {
         guard let next, !isBusy else { return }
         if let new = next.item, new.id == item?.id {
             item = new
+            customize(new)
             undoTitle = next.undo
         } else if next.item != nil || item != nil { present(next) }
     }
 
     /// Read the queue again after something outside an answer changed it.
     func reload(keepSide: Bool = false) async {
+        while isBusy { try? await Task.sleep(for: .milliseconds(20)) }
         do { present(try await app.engine.perform(Self.next), keepSide: keepSide) } catch { app.show(error) }
     }
 
@@ -207,7 +245,7 @@ final class StudyModel {
         Task {
             if item.card.typed != nil { typed = await page.typedAnswer() }
             side = .answer
-            if item.options.stopTimerOnAnswer { stopwatch.pause() }
+            if item.options.stopTimerOnAnswer { stoppedClock = stopwatch.seconds }
             await showAnswer(item)
             playSounds()
             isBusy = false
@@ -220,10 +258,12 @@ final class StudyModel {
         autoTimer?.cancel()
         audio.stop()
         let seconds = min(stopwatch.seconds, Double(item.options.maxAnswerSeconds))
-        let answer = item.queued.answer(rating, milliseconds: UInt32(seconds * 1000))
+        let now = Date.now
         Task {
             defer { isBusy = false }
             do {
+                await customizing?.value
+                let answer = (self.item ?? item).queued.answer(rating, milliseconds: UInt32(seconds * 1000), at: now)
                 let next = try await app.engine.perform { engine in
                     try engine.answerCard(answer)
                     return try Self.next(engine)
@@ -235,6 +275,7 @@ final class StudyModel {
                 present(next)
             } catch {
                 app.show(error)
+                isBusy = false
                 await reload()
             }
         }
@@ -251,7 +292,7 @@ final class StudyModel {
                     (try engine.undo().operation, try Self.next(engine))
                 }
                 if session.answered > 0 { session.answered -= 1; session.passed = min(session.passed, session.answered) }
-                say("Undid \(title.lowercasedFirst)")
+                say("Undone: \(title.lowercased())")
                 present(next)
             } catch {
                 app.show(error)
@@ -383,7 +424,7 @@ final class StudyModel {
 
     private func scheduleAutoAdvance() {
         autoTimer?.cancel()
-        guard isAutoAdvancing, phase == .studying, let options = item?.options else { return }
+        guard isAutoAdvancing, !isPaused, phase == .studying, let options = item?.options else { return }
         let seconds = side == .question ? options.secondsToShowQuestion : options.secondsToShowAnswer
         guard seconds > 0 else { return }
         let side = side, id = item?.id
@@ -406,11 +447,23 @@ final class StudyModel {
 
     // MARK: Leaving
 
-    func pause() { stopwatch.pause() }
-    func resume() { if side == .question || item?.options.stopTimerOnAnswer == false { stopwatch.resume() } }
+    /// Nothing moves on while nobody is looking.
+    func pause() {
+        isPaused = true
+        stopwatch.pause()
+        autoTimer?.cancel()
+    }
+
+    func resume() {
+        isPaused = false
+        guard phase == .studying else { return }
+        stopwatch.resume()
+        if !audio.isPlaying { scheduleAutoAdvance() }
+    }
 
     func close() {
         if app.session === self { app.session = nil }
+        comeback?.cancel()
         autoTimer?.cancel()
         audio.end()
     }
@@ -425,15 +478,16 @@ final class StudyModel {
     }
 }
 
-struct Stopwatch: Equatable {
-    private var started: Date?
-    private var banked = 0.0
+struct Stopwatch {
+    // Not the time of day, which jumps when the phone corrects it.
+    private var started: ContinuousClock.Instant?
+    private var banked = Duration.zero
 
     init(running: Bool = false) { started = running ? .now : nil }
 
-    var seconds: Double { banked + (started.map { Date.now.timeIntervalSince($0) } ?? 0) }
+    var seconds: Double { (banked + (started.map { .now - $0 } ?? .zero)) / .seconds(1) }
     mutating func pause() {
-        banked = seconds
+        if let started { banked += .now - started }
         started = nil
     }
     mutating func resume() { if started == nil { started = .now } }

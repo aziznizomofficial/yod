@@ -12,13 +12,13 @@ struct BackupsView: View {
             Section {
                 Button { Task { await backUp() } } label: { HStack { Text("Back up now"); Spacer(); if isWorking { ProgressView() } } }.disabled(isWorking)
             } footer: { Text("Yod also makes one by itself after studying and before anything is replaced. They are in Files, On My iPhone, Yod, Backups. Pictures and sound are not in them.") }
-            Section(items.isEmpty ? "" : "\(items.count) backups") {
+            Section(items.isEmpty ? "" : items.count == 1 ? "1 backup" : "\(items.count) backups") {
                 ForEach(items) { item in
                     Button { restoring = item } label: {
                         HStack {
                             VStack(alignment: .leading) {
-                                Text(item.date.formatted(date: .complete, time: .shortened)).foregroundStyle(.primary)
-                                Text(item.size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(.secondary)
+                                Text(item.date.formatted(date: .complete, time: .shortened)).foregroundStyle(Color.primary)
+                                Text(item.size.formatted(.byteCount(style: .file))).font(.footnote).foregroundStyle(Color.secondary)
                             }
                             Spacer()
                             Image(systemName: "clock.arrow.circlepath")

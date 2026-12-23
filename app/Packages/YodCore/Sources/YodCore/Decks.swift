@@ -17,36 +17,54 @@ extension Engine {
     // MARK: Choosing a deck
 
     /// Make `deck` the one being studied. Anki records this as a step to undo, but people do not think of it as a
-    /// change, so `undoLabel` and `undoChange` look past it. Undoing it in the middle of a session would show
-    /// cards of another deck.
+    /// change, and undoing it in the middle of a session would show cards of another deck. So the step is taken back
+    /// at once, after which the engine builds its queue anew, and the choice is stored without one.
     public func select(deck: Int64) throws {
         guard try getCurrentDeck().id != deck else { return }
-        try setCurrentDeck(.init(deck))
-        let label = try getUndoStatus().undo
-        selectLabel.withLock { $0 = label }
+        try getDeck(.init(deck)) // throws when the deck is gone
+        // The engine adds no step when the same deck was already stored.
+        guard try setCurrentDeck(.init(deck)).config else { return }
+        try undo()
+        var choice = Anki_Config_SetConfigJsonRequest()
+        choice.key = "curDeck"
+        choice.valueJson = Data("\(deck)".utf8)
+        try setConfigJson(choice)
     }
 
-    /// What Undo would take back, or nil when there is nothing.
+    /// Do something in another deck, then go back to the one being studied.
+    private func visit<T>(_ deck: Int64, _ work: () throws -> T) throws -> T {
+        let current = try getCurrentDeck().id
+        try select(deck: deck)
+        defer { try? select(deck: current) }
+        return try work()
+    }
+
+    /// The name of an empty step that marks where a study session began.
+    private static let sessionStart = "Yod session"
+
+    /// Study `deck`. Undo in the session reaches back to this point, not to what was done before it.
+    public func beginSession(in deck: Int64) throws {
+        try select(deck: deck)
+        if try getUndoStatus().undo != Self.sessionStart { try addCustomUndoEntry(.init(Self.sessionStart)) }
+    }
+
+    /// What Undo would take back, or nil when there is nothing, or nothing in this session.
     public func undoLabel() throws -> String? {
         let label = try getUndoStatus().undo
-        return label.isEmpty || label == selectLabel.withLock({ $0 }) ? nil : label
+        return label.isEmpty || label == Self.sessionStart ? nil : label
     }
 
-    /// Undo the last change and say what it was. Nil when there is nothing to undo.
+    /// Undo the last change, whenever it was, and say what it was. Nil when there is nothing to undo.
     public func undoChange() throws -> String? {
-        while let select = selectLabel.withLock({ $0 }), try getUndoStatus().undo == select { try undo() }
-        guard try undoLabel() != nil else { return nil }
-        return try undo().operation
+        while try getUndoStatus().undo == Self.sessionStart { try undo() }
+        return try undoLabel() == nil ? nil : undo().operation
     }
 
     // MARK: Cards outside a study session
 
-    /// The next card of any deck. The deck being studied, the undo history and the queue stay as they are.
+    /// The next card of any deck. The deck being studied and the undo history stay as they are.
     public func nextCard(in deck: Int64) throws -> TextCard? {
-        let isElsewhere = try getCurrentDeck().id != deck
-        if isElsewhere { try select(deck: deck) }
-        defer { if isElsewhere { _ = try? undo() } }
-        guard let item = try nextStudyItem() else { return nil }
+        guard let item = try visit(deck, nextStudyItem) else { return nil }
         let picture = item.card.question.firstMatch(of: #/<img[^>]*?\ssrc=["']?([^"'\s>]+)/#).map { String($0.1) }
         return TextCard(id: item.id, deck: deck, deckName: item.deckName, front: item.card.questionText, back: item.card.answerText,
                         intervals: item.intervals, counts: item.counts, picture: picture?.removingPercentEncoding)
@@ -55,14 +73,13 @@ extension Engine {
     /// Answer a card from outside a study session. Returns false when it is no longer the next card of its deck, for
     /// example because it was answered in the app a moment ago.
     public func answer(card id: Int64, in deck: Int64, _ rating: Anki_Scheduler_CardAnswer.Rating, milliseconds: UInt32) throws -> Bool {
-        let current = try getCurrentDeck().id
-        try select(deck: deck)
-        defer { try? select(deck: current) }
-        var request = Anki_Scheduler_GetQueuedCardsRequest()
-        request.fetchLimit = 1
-        guard let next = try getQueuedCards(request).cards.first, next.card.id == id else { return false }
-        try answerCard(next.answer(rating, milliseconds: milliseconds))
-        return true
+        try visit(deck) {
+            var request = Anki_Scheduler_GetQueuedCardsRequest()
+            request.fetchLimit = 1
+            guard let next = try getQueuedCards(request).cards.first, next.card.id == id else { return false }
+            try answerCard(next.answer(rating, milliseconds: milliseconds))
+            return true
+        }
     }
 
     /// Add a note with these fields. Extra fields stay empty.

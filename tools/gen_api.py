@@ -17,13 +17,10 @@ def camel(name: str) -> str:
 
 
 SKIP_MODULES = ("ankidroid", "ankihub", "github", "frontend")
-# What Anki's own web pages (image occlusion, text import, change note type) may call, by their names there.
+# What Anki's image occlusion page may call, by the names it uses. It shows text from other people's notes, so nothing more.
 PAGE_METHODS = {
-    "latest_progress", "get_custom_colours", "get_deck_names", "i18n_resources", "get_csv_metadata", "import_csv",
-    "get_field_names", "get_note", "note_fields_check", "get_notetype", "get_notetype_names",
-    "get_change_notetype_info", "change_notetype", "complete_tag", "get_image_for_occlusion", "add_image_occlusion_note",
-    "get_image_occlusion_note", "update_image_occlusion_note", "get_image_occlusion_fields", "set_wants_abort",
-    "encode_iri_paths", "decode_iri_paths", "html_to_text_line", "get_config_bool", "defaults_for_adding",
+    "i18n_resources", "get_custom_colours", "complete_tag", "get_image_for_occlusion", "get_image_occlusion_note",
+    "add_image_occlusion_note", "update_image_occlusion_note",
 }
 pages = []
 out = [

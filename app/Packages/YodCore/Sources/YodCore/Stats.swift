@@ -28,6 +28,8 @@ public struct StatsReport: Sendable, Equatable {
     /// One column of a histogram.
     public struct Bin: Sendable, Equatable, Identifiable {
         public var label: String
+        /// For under a narrow bar.
+        public var short: String
         public var count: Int
         public var id: String { label }
     }
@@ -58,7 +60,7 @@ public struct StatsReport: Sendable, Equatable {
     public var days: [Int: Int] = [:]
     /// Learning, young, mature.
     public var reviews: [Bucket] = []
-    public var minutes: [Bucket] = []
+    public var seconds: [Bucket] = []
     public var forecast: [Bucket] = []
     public var overdue = 0
     public var dailyLoad = 0
@@ -86,7 +88,7 @@ extension StatsReport {
 
         let counts = graphs.reviews.count.reduce(into: [Int: [Int]]()) { $0[Int($1.key)] = Self.split($1.value) }
         reviews = Self.past(counts, period, width: 3)
-        minutes = Self.past(graphs.reviews.time.reduce(into: [:]) { $0[Int($1.key)] = [Int(($1.value.total + 30_000) / 60_000)] }, period, width: 1)
+        seconds = Self.past(graphs.reviews.time.reduce(into: [:]) { $0[Int($1.key)] = [Int(($1.value.total + 500) / 1000)] }, period, width: 1)
         added = Self.past(graphs.added.added.reduce(into: [:]) { $0[Int($1.key)] = [Int($1.value)] }, period, width: 1)
 
         let due = graphs.futureDue.futureDue.reduce(into: [Int: Int]()) { $0[Int($1.key)] = Int($1.value) }
@@ -165,12 +167,13 @@ extension StatsReport {
 
     /// Interval lengths grow without end, so the columns get wider: days, weeks, months, years.
     static func lengths(_ days: [UInt32: UInt32]) -> [Bin] {
-        let edges: [(String, ClosedRange<UInt32>)] = [
-            ("1 d", 0...1), ("2–3 d", 2...3), ("4–7 d", 4...7), ("1–2 w", 8...14), ("2–4 w", 15...30), ("1–2 m", 31...60),
-            ("2–4 m", 61...120), ("4–8 m", 121...240), ("8–12 m", 241...365), ("1–2 y", 366...730), ("2 y+", 731...UInt32.max),
+        let edges: [(String, String, ClosedRange<UInt32>)] = [
+            ("1 day", "1d", 0...1), ("2–3 days", "3d", 2...3), ("4–7 days", "1w", 4...7), ("1–2 weeks", "2w", 8...14), ("2–4 weeks", "1m", 15...30),
+            ("1–2 months", "2m", 31...60), ("2–4 months", "4m", 61...120), ("4–8 months", "8m", 121...240), ("8–12 months", "1y", 241...365),
+            ("1–2 years", "2y", 366...730), ("Over 2 years", "2y+", 731...UInt32.max),
         ]
         guard !days.isEmpty else { return [] }
-        return edges.map { label, range in Bin(label: label, count: days.reduce(0) { range.contains($1.key) ? $0 + Int($1.value) : $0 }) }
+        return edges.map { label, short, range in Bin(label: label, short: short, count: days.reduce(0) { range.contains($1.key) ? $0 + Int($1.value) : $0 }) }
     }
 
     static func percentBins(_ values: [UInt32: UInt32], step: Int) -> [Bin] {
@@ -180,7 +183,7 @@ extension StatsReport {
         var counts: [Int: Int] = [:]
         for (value, count) in values { counts[bin(value), default: 0] += Int(count) }
         let range = step == 10 ? 0...9 : bin(low)...bin(high)
-        return range.map { Bin(label: "\($0 * step)", count: counts[$0, default: 0]) }
+        return range.map { Bin(label: step == 10 ? "\($0 * 10)–\($0 * 10 + 10)" : "\($0 * step)", short: "\($0 * step)", count: counts[$0, default: 0]) }
     }
 }
 

@@ -1076,30 +1076,12 @@ extension Engine {
     }
 
     static let pageMethods: [String: (service: UInt32, method: UInt32)] = [
-        "latestProgress": (3, 4),
-        "setWantsAbort": (3, 5),
         "getCustomColours": (3, 15),
-        "getDeckNames": (7, 13),
-        "getConfigBool": (9, 5),
-        "getNotetype": (23, 6),
-        "getNotetypeNames": (23, 8),
-        "getChangeNotetypeInfo": (23, 14),
-        "changeNotetype": (23, 15),
-        "getFieldNames": (23, 16),
-        "defaultsForAdding": (25, 3),
-        "getNote": (25, 6),
-        "noteFieldsCheck": (25, 11),
-        "encodeIriPaths": (27, 11),
-        "decodeIriPaths": (27, 12),
-        "htmlToTextLine": (27, 14),
         "i18nResources": (35, 2),
         "getImageForOcclusion": (37, 0),
         "getImageOcclusionNote": (37, 1),
-        "getImageOcclusionFields": (37, 2),
         "addImageOcclusionNote": (37, 4),
         "updateImageOcclusionNote": (37, 5),
-        "getCsvMetadata": (39, 5),
-        "importCsv": (39, 6),
         "completeTag": (45, 10),
     ]
 }

@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import Testing
 @testable import YodCore
 
@@ -6,19 +7,20 @@ import Testing
 final class Sandbox {
     let engine: Engine
     let files: CollectionFiles
+    let home: URL
 
     init(copying source: URL? = nil) throws {
-        files = CollectionFiles(folder: FileManager.default.temporaryDirectory.appending(path: "yod-\(UUID().uuidString)"))
-        if let source {
-            try FileManager.default.copyItem(at: source, to: files.folder)
-        }
+        home = FileManager.default.temporaryDirectory.appending(path: "yod-\(UUID().uuidString)", directoryHint: .isDirectory)
+        files = CollectionFiles(folder: home.appending(path: "Collection", directoryHint: .isDirectory))
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        if let source { try FileManager.default.copyItem(at: source, to: files.folder) }
         engine = try Engine()
         try engine.open(files)
     }
 
     deinit {
         try? engine.close()
-        try? FileManager.default.removeItem(at: files.folder)
+        try? FileManager.default.removeItem(at: home)
     }
 
     func notetype(_ name: String) throws -> Anki_Notetypes_Notetype {
@@ -44,6 +46,14 @@ final class Sandbox {
 
     func answer(_ item: Anki_Scheduler_QueuedCards.QueuedCard, _ rating: Anki_Scheduler_CardAnswer.Rating) throws {
         try engine.answerCard(item.answer(rating, milliseconds: 1500))
+    }
+
+    /// Change the closed collection behind the engine's back, the way other programs may have left it.
+    func sql(_ statement: String) throws {
+        var database: OpaquePointer?
+        defer { sqlite3_close(database) }
+        try #require(sqlite3_open(files.collection.path(percentEncoded: false), &database) == SQLITE_OK)
+        try #require(sqlite3_exec(database, statement, nil, nil, nil) == SQLITE_OK)
     }
 }
 

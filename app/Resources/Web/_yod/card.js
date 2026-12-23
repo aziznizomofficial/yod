@@ -43,6 +43,24 @@
         yod("shown", { side, serial, background: parse(color) });
     }
 
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const place = () => (scrollY > 0 ? null : document.getElementById("qa").getBoundingClientRect().top);
+
+    /** A centred card makes room for its answer. Let the question glide there, and the answer fade in below it. */
+    function glide(before) {
+        const now = place();
+        if (calm.matches || before === null || now === null) return;
+        const qa = document.getElementById("qa");
+        const line = document.getElementById("answer");
+        if (Math.abs(before - now) > 1) {
+            qa.animate([{ transform: `translateY(${before - now}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" });
+        }
+        for (let el = line; el; el = el.nextElementSibling) {
+            const end = getComputedStyle(el).opacity;
+            el.animate([{ opacity: 0 }, { opacity: end }], { duration: 220, easing: "ease-out" });
+        }
+    }
+
     function theme(night) {
         for (const name of ["nightMode", "night_mode", "night-mode"]) root.classList.toggle(name, night);
         root.dataset.bsTheme = night ? "dark" : "light";
@@ -63,8 +81,12 @@
             _queueAction(() => shown("question", serial, true));
         },
         answer(html, bodyClass, serial) {
+            const before = place();
             _showAnswer(html, bodyClass);
-            _queueAction(() => shown("answer", serial, false));
+            _queueAction(() => {
+                glide(before);
+                shown("answer", serial, false);
+            });
         },
         typed: () => getTypedAnswer(),
         blur: () => document.activeElement?.blur(),

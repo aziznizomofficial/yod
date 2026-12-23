@@ -6,7 +6,7 @@ set -e
 cd "${0:A:h}/.."
 gen=app/Packages/YodCore/Sources/YodCore/Generated
 plugin=${PROTOC_GEN_SWIFT:-$(command -v protoc-gen-swift)}
-protos=(${(f)"$(ls vendor/anki/proto/anki/*.proto | grep -v -E '/(ankidroid|ankihub|frontend|github)\.proto')"})
+protos=(${(f)"$(ls vendor/anki/proto/anki/*.proto | grep -v -E '/(ankidroid|ankihub|github)\.proto')"})
 rm -f $gen/*.swift(N)
 protoc --plugin=protoc-gen-swift=$plugin --swift_opt=Visibility=Public --swift_opt=FileNaming=DropPath \
   --swift_out=$gen -I vendor/anki/proto $protos

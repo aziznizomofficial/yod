@@ -33,7 +33,7 @@ struct NotePreview: View {
                     }
                 }
                 ToolbarItem(placement: .bottomBar) {
-                    Picker("Side", selection: $showsAnswer) { Text("Front").tag(false); Text("Back").tag(true) }.pickerStyle(.segmented).frame(maxWidth: 260)
+                    Picker("Side", selection: $showsAnswer) { Text("Front").tag(false); Text("Back").tag(true) }.pickerStyle(.segmented).frame(width: 220)
                 }
             }
         }

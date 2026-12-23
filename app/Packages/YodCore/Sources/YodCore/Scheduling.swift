@@ -1,4 +1,5 @@
 import Foundation
+import SwiftProtobuf
 
 extension Anki_Scheduler_QueuedCards.QueuedCard {
     public func state(for rating: Anki_Scheduler_CardAnswer.Rating) -> Anki_Scheduler_SchedulingState {
@@ -15,9 +16,7 @@ extension Anki_Scheduler_QueuedCards.QueuedCard {
         var answer = Anki_Scheduler_CardAnswer()
         answer.cardID = card.id
         answer.currentState = states.current
-        answer.currentState.customData = card.customData
         answer.newState = state(for: rating)
-        answer.newState.customData = card.customData
         answer.rating = rating
         answer.answeredAtMillis = Int64(date.timeIntervalSince1970 * 1000)
         answer.millisecondsTaken = milliseconds
@@ -34,6 +33,32 @@ extension Anki_Scheduler_SchedulingState {
         case .relearning(let relearning): relearning.review.leeched
         default: false
         }
+    }
+}
+
+// MARK: - Custom scheduling
+
+/// Anki's `reviewer.js` runs the script. It asks for the answers with their context and hands them back changed.
+extension Engine {
+    func customScheduling() -> String {
+        (try? getConfigJson(.init("cardStateCustomizer"))).flatMap { try? JSONDecoder().decode(String.self, from: $0.json) } ?? ""
+    }
+
+    /// The card with its answers as the script left them.
+    public func item(_ item: StudyItem, customizedBy reply: Data) throws -> StudyItem {
+        var item = item
+        item.queued.states = try Anki_Frontend_SetSchedulingStatesRequest(serializedBytes: reply).states
+        item.intervals = try describeNextStates(item.queued.states).vals.map(\.strippingIsolates)
+        return item
+    }
+}
+
+extension StudyItem {
+    public func statesWithContext() throws -> Data {
+        var message = Anki_Frontend_SchedulingStatesWithContext()
+        message.states = queued.states
+        message.context = queued.context
+        return try message.serializedData()
     }
 }
 

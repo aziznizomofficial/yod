@@ -86,13 +86,19 @@ struct StudyWidgetView: View {
                     .font(.system(size: size(card.front) * (entry.isOpen ? 0.72 : 1), weight: .semibold))
                     .foregroundStyle(entry.isOpen ? .secondary : .primary)
             } else if card.picture == nil { Text("This card has no text. Tap to study it in Yod.").font(.subheadline).foregroundStyle(.secondary) }
-            if entry.isOpen { Text(card.back).font(.system(size: size(card.back), weight: .semibold)).transition(.push(from: .bottom)) }
+            if entry.isOpen { back(card.back.split(separator: "\n", maxSplits: 1).map(String.init)).transition(.push(from: .bottom)) }
         }
         .multilineTextAlignment(.center)
         .minimumScaleFactor(0.45)
         .id(card.id)
         .transition(.push(from: .trailing))
         .invalidatableContent()
+    }
+
+    /// The first line is the answer itself. Examples and remarks below it take less room.
+    @ViewBuilder private func back(_ lines: [String]) -> some View {
+        if let answer = lines.first { Text(answer).font(.system(size: size(answer), weight: .semibold)) }
+        if lines.count > 1 { Text(lines[1]).font(isLarge ? .body : .footnote).foregroundStyle(.secondary).lineLimit(isLarge ? 6 : 2) }
     }
 
     /// Single words are large, sentences are smaller.

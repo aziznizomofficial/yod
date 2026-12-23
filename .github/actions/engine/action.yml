@@ -1,0 +1,28 @@
+name: Anki's engine
+description: It takes some minutes to compile and rarely changes, so it is built once and kept.
+inputs:
+  for: { description: "mac, sim or ios", required: true }
+runs:
+  using: composite
+  steps:
+    - id: anki
+      shell: bash
+      run: echo "version=$(git rev-parse HEAD:vendor/anki)" >> $GITHUB_OUTPUT
+    - id: kept
+      uses: actions/cache/restore@v4
+      with:
+        path: app/Packages/YodCore/YodEngine.xcframework
+        key: engine-${{ inputs.for }}-${{ steps.anki.outputs.version }}-${{ hashFiles('engine/**', 'tools/build-engine.sh') }}
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        git submodule update --init --recursive --depth 1
+        brew install protobuf
+        (cd engine && rustup toolchain install)
+        tools/build-engine.sh ${{ inputs.for }}
+    # Kept right away, also when a test fails later on.
+    - if: steps.kept.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: app/Packages/YodCore/YodEngine.xcframework
+        key: ${{ steps.kept.outputs.cache-primary-key }}

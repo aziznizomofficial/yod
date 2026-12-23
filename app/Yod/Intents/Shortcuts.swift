@@ -47,7 +47,7 @@ struct SyncIntent: AppIntent {
         await app.sync.sync(media: app.settings.syncMedia)
         switch app.sync.state {
         case .failed(let problem): return .result(dialog: "\(problem)")
-        case .conflict: return .result(dialog: "Open Yod to choose which copy to keep.")
+        case .question: return .result(dialog: "Yod has a question about this sync. Open it to answer.")
         default: return .result(dialog: "Everything is in step.")
         }
     }

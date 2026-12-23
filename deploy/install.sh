@@ -66,9 +66,7 @@ if [[ -f $YOD_COLLECTION/collection.anki2 ]]; then
   mkdir $work/cards
   # SQLite makes one complete file, also from a collection that Anki has open right now.
   sqlite3 "$YOD_COLLECTION/collection.anki2" ".backup '$work/cards/collection.anki2'"
-  for item in collection.media collection.media.db2; do
-    [[ -e $YOD_COLLECTION/$item ]] && cp -Rc "$YOD_COLLECTION/$item" $work/cards/
-  done
+  [[ -d $YOD_COLLECTION/collection.media ]] && cp -Rc "$YOD_COLLECTION/collection.media" $work/cards/
   phone copy to --domain-type appDataContainer --domain-identifier $id --source $work/cards --destination Documents/Transfer >/dev/null
   sleep 6 # the app takes only files that have stopped changing
   start

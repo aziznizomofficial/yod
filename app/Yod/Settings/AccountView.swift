@@ -67,7 +67,7 @@ struct AccountView: View {
         Task {
             defer { isSigningIn = false }
             do {
-                try await app.sync.signIn(username: name.trimmingCharacters(in: .whitespaces), password: password, server: usesServer ? address : nil)
+                try await app.sync.signIn(username: name.trimmingCharacters(in: .whitespaces), password: password, server: usesServer ? address : nil, media: app.settings.syncMedia)
                 password = ""
                 if isSheet { dismiss() }
             } catch { problem = error.localizedDescription }
@@ -85,9 +85,10 @@ struct AccountView: View {
             if app.sync.state != .idle || app.sync.mediaStatus != nil { SyncRow() }
         }
         Section {
-            if case .conflict = app.sync.state {
-                Button("Keep this phone's copy") { Task { await app.sync.resolve(upload: true) } }
-                Button("Keep AnkiWeb's copy") { Task { await app.sync.resolve(upload: false) } }
+            if case .question(let question) = app.sync.state {
+                ForEach(question.answers(cards: app.cards), id: \.title) { answer in
+                    Button(answer.title) { Task { await app.sync.answer(upload: answer.upload) } }
+                }
             } else {
                 Button("Sync now") { Task { await app.sync.sync(media: settings.syncMedia) } }.disabled(app.sync.isBusy)
             }
@@ -98,30 +99,33 @@ struct AccountView: View {
         } footer: { Text("When you open Yod, after studying, and when you leave.") }
         Section { Button("Sign out", role: .destructive) { confirmsSignOut = true } }
             .confirmationDialog("Sign out? Your cards stay on this phone.", isPresented: $confirmsSignOut, titleVisibility: .visible) {
-                Button("Sign out", role: .destructive) { app.sync.signOut() }
+                Button("Sign out", role: .destructive) { Task { await app.sync.signOut() } }
             }
     }
 }
 
-extension View {
-    /// Shown when both sides changed in ways Anki cannot merge. Nothing is replaced without an answer.
-    func conflictDialog(_ sync: SyncModel) -> some View { modifier(ConflictDialog(sync: sync)) }
-}
-
-private struct ConflictDialog: ViewModifier {
-    var sync: SyncModel
-    @Environment(AppModel.self) private var app
-    @State private var isShown = false
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: sync.state) { _, state in if case .conflict = state { isShown = true } else { isShown = false } }
-            .alert("Which copy do you want to keep?", isPresented: $isShown) {
-                Button("This phone (\(app.decks.reduce(0) { $0 + $1.cards }.formatted()) cards)") { Task { await sync.resolve(upload: true) } }
-                Button("AnkiWeb") { Task { await sync.resolve(upload: false) } }
-                Button("Decide later", role: .cancel) {}
-            } message: {
-                Text("This phone and AnkiWeb have changed in ways that cannot be joined, for example after a restore or a changed note type. The other copy will be replaced. If you keep AnkiWeb's, a backup of this phone is made first.")
-            }
+extension SyncModel.Question {
+    var title: String {
+        switch reason {
+        case .phoneHasNoCards: "Get your cards from AnkiWeb?"
+        case .serverHasNoCards: "Send this phone's cards to AnkiWeb?"
+        case .bothChanged: "Which copy do you want to keep?"
+        }
+    }
+    var message: String {
+        switch reason {
+        case .phoneHasNoCards: "There are no cards on this phone yet. The decks and settings you made here will be replaced by those from AnkiWeb. A backup is made first."
+        case .serverHasNoCards: "This AnkiWeb account has no cards. Whatever else is in it will be replaced by the collection on this phone."
+        case .bothChanged: "This phone and AnkiWeb have changed in ways that cannot be joined, for example after a restore or a changed note type. The other copy will be replaced. If you keep AnkiWeb's, a backup of this phone is made first."
+        }
+    }
+    /// Only the answers that make sense.
+    func answers(cards: Int) -> [(title: String, upload: Bool)] {
+        let count = "\(cards.formatted()) \(cards == 1 ? "card" : "cards")"
+        return switch reason {
+        case .phoneHasNoCards: [("Get them", false)]
+        case .serverHasNoCards: [("Send \(count)", true)]
+        case .bothChanged: [("Keep this phone's \(count)", true), ("Keep AnkiWeb's copy", false)]
+        }
     }
 }

@@ -63,8 +63,7 @@ struct OcclusionView: View {
             do {
                 try await app.engine.perform { engine in
                     try engine.addImageOcclusionNotetype()
-                    // The page adds to the current deck.
-                    try engine.setCurrentDeck(.init(deck))
+                    try engine.select(deck: deck) // the page adds to the current deck
                 }
             } catch { return app.show(error) }
             let target = switch mode {
@@ -99,6 +98,7 @@ final class AnkiPage: NSObject, WKNavigationDelegate {
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         site.onEngineCall = { [weak self] in self?.onCall($0) }
+        site.answers["saveCustomColours"] = { _ in Data() } // colours picked before, which iOS remembers itself
         webView.navigationDelegate = self
         webView.isOpaque = false
         webView.backgroundColor = .clear
@@ -108,11 +108,9 @@ final class AnkiPage: NSObject, WKNavigationDelegate {
         webView.load(URLRequest(url: LocalSite.url(path + (night ? "#night" : ""))))
     }
 
+    /// The page itself loads once. After that it stays where it is, whatever the text of a note tries.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-        guard let url = action.request.url else { return .cancel }
-        if url.scheme == LocalSite.scheme { return .allow }
-        if action.navigationType == .linkActivated { Browser.open(url) }
-        return .cancel
+        webView.url == nil || webView.url == action.request.url ? .allow : .cancel
     }
 }
 

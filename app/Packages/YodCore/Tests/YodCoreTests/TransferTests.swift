@@ -66,6 +66,75 @@ import Testing
         #expect(try box.engine.searchNotes("safe").count == 1)
     }
 
+    // MARK: Copied over by hand
+
+    /// A folder as it looks some seconds after everything was copied into it.
+    private func arrived(_ from: Sandbox) throws -> Transfer {
+        let folder = file("x").deletingLastPathComponent().appending(path: "Transfer", directoryHint: .isDirectory)
+        try FileManager.default.copyItem(at: from.files.folder, to: folder)
+        let transfer = Transfer(folder: folder)
+        #expect(!transfer.isReady, "the last file has only just been written")
+        try settle(folder)
+        #expect(transfer.isReady)
+        return transfer
+    }
+
+    private func settle(_ folder: URL) throws {
+        for path in try FileManager.default.subpathsOfDirectory(atPath: folder.path(percentEncoded: false)) {
+            try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-60)], ofItemAtPath: folder.appending(path: path).path(percentEncoded: false))
+        }
+    }
+
+    private func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) }
+
+    @Test func aCopiedCollectionIsTakenOver() throws {
+        let from = try Sandbox(), to = try Sandbox()
+        let picture = try from.engine.addMedia(Data([1, 2, 3]), name: "dot.png")
+        try from.add("Basic", ["word", picture])
+        #expect(exists(from.files.folder.appending(path: "collection.anki2-wal")), "copied while the other Anki is open")
+        try Data("a list".utf8).write(to: from.files.mediaDB)
+        let transfer = try arrived(from)
+
+        #expect(try transfer.adoptIfEmpty(to.engine, to.files))
+        #expect(try to.engine.searchNotes("word").count == 1)
+        #expect(exists(to.files.media.appending(path: picture)))
+        #expect(!exists(to.files.mediaDB), "the list of files already in sync must stay behind")
+        #expect(try !transfer.adoptIfEmpty(to.engine, to.files), "only once")
+    }
+
+    @Test func cardsAreNeverReplacedByACopy() throws {
+        let from = try Sandbox(), to = try Sandbox()
+        try from.add("Basic", ["new", "1"])
+        try to.add("Basic", ["mine", "1"])
+        let transfer = try arrived(from)
+        #expect(try !transfer.adoptIfEmpty(to.engine, to.files))
+        #expect(try to.engine.searchNotes("mine").count == 1 && transfer.isReady)
+    }
+
+    @Test func aCopyThatDoesNotOpenIsGivenBack() throws {
+        let from = try Sandbox(), to = try Sandbox()
+        let transfer = try arrived(from)
+        for ending in ["-wal", "-shm"] { try? FileManager.default.removeItem(at: transfer.folder.appending(path: "collection.anki2" + ending)) }
+        try Data("half of a file".utf8).write(to: transfer.folder.appending(path: "collection.anki2"))
+        try settle(transfer.folder)
+        _ = try to.engine.deck(named: "Mine")
+
+        #expect(throws: EngineError.self) { try transfer.adoptIfEmpty(to.engine, to.files) }
+        #expect(try to.engine.deckNames().map(\.name).contains("Mine"), "the collection that was there still works")
+        #expect(exists(transfer.folder.appending(path: "Could not be opened/collection.anki2")))
+        #expect(try !transfer.adoptIfEmpty(to.engine, to.files), "it is not tried again")
+    }
+
+    @Test func aTakeoverThatWasCutShortGoesOn() throws {
+        let from = try Sandbox(), to = try Sandbox()
+        try from.add("Basic", ["word", "1"])
+        try from.engine.close()
+        try FileManager.default.copyItem(at: from.files.folder, to: to.home.appending(path: "Arriving"))
+        try from.engine.open(from.files)
+        #expect(try Transfer(folder: to.home.appending(path: "Transfer")).adoptIfEmpty(to.engine, to.files))
+        #expect(try to.engine.searchNotes("word").count == 1)
+    }
+
     @Test func textBecomesNotes() throws {
         let box = try Sandbox()
         let table = file("words.csv")

@@ -22,9 +22,9 @@ struct FilteredDeckView: View {
                     Section {
                         Toggle("Answers change when cards are due", isOn: bound(\.config.reschedule))
                         if !draft.config.reschedule {
-                            NumberRow("Again shows it after, seconds", value: bound(\.config.previewAgainSecs))
-                            NumberRow("Hard shows it after, seconds", value: bound(\.config.previewHardSecs))
-                            NumberRow("Good shows it after, seconds", value: bound(\.config.previewGoodSecs))
+                            NumberRow("Again shows it after", value: bound(\.config.previewAgainSecs), unit: "seconds")
+                            NumberRow("Hard shows it after", value: bound(\.config.previewHardSecs), unit: "seconds")
+                            NumberRow("Good shows it after", value: bound(\.config.previewGoodSecs), unit: "seconds")
                         }
                         Toggle("Create it even when nothing matches", isOn: bound(\.allowEmpty))
                     } footer: {

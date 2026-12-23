@@ -243,25 +243,24 @@ private struct BrowseRow: View {
     @State private var row: BrowserItem?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4).padding(.vertical, 3)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(row?.question.nonEmpty ?? " ")
-                    .font(row?.questionIsRTL == true ? .title3 : .body)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: row?.questionIsRTL == true ? .trailing : .leading)
-                Text(row?.answer.nonEmpty ?? " ")
-                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: row?.answerIsRTL == true ? .trailing : .leading)
-                HStack {
-                    Text(row?.deck ?? " ").lineLimit(1)
-                    Spacer()
-                    Text(row?.due ?? "").monospacedDigit()
-                }
-                .font(.caption).foregroundStyle(.tertiary)
+        VStack(alignment: .leading, spacing: 3) {
+            Text(row?.question.nonEmpty ?? " ")
+                .font(row?.questionIsRTL == true ? .title3 : .body)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: row?.questionIsRTL == true ? .trailing : .leading)
+            Text(row?.answer.nonEmpty ?? " ")
+                .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: row?.answerIsRTL == true ? .trailing : .leading)
+            HStack {
+                Text(row?.deck ?? " ").lineLimit(1)
+                Spacer()
+                Text(row?.due ?? "").monospacedDigit()
             }
+            .font(.caption).foregroundStyle(.tertiary)
         }
         .padding(.vertical, 3)
+        // Flags and marks sit in the margin, so the words line up with the title.
+        .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4).padding(.vertical, 3).offset(x: -11) }
         .opacity(row?.color == .suspended ? 0.5 : 1)
         .task(id: Key(id: id, changes: model.app.changes)) { row = await model.row(id) }
         .accessibilityElement(children: .combine)
@@ -343,7 +342,7 @@ private struct FilterView: View {
         let filter = BrowseModel.Filter(kind: kind)
         return Button { model.toggle(filter) } label: {
             HStack {
-                Label { Text(title ?? filter.title).foregroundStyle(.primary) } icon: { Image(systemName: filter.symbol).foregroundStyle(color) }
+                Label { Text(title ?? filter.title).foregroundStyle(Color.primary) } icon: { Image(systemName: filter.symbol).foregroundStyle(color) }
                 Spacer()
                 if model.filters.contains(filter) { Image(systemName: "checkmark").foregroundStyle(.tint).bold() }
             }

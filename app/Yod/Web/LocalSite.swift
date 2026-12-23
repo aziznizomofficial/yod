@@ -10,7 +10,8 @@ import YodCore
 ///     yodcard://local/_yod/card.css       what the app's pages load
 ///     yodcard://local/_anki/js/…          Anki's assets
 ///
-/// Cards may hold other people's scripts, so only Anki's own editor pages get to call the engine (`allowsEngine`).
+/// Cards may hold other people's scripts, so only Anki's own editor pages get to call the engine (`allowsEngine`). The
+/// editor pages show other people's text too; their content security policy keeps scripts in it from running.
 final class LocalSite: NSObject, WKURLSchemeHandler {
     nonisolated static let scheme = "yodcard"
     nonisolated static func url(_ path: String) -> URL { URL(string: "\(scheme)://local\(path)")! }
@@ -21,6 +22,8 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
     private var running: Set<ObjectIdentifier> = []
     /// Called after a page changed the collection through the engine.
     var onEngineCall: (String) -> Void = { _ in }
+    /// Calls the app answers itself, by name.
+    var answers: [String: (Data) -> Data] = [:]
 
     init(engine: Engine, media: URL, allowsEngine: Bool = false) {
         self.engine = engine
@@ -32,6 +35,7 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
         var status = 200
         var type = "application/octet-stream"
         var body = Data()
+        var isMedia = false
     }
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
@@ -41,28 +45,35 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
         guard let url = request.url else { return }
         let path = url.absoluteString.dropFirst("\(Self.scheme)://local".count).prefix { $0 != "?" && $0 != "#" }
         let name = String(path).decodingPercentLeniently
-        let isCall = request.httpMethod == "POST"
-        let body = isCall ? Self.body(of: request) : nil
+        let call = request.httpMethod == "POST" && name.hasPrefix("/_anki/") ? String(name.dropFirst("/_anki/".count)) : nil
+        let body = call == nil ? Data() : Self.body(of: request)
         let engine = engine, media = media, allowsEngine = allowsEngine
 
         Task {
-            let reply = await Task.detached(priority: .userInitiated) {
-                isCall
-                    ? Self.call(name, body: body ?? Data(), engine: allowsEngine ? engine : nil)
-                    : Self.file(name, media: media, pages: allowsEngine)
-            }.value
+            let reply: Reply
+            if let call, let answer = answers[call] {
+                reply = Reply(type: "application/binary", body: answer(body))
+            } else if let call {
+                reply = allowsEngine ? await Self.run(call, body, engine) : Reply(status: 403, type: "text/plain")
+            } else {
+                reply = await Task.detached(priority: .userInitiated) { Self.file(name, media: media, pages: allowsEngine) }.value
+            }
             // Answering a task the web view has already dropped raises an exception.
             guard running.remove(id) != nil else { return }
-            let headers = [
+            var headers = [
                 "Content-Type": reply.type, "Content-Length": String(reply.body.count),
                 "Access-Control-Allow-Origin": "*", "Cache-Control": name.hasPrefix("/_") ? "max-age=86400" : "no-cache",
             ]
+            if reply.isMedia { headers["Content-Security-Policy"] = Self.mediaPolicy }
             task.didReceive(HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: headers)!)
             task.didReceive(reply.body)
             task.didFinish()
-            if isCall, reply.status == 200 { onEngineCall(String(name.dropFirst("/_anki/".count))) }
+            if let call, reply.status == 200 { onEngineCall(call) }
         }
     }
+
+    /// A page or drawing among the media files may be shown inside a card, but it runs nothing. The same rules as Anki's.
+    private static let mediaPolicy = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; sandbox allow-same-origin"
 
     func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {
         running.remove(ObjectIdentifier(task))
@@ -105,13 +116,13 @@ final class LocalSite: NSObject, WKURLSchemeHandler {
         case "svg": "image/svg+xml"
         case let ext: UTType(filenameExtension: ext)?.preferredMIMEType ?? "application/octet-stream"
         }
-        return Reply(type: type, body: data)
+        return Reply(type: type, body: data, isMedia: root == media)
     }
 
-    nonisolated private static func call(_ name: String, body: Data, engine: Engine?) -> Reply {
-        guard let engine, name.hasPrefix("/_anki/") else { return Reply(status: 403, type: "text/plain") }
+    /// Through the queue like everything else, so that a page never gets between two steps that belong together.
+    private static func run(_ call: String, _ body: Data, _ engine: Engine) async -> Reply {
         do {
-            return Reply(type: "application/binary", body: try engine.callPageMethod(String(name.dropFirst("/_anki/".count)), body))
+            return Reply(type: "application/binary", body: try await engine.perform { try $0.callPageMethod(call, body) })
         } catch {
             return Reply(status: 500, type: "text/plain", body: Data(error.localizedDescription.utf8))
         }

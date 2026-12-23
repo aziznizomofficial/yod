@@ -4,27 +4,14 @@ on:
   push: { tags: ["v*"] }
   workflow_dispatch:
 permissions: { contents: write }
-env:
-  FRAMEWORK: app/Packages/YodCore/YodEngine.xcframework
 jobs:
   ipa:
     runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - id: version
-        run: echo "anki=$(git rev-parse HEAD:vendor/anki)" >> $GITHUB_OUTPUT
-      - uses: actions/cache@v4
-        id: kept
-        with:
-          path: ${{ env.FRAMEWORK }}
-          key: engine-ios-${{ steps.version.outputs.anki }}-${{ hashFiles('engine/**', 'tools/build-engine.sh') }}
-      - if: steps.kept.outputs.cache-hit != 'true'
-        run: |
-          git submodule update --init --recursive --depth 1
-          brew install protobuf
-          (cd engine && rustup toolchain install)
-          tools/build-engine.sh ios
+      - uses: ./.github/actions/engine
+        with: { for: ios }
       - run: brew install xcodegen
       - run: deploy/ipa.sh
       - uses: actions/upload-artifact@v4

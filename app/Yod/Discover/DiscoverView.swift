@@ -54,7 +54,10 @@ struct DiscoverView: View {
     static let fileTypes: [UTType] = ["apkg", "colpkg", "csv", "tsv", "txt"].compactMap { UTType(filenameExtension: $0) }
 
     private var words: [String] { search.split(separator: " ").map(String.init) }
-    private var hits: [Catalog.Entry] { store.decks.filter { $0.matches(words) } }
+    private var hits: [Catalog.Entry] {
+        let found = store.decks.filter { $0.matches(words) }.map { (deck: $0, distance: $0.distance(to: words)) }
+        return (0...3).flatMap { place in found.filter { $0.distance == place }.map(\.deck) }
+    }
 
     private func openAnkiWeb(_ text: String) { web = AnkiWebRequest(search: text) }
 

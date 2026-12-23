@@ -81,15 +81,13 @@ struct RecorderView: View {
         .onDisappear {
             recorder?.stop()
             player?.stop()
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            Sound.finish()
         }
     }
 
     private func start() async {
         guard await AVAudioApplication.requestRecordPermission() else { return isDenied = true }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
-        try? session.setActive(true)
+        await Sound.prepare(for: .recording)
         levels = []
         recorder = try? AVAudioRecorder(url: url, settings: AudioPlayer.recordingFormat)
         recorder?.isMeteringEnabled = true
@@ -117,8 +115,9 @@ struct RecorderView: View {
 struct DrawingView: View {
     var use: (Data) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var canvas = PKCanvasView()
-    @State private var tools = PKToolPicker()
+    @State private var made = Once<(canvas: PKCanvasView, tools: PKToolPicker)>()
+    private var canvas: PKCanvasView { made { (PKCanvasView(), PKToolPicker()) }.canvas }
+    private var tools: PKToolPicker { made { (PKCanvasView(), PKToolPicker()) }.tools }
 
     var body: some View {
         NavigationStack {
@@ -181,8 +180,7 @@ struct SpeechView: View {
     }
 
     private var voices: [AVSpeechSynthesisVoice] {
-        let code = AudioPlayer.language(of: text).prefix(2)
-        return AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(code) }
+        Voices.shared.speaking(AudioPlayer.language(of: text))
             .sorted { ($0.quality.rawValue, $1.name) > ($1.quality.rawValue, $0.name) }
     }
 
@@ -212,8 +210,11 @@ struct SpeechView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
-        .onAppear { voice = voices.first }
+        .halfSheet()
+        .task {
+            await Voices.shared.load()
+            voice = voices.first
+        }
         .onChange(of: text) { if voice.map({ !voices.contains($0) }) ?? true { voice = voices.first } }
     }
 
@@ -235,7 +236,7 @@ struct SpeechView: View {
                 use(file)
                 dismiss()
             } else {
-                try? AVAudioSession.sharedInstance().setCategory(.playback)
+                await Sound.prepare(for: .listening)
                 player = try AVAudioPlayer(data: file.data)
                 player?.play()
             }

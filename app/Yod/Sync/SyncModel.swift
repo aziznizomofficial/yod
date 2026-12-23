@@ -8,9 +8,16 @@ final class SyncModel {
     enum State: Equatable {
         case idle
         case syncing(String)
-        /// Both sides changed in ways Anki cannot merge: one copy has to win.
-        case conflict(mediaUSN: Int32)
+        /// One copy has to take the place of the other. That needs an answer.
+        case question(Question)
         case failed(String)
+    }
+
+    struct Question: Equatable {
+        enum Reason { case bothChanged, phoneHasNoCards, serverHasNoCards }
+        var reason: Reason
+        /// Where media sync goes on afterwards. Nil when media stays out of it.
+        var mediaUSN: Int32?
     }
 
     private(set) var account: SyncAccount?
@@ -19,15 +26,21 @@ final class SyncModel {
     private(set) var lastSync: Date?
 
     private let engine: Engine
+    private let files: CollectionFiles
     private let backups: Backups
     private var current: Task<Void, Never>?
     private var pending: Task<Void, Never>?
+    private var media: Task<Void, Never>?
     private var isQuiet = false
+    private var hasMedia = false
     /// Called after a sync that may have changed the collection.
-    var onChange: () async -> Void = {}
+    @ObservationIgnored var onChange: () async -> Void = {}
+    @ObservationIgnored var onQuestion: (Question) -> Void = { _ in }
+    @ObservationIgnored var isStudying: () -> Bool = { false }
 
-    init(engine: Engine, backups: Backups) {
+    init(engine: Engine, files: CollectionFiles, backups: Backups) {
         self.engine = engine
+        self.files = files
         self.backups = backups
         account = Keychain.load()
         lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
@@ -37,7 +50,7 @@ final class SyncModel {
 
     // MARK: Account
 
-    func signIn(username: String, password: String, server: String?) async throws {
+    func signIn(username: String, password: String, server: String?, media: Bool) async throws {
         var request = Anki_Sync_SyncLoginRequest()
         request.username = username
         request.password = password
@@ -45,15 +58,20 @@ final class SyncModel {
         let auth = try await engine.performNow { [request] in try $0.syncLogin(request) }
         store(SyncAccount(username: username, key: auth.hkey, endpoint: server, customServer: server))
         state = .idle
-        await sync()
+        Task { await sync(media: media) }
     }
 
-    func signOut() {
+    func signOut() async {
         pending?.cancel()
+        await cancel()
+        await current?.value
+        await media?.value
         store(nil)
         state = .idle
         lastSync = nil
         UserDefaults.standard.removeObject(forKey: "lastSync")
+        // Another account has none of the files that this list says are in sync.
+        try? await engine.perform { [files] _ in files.forgetSyncedMedia() }
     }
 
     private func store(_ account: SyncAccount?) {
@@ -63,13 +81,20 @@ final class SyncModel {
 
     // MARK: Syncing
 
-    /// Sync now. A quiet sync was not asked for, so problems with the network stay silent.
-    func sync(quiet: Bool = false, media: Bool = true) async {
+    /// Sync now. A quiet sync was not asked for: problems with the network stay silent, and it keeps out of a study
+    /// session, because a merge takes away Undo.
+    func sync(quiet: Bool = false, media: Bool = true, duringSession: Bool = false) async {
+        if quiet, !duringSession, isStudying() { return }
         pending?.cancel()
-        if let current { return await current.value }
+        if let current {
+            if !quiet { isQuiet = false }
+            await current.value
+            if quiet || hasMedia || !media { return }
+        }
         guard account != nil else { return }
-        if case .conflict = state, quiet { return }
+        if case .question = state, quiet { return }
         isQuiet = quiet
+        hasMedia = media
         let task = Task { await run(media: media) }
         current = task
         await task.value
@@ -125,49 +150,62 @@ final class SyncModel {
                 account.endpoint = response.newEndpoint
                 store(account)
             }
+            let mediaUSN = media ? response.serverMediaUsn : nil
             switch response.required {
             case .noChanges, .normalSync, .UNRECOGNIZED:
                 finish()
                 await onChange()
-                await followMedia()
+                followMedia()
             case .fullDownload:
-                try await replaceOneSide(upload: false, mediaUSN: response.serverMediaUsn)
+                // A phone that is still as new has nothing to lose.
+                if try await engine.perform({ try $0.isUntouched() }) {
+                    try await replaceOneSide(upload: false, mediaUSN: mediaUSN)
+                } else {
+                    ask(.init(reason: .phoneHasNoCards, mediaUSN: mediaUSN))
+                }
             case .fullUpload:
-                try await replaceOneSide(upload: true, mediaUSN: response.serverMediaUsn)
+                ask(.init(reason: .serverHasNoCards, mediaUSN: mediaUSN))
             case .fullSync:
-                state = .conflict(mediaUSN: response.serverMediaUsn)
+                ask(.init(reason: .bothChanged, mediaUSN: mediaUSN))
             }
         } catch {
-            fail(error)
+            fail(error, quietly: isQuiet)
         }
     }
 
-    /// The person picked a side after a conflict.
-    func resolve(upload: Bool) async {
-        guard case .conflict(let usn) = state, current == nil else { return }
+    private func ask(_ question: Question) {
+        state = .question(question)
+        onQuestion(question)
+    }
+
+    /// The person picked the copy that stays.
+    func answer(upload: Bool) async {
+        guard case .question(let question) = state, current == nil else { return }
         isQuiet = false
         let task = Task {
-            do { try await replaceOneSide(upload: upload, mediaUSN: usn) } catch { fail(error) }
+            do {
+                if !upload { try await backups.create(force: true) }
+                try await replaceOneSide(upload: upload, mediaUSN: question.mediaUSN)
+            } catch { fail(error, quietly: false) }
         }
         current = task
         await task.value
         current = nil
     }
 
-    private func replaceOneSide(upload: Bool, mediaUSN: Int32) async throws {
+    private func replaceOneSide(upload: Bool, mediaUSN: Int32?) async throws {
         guard let auth else { return }
         state = .syncing(upload ? "Uploading your collection…" : "Downloading your collection…")
-        if !upload { _ = try? await backups.create(force: true) }
         var request = Anki_Sync_FullUploadOrDownloadRequest()
         request.auth = auth
         request.upload = upload
-        request.serverUsn = mediaUSN
+        if let mediaUSN { request.serverUsn = mediaUSN }
         try await withProgress { [engine, request] in
             try await engine.perform { try $0.fullUploadOrDownload(request) }
         }
         finish()
         await onChange()
-        await followMedia()
+        followMedia()
     }
 
     private func finish() {
@@ -176,14 +214,14 @@ final class SyncModel {
         UserDefaults.standard.set(lastSync, forKey: "lastSync")
     }
 
-    private func fail(_ error: Error) {
-        let error = error as? EngineError
-        if error?.isInterrupted == true || (isQuiet && error?.isOffline == true) {
+    private func fail(_ error: Error, quietly: Bool) {
+        let problem = error as? EngineError
+        if problem?.isInterrupted == true || (quietly && problem?.isOffline == true) {
             state = .idle
-        } else if error?.isSignInProblem == true {
+        } else if problem?.isSignInProblem == true {
             state = .failed("AnkiWeb no longer accepts this sign-in. Please sign in again.")
         } else {
-            state = .failed(error?.localizedDescription ?? "The sync did not finish.")
+            state = .failed(error.localizedDescription)
         }
     }
 
@@ -215,13 +253,22 @@ final class SyncModel {
         }
     }
 
-    /// Media files keep arriving in the background after the collection itself is done.
-    private func followMedia() async {
-        while let status = try? await engine.performNow({ try $0.mediaSyncStatus() }), status.active {
-            mediaStatus = [status.progress.checked, status.progress.added, status.progress.removed]
-                .filter { !$0.isEmpty }.map(\.strippingIsolates).joined(separator: "  ")
-            try? await Task.sleep(for: .milliseconds(400))
+    /// Pictures and sounds keep arriving in the background. Studying, or syncing again, does not wait for them.
+    private func followMedia() {
+        guard media == nil else { return }
+        let quietly = isQuiet
+        media = Task {
+            do {
+                while case let status = try await engine.performNow({ try $0.mediaSyncStatus() }), status.active {
+                    mediaStatus = [status.progress.checked, status.progress.added, status.progress.removed]
+                        .filter { !$0.isEmpty }.map(\.strippingIsolates).joined(separator: "  ")
+                    try await Task.sleep(for: .milliseconds(400))
+                }
+            } catch {
+                if state == .idle { fail(error, quietly: quietly) } // the engine reports it only once
+            }
+            mediaStatus = nil
+            media = nil
         }
-        mediaStatus = nil
     }
 }

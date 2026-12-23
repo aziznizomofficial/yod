@@ -29,7 +29,7 @@ import Testing
             try box.engine.answerCard(item.queued.answer(.easy, milliseconds: 60_000))
         }
         let stats = try box.engine.stats(search: "", period: .month)
-        #expect(stats.reviews.last?.total == 4 && stats.minutes.last?.total == 4 && stats.added.last?.total == 6)
+        #expect(stats.reviews.last?.total == 4 && stats.seconds.last?.total == 240 && stats.added.last?.total == 6)
         #expect(stats.cards == 6 && stats.parts.first { $0.kind == .young }?.count == 4)
         #expect(stats.buttons[0] == [0, 0, 0, 4] && stats.hours.reduce(0) { $0 + $1.total } == 4)
         #expect(stats.forecast.reduce(0) { $0 + $1.total } >= 4)

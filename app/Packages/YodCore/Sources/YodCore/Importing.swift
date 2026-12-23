@@ -207,8 +207,9 @@ extension Engine {
             request.outPath = path
             request.includeMedia = options.media
             request.legacy = options.legacy
-            defer { try? open(files) }
-            try exportCollectionPackage(request)
+            let result = Result { try exportCollectionPackage(request) }
+            try open(files)
+            try result.get()
             return cards
         case .notes:
             var request = Anki_ImportExport_ExportNoteCsvRequest()

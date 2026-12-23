@@ -31,7 +31,7 @@ struct ExportView: View {
                         LabeledContent("Notes", value: notes.count.formatted())
                     } else if options.format != .collection {
                         Button { picksDeck = true } label: {
-                            LabeledContent("Deck") { Text(options.deck.flatMap(app.deck)?.fullName.replacing("::", with: " › ") ?? "All decks") }.foregroundStyle(.primary)
+                            LabeledContent("Deck") { Text(options.deck.flatMap(app.deck)?.fullName.replacing("::", with: " › ") ?? "All decks") }.foregroundStyle(Color.primary)
                         }
                     }
                 } footer: { Text(explanation) }

@@ -59,7 +59,7 @@ struct StatsView: View {
         HStack(spacing: 0) {
             Figure(value: app.activity.answered.formatted(), label: "answers today")
             Divider().frame(height: 34)
-            Figure(value: app.activity.answered == 0 ? "–" : (Double(app.activity.correct) / Double(app.activity.answered)).formatted(.percent.precision(.fractionLength(0))), label: "remembered")
+            Figure(value: app.activity.answered == 0 ? "–" : (Double(app.activity.correct) / Double(app.activity.answered)).formatted(.percent.precision(.fractionLength(0))), label: "right")
             Divider().frame(height: 34)
             Figure(value: app.activity.streak.formatted(), label: app.activity.longestStreak > app.activity.streak ? "day streak, best \(app.activity.longestStreak)" : "day streak")
         }
@@ -75,7 +75,7 @@ struct StatsView: View {
         BucketChart(title: "Coming up", unit: "cards", buckets: report.forecast, series: [("Due", Palette.accent)], isAhead: true,
                     note: report.overdue > 0 ? "\(report.overdue.formatted()) more are overdue. About \(report.dailyLoad.formatted()) a day in the long run."
                         : report.dailyLoad > 0 ? "About \(report.dailyLoad.formatted()) a day in the long run." : nil)
-        BucketChart(title: "Time", unit: "minutes", buckets: report.minutes, series: [("Minutes", Palette.accent)])
+        BucketChart(title: "Time", unit: "minutes", buckets: report.seconds, series: [("Time", Palette.accent)], isTime: true)
         ChartCard("Remembered", note: "Reviews answered with anything but Again. Mature cards have an interval of 21 days or more.") { RetentionTable(rows: report.retention) }
         ChartCard("Answers") { AnswerShares(buttons: report.buttons) }
         ChartCard("Time of day") { HoursChart(hours: report.hours) }
@@ -83,10 +83,10 @@ struct StatsView: View {
             ChartCard("Chance to recall today", note: "You know about \(report.knownCards.formatted()) cards by heart right now. The average chance is \(report.averageRecall.formatted(.percent.precision(.fractionLength(0)))).") {
                 Histogram(bins: report.recall, unit: "%")
             }
-            ChartCard("Memory stability", note: "How long until the chance to recall falls to 90%.") { Histogram(bins: report.intervals) }
+            ChartCard("Memory stability", note: "How long until the chance to recall falls to 90%, up to the time below each bar.") { Histogram(bins: report.intervals) }
             ChartCard("Difficulty", note: "On average \(Int(report.averageDifficulty.rounded()))%.") { Histogram(bins: report.difficulty, unit: "%") }
         } else {
-            ChartCard("Intervals", note: "How far apart the reviews are.") { Histogram(bins: report.intervals) }
+            ChartCard("Intervals", note: "How far apart the reviews are, up to the time below each bar.") { Histogram(bins: report.intervals) }
             ChartCard("Ease", note: "On average \(Int(report.averageDifficulty.rounded()))%.") { Histogram(bins: report.difficulty, unit: "%") }
         }
         BucketChart(title: "Added", unit: "cards", buckets: report.added, series: [("Added", Palette.accent)])
@@ -153,11 +153,14 @@ private struct BucketChart: View {
     var buckets: [StatsReport.Bucket]
     var series: [(name: String, color: Color)]
     var isAhead = false
+    /// The buckets hold seconds. The chart shows minutes.
+    var isTime = false
     var note: String?
     @State private var touched: Double?
 
     private var picked: StatsReport.Bucket? { touched.flatMap { day in buckets.first { Double($0.start) - 0.5 <= day && day < Double($0.end) + 0.5 } } }
     private var total: Int { buckets.reduce(0) { $0 + $1.total } }
+    private var scale: Double { isTime ? 60 : 1 }
 
     var body: some View {
         ChartCard(title, headline: headline, note: note) {
@@ -174,10 +177,17 @@ private struct BucketChart: View {
             let day = picked.start == picked.end ? Self.date(picked.start) : "\(Self.date(picked.start)) – \(Self.date(picked.end))"
             let parts = series.count > 1 && picked.total > 0
                 ? " (" + zip(series, picked.values).filter { $1 > 0 }.map { "\($1.formatted()) \($0.name.lowercased())" }.joined(separator: ", ") + ")" : ""
-            return "\(day): \(picked.total.formatted()) \(unit)\(parts)"
+            return "\(day): \(amount(picked.total))\(parts)"
         }
         let days = max(1, (buckets.last?.end ?? 0) - (buckets.first?.start ?? 0) + 1)
-        return "\(total.formatted()) \(unit), \((Double(total) / Double(days)).formatted(.number.precision(.fractionLength(0...(total < days * 10 ? 1 : 0))))) a day"
+        let average = isTime ? amount(total / days) : (Double(total) / Double(days)).formatted(.number.precision(.fractionLength(0...(total < days * 10 ? 1 : 0))))
+        return "\(amount(total)), \(average) a day"
+    }
+
+    private func amount(_ value: Int) -> String {
+        guard isTime else { return "\(value.formatted()) \(unit)" }
+        let units: Set<Duration.UnitsFormatStyle.Unit> = value < 60 ? [.seconds] : [.hours, .minutes]
+        return Duration.seconds(value).formatted(.units(allowed: units, width: .abbreviated, fractionalPart: .hide(rounded: .toNearestOrAwayFromZero)))
     }
 
     private var chart: some View {
@@ -188,12 +198,12 @@ private struct BucketChart: View {
                 if steps[i].high > steps[i].low {
                     RectangleMark(
                         xStart: .value("From", Double(bucket.start) - 0.5 + gap), xEnd: .value("To", Double(bucket.end) + 0.5 - gap),
-                        yStart: .value(unit, steps[i].low), yEnd: .value(unit, steps[i].high))
+                        yStart: .value(unit, Double(steps[i].low) / scale), yEnd: .value(unit, Double(steps[i].high) / scale))
                     .foregroundStyle(series[i].color)
                     .cornerRadius(steps[i].isTop ? 3 : 0)
                     .opacity(picked == nil || picked == bucket ? 1 : 0.35)
                     .accessibilityLabel("\(Self.date(bucket.start)), \(series[i].name)")
-                    .accessibilityValue("\(steps[i].high - steps[i].low) \(unit)")
+                    .accessibilityValue(amount(steps[i].high - steps[i].low))
                 }
             }
         }
@@ -206,7 +216,12 @@ private struct BucketChart: View {
                 }
             }
         }
-        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel() } }
+        .chartYAxis {
+            AxisMarks(values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine(stroke: .init(lineWidth: 0.5))
+                AxisValueLabel { if let number = value.as(Double.self) { Text(number.formatted() + (isTime ? "m" : "")) } }
+            }
+        }
         .frame(height: 170)
     }
 
@@ -445,7 +460,7 @@ private struct HoursChart: View {
             .chartXScale(domain: -0.5...23.5)
             .chartYScale(domain: 0...1)
             .chartXSelection(value: $touched)
-            .chartXAxis { AxisMarks(values: [0.0, 6, 12, 18, 23]) { value in AxisValueLabel { if let hour = value.as(Double.self) { Text(String(format: "%02d:00", Int(hour))) } } } }
+            .chartXAxis { AxisMarks(values: [0.0, 6, 12, 18, 23]) { value in AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == 4 ? .topTrailing : .top) { if let hour = value.as(Double.self) { Text(String(format: "%02d:00", Int(hour))) } } } }
             .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent()) } }
             .frame(height: 96)
         }
@@ -476,7 +491,7 @@ private struct Histogram: View {
                     .opacity(touched == nil || touched == bin.label ? 1 : 0.35)
             }
             .chartXSelection(value: $touched)
-            .chartXAxis { AxisMarks { value in AxisValueLabel(orientation: bins.count > 8 && unit.isEmpty ? .verticalReversed : .horizontal) { if let label = value.as(String.self) { Text(label + (value.index == 0 ? unit : "")).font(.caption2) } } } }
+            .chartXAxis { AxisMarks { value in AxisValueLabel { if let bin = bins[safe: value.index] { Text(bin.short + (value.index == 0 ? unit : "")).font(.caption2) } } } }
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisGridLine(stroke: .init(lineWidth: 0.5)); AxisValueLabel() } }
             .frame(height: 160)
         }

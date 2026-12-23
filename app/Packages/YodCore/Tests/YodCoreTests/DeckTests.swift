@@ -3,12 +3,12 @@ import Testing
 @testable import YodCore
 
 @Suite struct DeckTests {
-    @Test func undoNeverChangesTheDeckBeingStudied() throws {
+    @Test func undoInASessionStopsWhereTheSessionBegan() throws {
         let box = try Sandbox()
         try box.add("Basic", ["a", "1"], deck: "A")
         try box.add("Basic", ["b", "2"], deck: "B")
         let a = try box.engine.deck(named: "A"), b = try box.engine.deck(named: "B")
-        try box.engine.select(deck: a)
+        try box.engine.beginSession(in: a)
         #expect(try box.engine.undoLabel() == nil, "a session starts with nothing to undo")
         let item = try #require(try box.engine.nextStudyItem())
         try box.engine.answerCard(item.queued.answer(.good, milliseconds: 900))
@@ -17,11 +17,47 @@ import Testing
         #expect(try box.engine.undoLabel() == nil && box.engine.getCurrentDeck().id == a)
         #expect(try box.engine.nextStudyItem()?.id == item.id)
 
-        // On the home screen the last real change is found behind any number of chosen decks.
-        try box.engine.select(deck: b)
-        try box.engine.select(deck: a)
+        // A note added in between, then the same deck once more.
+        try box.add("Basic", ["c", "3"], deck: "B")
+        try box.engine.beginSession(in: a)
+        #expect(try box.engine.undoLabel() == nil, "the new note is not this session's business")
+
+        // On the home screen the last real change is found behind any number of sessions.
+        try box.engine.beginSession(in: b)
+        try box.engine.beginSession(in: a)
         #expect(try box.engine.undoChange() != nil)
-        #expect(try box.engine.searchNotes("").count == 1, "the second note was the last real change")
+        #expect(try box.engine.searchNotes("").count == 2 && box.engine.searchNotes("front:c").isEmpty)
+    }
+
+    /// A widget or a link from before may still ask for a deck that is gone.
+    @Test func aDeckThatIsGoneIsRefusedAndUndoStaysExact() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["old", "1"], deck: "Old")
+        let old = try box.engine.deck(named: "Old")
+        try box.engine.select(deck: old)
+        var gone = Anki_Decks_DeckIds()
+        gone.dids = [old]
+        try box.engine.removeDecks(gone)
+        for word in ["one", "two", "three"] { try box.add("Basic", [word, "x"], deck: "Words") }
+
+        #expect(throws: EngineError.self) { try box.engine.select(deck: old) }
+        #expect(throws: EngineError.self) { try box.engine.nextCard(in: old) }
+        #expect(try box.engine.undoChange() != nil)
+        #expect(try box.engine.searchNotes("").count == 2, "one Undo takes back one note")
+    }
+
+    @Test func movingCardsAndChoosingDecksAreToldApart() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["a", "1"], deck: "A")
+        let b = try box.engine.deck(named: "B")
+        try box.engine.select(deck: b)
+        var move = Anki_Cards_SetDeckRequest()
+        move.cardIds = try box.engine.searchCards("deck:A")
+        move.deckID = b
+        try box.engine.setDeck(move)
+        try box.engine.select(deck: box.engine.deck(named: "A"))
+        #expect(try box.engine.undoChange() != nil)
+        #expect(try box.engine.searchCards("deck:A").count == 1 && box.engine.searchNotes("").count == 1)
     }
 
     @Test func undoWithNothingToUndo() throws {
@@ -50,6 +86,20 @@ import Testing
         #expect(try box.engine.getCurrentDeck().id == a && box.engine.nextStudyItem()?.id == session.id)
         #expect(try box.engine.undoChange() != nil)
         #expect(try box.engine.nextCard(in: b)?.id == card.id, "undo brings the widget's answer back")
+    }
+
+    @Test func aNewCollectionIsUntouchedUntilSomethingIsMade() throws {
+        let new = try Sandbox()
+        #expect(try new.engine.isUntouched())
+        let deck = try Sandbox()
+        _ = try deck.engine.deck(named: "Mine")
+        #expect(try !deck.engine.isUntouched())
+        let type = try Sandbox()
+        var copy = try type.notetype("Basic")
+        copy.id = 0
+        copy.name = "Mine"
+        try type.engine.addNotetype(copy)
+        #expect(try !type.engine.isUntouched())
     }
 
     @Test func plainNotesNeedNoChoice() throws {

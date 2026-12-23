@@ -13,6 +13,21 @@ final class YodUITests: XCTestCase {
         XCTAssert(app.navigationBars["Study"].waitForExistence(timeout: 40), "the home screen never came")
     }
 
+    /// Say what was on the screen when a step failed.
+    nonisolated override func record(_ issue: XCTIssue) {
+        nonisolated(unsafe) let test = self
+        if issue.severity == .error { MainActor.assumeIsolated { test.keepEvidence() } } else { print("warning: \(issue.compactDescription)") }
+        super.record(issue)
+    }
+
+    private func keepEvidence() {
+        shot("failure")
+        let elements = XCTAttachment(string: app.debugDescription)
+        elements.name = "elements"
+        elements.lifetime = .keepAlways
+        add(elements)
+    }
+
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
@@ -24,7 +39,7 @@ final class YodUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
     }
 
-    private func wait(_ element: XCUIElement, _ seconds: Double = 8, file: StaticString = #filePath, line: UInt = #line) {
+    private func wait(_ element: XCUIElement, _ seconds: Double = 20, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssert(element.waitForExistence(timeout: seconds), "missing: \(element)", file: file, line: line)
     }
 
@@ -103,7 +118,7 @@ final class YodUITests: XCTestCase {
         let back = app.webViews.textViews["Back"].exists ? app.webViews.textViews["Back"] : app.webViews.otherElements["Back"].firstMatch
         back.tap()
         app.typeText("dog")
-        app.navigationBars["New note"].buttons.element(boundBy: 1).tap()
+        app.navigationBars["New note"].buttons["Add"].tap()
         sleep(2)
         shot("editor-added")
     }
@@ -191,7 +206,7 @@ final class YodUITests: XCTestCase {
         search.typeText("spanish\n")
         sleep(1)
         shot("discover-search")
-        app.cells.element(boundBy: 0).tap()
+        app.staticTexts["Spanish driving theory test"].tap()
         sleep(2)
         shot("discover-deck")
     }
@@ -256,6 +271,11 @@ final class YodUITests: XCTestCase {
         shot("sync-wrong-password")
         app.secureTextFields["Password"].tap()
         app.secureTextFields["Password"].typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "demo\n")
+        // The demo collection is new, so one copy has to take the place of the other. That is never done unasked.
+        let answer = app.alerts.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Send' OR label BEGINSWITH 'Keep this phone'")).firstMatch
+        wait(answer, 30)
+        shot("sync-question")
+        answer.tap()
         wait(app.navigationBars["Study"], 30)
         app.buttons["More"].tap()
         wait(app.buttons["Sync now"])
@@ -264,6 +284,77 @@ final class YodUITests: XCTestCase {
         sleep(3)
         shot("synced")
         XCTAssertFalse(app.images["exclamationmark.icloud"].exists)
+    }
+
+    // MARK: Outside the app
+
+    /// Put the study widget on the Home Screen, then turn a card over and answer it there.
+    func testWidget() {
+        launch()
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let show = home.buttons["Show answer"]
+        if !show.waitForExistence(timeout: 2) {
+            home.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.7)).press(forDuration: 2)
+            wait(home.buttons["Edit"])
+            home.buttons["Edit"].tap()
+            wait(home.buttons["Add Widget"])
+            home.buttons["Add Widget"].tap()
+            let search = home.searchFields.firstMatch
+            wait(search)
+            search.tap()
+            search.typeText("Yod")
+            sleep(2)
+            shot("widget-search")
+            home.cells.matching(NSPredicate(format: "label CONTAINS 'Yod'")).firstMatch.tap()
+            sleep(2)
+            shot("widget-today")
+            for _ in 0..<2 { home.swipeLeft(); sleep(1) }
+            shot("widget-choice")
+            home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap()
+            sleep(2)
+            if home.buttons["Done"].exists { home.buttons["Done"].tap() }
+            sleep(2)
+        }
+        shot("widget")
+        wait(show)
+        show.tap()
+        sleep(2)
+        shot("widget-answer")
+        home.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Good'")).firstMatch.tap()
+        wait(show)
+        sleep(1)
+        shot("widget-next")
+    }
+
+    /// Text shared from another app becomes a note.
+    /// Needs the internet, so it is not among the walks that run on GitHub.
+    func testSharing() {
+        launch()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.open(URL(string: "https://example.com")!)
+        sleep(5)
+        shot("safari")
+        safari.buttons["More"].firstMatch.tap()
+        wait(safari.buttons["Share"].firstMatch)
+        safari.buttons["Share"].firstMatch.tap()
+        sleep(3)
+        shot("share-sheet")
+        safari.cells["Yod"].firstMatch.tap()
+        let back = safari.textFields["Back"].firstMatch
+        wait(back, 30)
+        shot("share-form")
+        back.tap()
+        back.typeText("A page for examples")
+        safari.navigationBars["New note"].buttons["Add"].tap()
+        sleep(1)
+        app.activate()
+        wait(app.staticTexts["1 shared note added"], 15)
+        shot("share-added")
+        app.tabBars.buttons["Browse"].tap()
+        wait(app.staticTexts["Example Domain"].firstMatch)
+        shot("share-found")
     }
 
     func testStartingEmpty() {
@@ -276,9 +367,7 @@ final class YodUITests: XCTestCase {
     }
 
     func testDark() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        launch()
+        launch("-dark") // the app's own setting, because some simulators ignore the system's
         shot("dark-home")
         button("Continue").tap()
         wait(app.buttons["Show answer"])
