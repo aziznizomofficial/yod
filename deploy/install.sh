@@ -29,7 +29,7 @@ agent="$HOME/Library/LaunchAgents/$label.plist"
 [[ -n $renews && -f $ends ]] && (( $(<$ends) > $(date +%s) + 3 * 86400 )) && exit 0
 
 team=${YOD_TEAM:-$(security find-certificate -a -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p' | head -1)}
-[[ -n $team ]] || { echo "No signing certificate here. Open Xcode › Settings › Accounts and sign in with your Apple ID."; exit 1 }
+[[ -n $team ]] || { echo "No signing certificate here. Sign in with your Apple ID in Xcode › Settings › Accounts, then choose Manage Certificates › + › Apple Development."; exit 1 }
 
 xcrun devicectl list devices --json-output $work/devices.json >/dev/null
 near=($(python3 - $work/devices.json <<'P'
@@ -66,7 +66,8 @@ app=$out/Build/Products/Release-iphoneos/Yod.app
 build() {
   xcodebuild -project Yod.xcodeproj -scheme Yod -configuration Release -destination "id=$device" -derivedDataPath $out \
     -allowProvisioningUpdates -allowProvisioningDeviceRegistration -skipPackagePluginValidation \
-    DEVELOPMENT_TEAM=$team YOD_BUNDLE_ID=$id -quiet build
+    DEVELOPMENT_TEAM=$team YOD_BUNDLE_ID=$id -quiet build 2>&1 | tee $work/build.log
+  (( $pipestatus[1] == 0 ))
 }
 # One value from the signing profile inside a built app or extension.
 profile() { security cms -D -i "$1/embedded.mobileprovision" 2>/dev/null | plutil -extract $2 raw - }
@@ -74,7 +75,10 @@ seconds() { date -juf %Y-%m-%dT%H:%M:%SZ "$1" +%s }
 hours_left() { echo $(( ($(seconds "$(profile $app ExpirationDate)") - $(date +%s)) / 3600 )) }
 
 echo "Building with team $team. This takes a few minutes…"
-build
+build || {
+  grep -q "No Accounts" $work/build.log && echo "\nXcode does not know your Apple ID here. Sign in at Xcode › Settings › Accounts, then run this again."
+  exit 1
+}
 if (( $(hours_left) < 144 )); then
   # Xcode keeps using a profile until its last day. Without the old ones it asks Apple for new ones, good for seven days.
   mkdir $work/{old,first}
@@ -117,8 +121,15 @@ start() {
   done
   tail -3 $work/start.log; exit 1
 }
+has_no_cards() { # Yod keeps this folder ready for them until it has some
+  for try in {1..10}; do
+    phone info files --domain-type appDataContainer --domain-identifier $id --subdirectory Documents/Transfer >/dev/null 2>&1 && return
+    sleep 1
+  done
+  return 1
+}
 start
-if [[ -f $YOD_COLLECTION/collection.anki2 ]]; then
+if [[ -f $YOD_COLLECTION/collection.anki2 ]] && has_no_cards; then
   echo "Copying your cards…"
   mkdir $work/cards
   # SQLite makes one complete file, also from a collection that Anki has open right now.
