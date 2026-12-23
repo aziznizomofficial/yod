@@ -275,6 +275,7 @@ private struct AboutView: View {
                 credit("FSRS", "The scheduler, by Open Spaced Repetition. BSD-3-Clause.", "https://github.com/open-spaced-repetition/fsrs-rs")
                 credit("MathJax", "Formulas. Apache-2.0.", "https://www.mathjax.org")
                 credit("SwiftProtobuf", "Apple. Apache-2.0.", "https://github.com/apple/swift-protobuf")
+                credit("Libraries inside Anki's engine", "The full list with their licences.", "https://github.com/ankitects/anki/blob/26.11/cargo/licenses.json")
                 credit("Wiktionary, Wikimedia Commons, Tatoeba", "Meanings, recordings and example sentences. CC BY-SA and CC BY.", "https://en.wiktionary.org")
             }
         }
