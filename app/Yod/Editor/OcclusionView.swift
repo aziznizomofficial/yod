@@ -13,19 +13,19 @@ struct OcclusionPicker: View {
     var body: some View {
         VStack(spacing: 12) {
             PhotosPicker(selection: $item, matching: .images) { Label("Choose a picture", systemImage: "photo") }.prominent()
-            Button("Take a photo", systemImage: "camera") { usesCamera = true }.buttonStyle(.glass)
+            Button("Take a photo", systemImage: "camera") { app.useCamera { usesCamera = true } }.buttonStyle(.glass)
         }
         .onChange(of: item) { _, new in
             guard let new else { return }
             item = nil
-            Task { if let data = try? await new.loadTransferable(type: Data.self) { prepare(data) } }
+            Task { do { prepare(try await new.picture()) } catch { app.show(error) } }
         }
         .sheet(isPresented: $usesCamera) { CameraPicker { prepare($0) }.ignoresSafeArea() }
     }
 
     /// Anki's page reads the picture from a path, so it goes into a temporary file first.
     private func prepare(_ data: Data) {
-        guard let image = MediaMaker.image(data, longestSide: 2200) else { return }
+        guard let image = MediaMaker.image(data, longestSide: 2200) else { return app.show(MediaMaker.unreadable) }
         let url = URL.temporaryDirectory.appending(path: image.name)
         do {
             try image.data.write(to: url)
@@ -51,7 +51,7 @@ struct OcclusionView: View {
                 .navigationTitle("Hide parts of a picture")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) { CancelButton { await page?.isChanged ?? false } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save", systemImage: "checkmark") { Task { await save() } }
                     }
@@ -98,18 +98,21 @@ struct OcclusionView: View {
 @Observable
 final class AnkiPage: NSObject, WKNavigationDelegate {
     @ObservationIgnored let webView: WKWebView
+    @ObservationIgnored private let voice = PageVoice()
     @ObservationIgnored var onStep: (_ name: String, _ canUndo: Bool) -> Void = { _, _ in }
 
     init(engine: Engine, media: URL, path: String, night: Bool) {
         let config = WKWebViewConfiguration()
         let site = LocalSite(engine: engine, media: media, allowsEngine: true)
         config.setURLSchemeHandler(site, forURLScheme: LocalSite.scheme)
+        config.userContentController.addUserScript(WKUserScript(source: Self.watching, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         site.steps = ["addImageOcclusionNote": "Note added", "updateImageOcclusionNote": "Note saved"]
         site.onStep = { [weak self] in self?.onStep($0, $1) }
         site.answers["saveCustomColours"] = { _ in Data() } // colours picked before, which iOS remembers itself
         webView.navigationDelegate = self
+        webView.uiDelegate = voice
         webView.isOpaque = false
         webView.backgroundColor = .clear
         #if DEBUG
@@ -117,6 +120,18 @@ final class AnkiPage: NSObject, WKNavigationDelegate {
         #endif
         webView.load(URLRequest(url: LocalSite.url(path + (night ? "#night" : ""))))
     }
+
+    /// Remembers the boxes as they were before the first touch, and whether anything was written.
+    private static let watching = """
+        (() => {
+            const boxes = () => JSON.stringify(canvas.toJSON().objects);
+            let before, isWritten = false;
+            addEventListener("pointerdown", () => { before ??= boxes(); }, true);
+            addEventListener("input", () => { isWritten = true; }, true);
+            globalThis.isChanged = () => isWritten || (before !== undefined && boxes() !== before);
+        })();
+        """
+    var isChanged: Bool { get async { (try? await webView.evaluateJavaScript("isChanged()")) as? Bool ?? false } }
 
     /// The page itself loads once. After that it stays where it is, whatever the text of a note tries.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {

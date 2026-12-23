@@ -118,6 +118,9 @@ final class AudioPlayer: NSObject {
     private func showVideo(_ url: URL) {
         let screen = AVPlayerViewController()
         screen.player = AVPlayer(url: url)
+        #if DEBUG
+        screen.player?.isMuted = Demo.isOn
+        #endif
         Browser.topController?.present(screen, animated: true) { screen.player?.play() }
         isPlaying = false
         queue = []
@@ -167,6 +170,9 @@ final class AudioPlayer: NSObject {
             utterance.voice = Voices.shared.best(for: language.replacing("_", with: "-"), preferred: voices)
             utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate,
                                  AVSpeechUtteranceDefaultSpeechRate * Float(settings.speechRate) * (speed > 0 ? speed : 1))
+            #if DEBUG
+            if Demo.isOn { utterance.volume = 0 }
+            #endif
             spoken = ObjectIdentifier(utterance)
             voice.speak(utterance)
         }
@@ -176,12 +182,10 @@ final class AudioPlayer: NSObject {
 
     private var recording: URL { URL.temporaryDirectory.appending(path: "voice.m4a") }
 
-    func startRecording() async {
-        guard await AVAudioApplication.requestRecordPermission() else { return }
+    func startRecording() async throws {
         stop()
-        await Sound.prepare(for: .recording)
-        recorder = try? AVAudioRecorder(url: recording, settings: Self.recordingFormat)
-        isRecording = recorder?.record() ?? false
+        recorder = try await Sound.record(to: recording)
+        isRecording = true
     }
 
     func stopRecording() {
@@ -206,11 +210,6 @@ final class AudioPlayer: NSObject {
     }
 
     func forgetRecording() { hasRecording = false }
-
-    static let recordingFormat: [String: Any] = [
-        AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 1,
-        AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
-    ]
 }
 
 extension AudioPlayer: AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {

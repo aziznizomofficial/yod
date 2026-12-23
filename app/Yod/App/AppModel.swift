@@ -31,9 +31,8 @@ final class AppModel {
     var adding: AddRequest?
     var importing: ImportRequest?
 
-    var browseRequest: BrowseRequest?
+    var browseRequest: BrowseModel.Filter.Kind?
 
-    enum BrowseRequest: Equatable { case deck(String), search(String), twins([Int64]) }
     struct StudyRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64 }
     struct AddRequest: Identifiable, Equatable { var id = UUID(); var deck: Int64?; var like: Anki_Notes_Note? }
     /// Several files are the parts of one series.
@@ -89,21 +88,25 @@ final class AppModel {
             do {
                 let files = files
                 try await engine.perform { try $0.open(files) }
-                await adoptTransfer()
+                try await load() // throws when the file is damaged, which must not look like an empty collection
+                if await adoptTransfer() { try await load() }
                 #if DEBUG
-                if Demo.isOn { try await engine.perform { [transfer] in try Demo.fill($0); try Demo.deliver(to: transfer.folder) } }
+                if Demo.isOn {
+                    try await engine.perform { [transfer] in try Demo.fill($0); try Demo.deliver(to: transfer.folder) }
+                    try await load()
+                }
                 #endif
-                await refresh()
                 phase = .ready
                 #if DEBUG
                 if Demo.isOn, CommandLine.arguments.contains("-import") { importing = ImportRequest(files: [Demo.package]) }
+                if Demo.isOn, CommandLine.arguments.contains("-table") { importing = ImportRequest(files: [Demo.table]) }
                 if let place = Demo.place { handle(place) }
                 Demo.turn()
                 Demo.copy()
                 #endif
                 await collectSharedNotes()
             } catch {
-                phase = .failed(error.localizedDescription)
+                await fail(error)
             }
         }
         openTask = task
@@ -114,11 +117,38 @@ final class AppModel {
     private let transfer = Transfer(folder: URL.documentsDirectory.appending(path: "Transfer", directoryHint: .isDirectory))
 
     /// Use a collection that was copied onto this phone, as long as there is none yet. True when there was one.
-    @discardableResult private func adoptTransfer() async -> Bool {
+    private func adoptTransfer() async -> Bool {
         do { return try await engine.perform { [transfer, files] in try transfer.adoptIfEmpty($0, files) } } catch {
             show(error)
             return false
         }
+    }
+
+    /// The collection cannot be used. It is closed, so that nothing writes to it any more.
+    private func fail(_ error: any Error) async {
+        phase = .failed(error.localizedDescription)
+        (study, adding, importing) = (nil, nil, nil)
+        try? await engine.perform { try $0.close() }
+    }
+
+    /// Go on with a backup, or with nothing, when the collection does not open. The damaged file is kept next to the backups.
+    /// To sync then brings the copy on AnkiWeb, now or as soon as there is a connection.
+    func recover(from package: URL?, thenSync: Bool = false) async {
+        phase = .opening
+        do {
+            let files = files, folder = Backups.folder
+            try await engine.perform { engine in
+                try? engine.close()
+                try engine.recover(files, from: package, keeping: folder)
+            }
+            try await load()
+            phase = .ready
+        } catch {
+            let isBackupsFault = package != nil && (error as? EngineError).map { !$0.isDiskFull } == true
+            return await fail(isBackupsFault ? PlainError("This backup does not open either. Please choose another one.") : error)
+        }
+        if thenSync { return await sync.sync(media: settings.syncMedia) }
+        toast = Toast(text: package == nil ? "This is a new, empty collection" : "Backup restored")
     }
 
     func retryOpen() async {
@@ -145,15 +175,17 @@ final class AppModel {
     // MARK: Reading
 
     func refresh() async {
-        do {
-            (decks, isOutdated) = try await engine.perform { (try $0.decks(), $0.isOutdated()) }
-            changes += 1
-            guard !isOutdated else { return } // the engine counts nothing before the update
-            activity = try await engine.perform { try $0.activity() }
-            publishSoon()
-        } catch {
-            show(error)
+        do { try await load() } catch { show(error) }
+    }
+
+    private func load() async throws {
+        (decks, isOutdated) = try await engine.perform { (try $0.decks(), $0.isOutdated()) }
+        changes += 1
+        guard !isOutdated else { return } // the engine counts nothing before the update
+        do { activity = try await engine.perform { try $0.activity() } } catch let error as EngineError where !error.isDamage {
+            show(error) // one card that makes no sense must not lock out all others
         }
+        publishSoon()
     }
 
     var allDecks: [DeckNode] { decks.flatMap(\.all) }
@@ -211,6 +243,12 @@ final class AppModel {
         } catch { show(error) }
     }
 
+    /// Show these cards in Browse.
+    func browse(_ what: BrowseModel.Filter.Kind) {
+        browseRequest = what
+        tab = .browse
+    }
+
     /// Take back the last change, or the one called `step` as long as nothing else was changed after it.
     func undo(_ step: String? = nil) async {
         do {
@@ -227,8 +265,14 @@ final class AppModel {
     func show(_ error: Error) {
         if (error as? EngineError)?.isInterrupted == true || error is CancellationError { return }
         if (error as? EngineError)?.kind == .schedulerUpgradeRequired { return offerUpdate() }
+        if case .failed = phase { return } // it says what is wrong already
         if (error as? EngineError)?.isCollectionClosed == true { return phase = .failed("It was closed for a moment and did not open again.") }
-        toast = Toast(text: error.localizedDescription, symbol: "exclamationmark.triangle.fill", isError: true)
+        if (error as? EngineError)?.isDamage == true {
+            Task { await fail(error) }
+            return
+        }
+        let advice = (error as? EngineError)?.isUnreadable == true ? " “Check the database” in Settings repairs that." : ""
+        toast = Toast(text: error.localizedDescription + advice, symbol: "exclamationmark.triangle.fill", isError: true)
     }
 
     /// True when a change to note types would turn the next ordinary sync into one that replaces a whole side.
@@ -252,11 +296,11 @@ final class AppModel {
 
     private func update() async {
         do { try await backups.create(force: true) } catch { return show(error) }
-        await apply { engine in
+        let done = await apply { engine in
             try engine.updateScheduler()
             return Toast(text: "Your collection is up to date")
         }
-        if sync.account != nil { await sync.sync(media: settings.syncMedia) }
+        if done, sync.account != nil { await sync.sync(media: settings.syncMedia) }
     }
 
     // MARK: Studying

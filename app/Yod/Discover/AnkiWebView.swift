@@ -90,11 +90,13 @@ final class DownloadingPage: NSObject {
     @ObservationIgnored private var current: WKDownload?
     @ObservationIgnored private var target: URL?
     @ObservationIgnored private var suggested = "Deck.apkg"
+    @ObservationIgnored private var voice: PageVoice?
 
     override init() {
         super.init()
         view.navigationDelegate = self
-        view.uiDelegate = self
+        voice = PageVoice { [view] in view.load($0) }
+        view.uiDelegate = voice
         view.allowsBackForwardNavigationGestures = true
         watching = [
             view.observe(\.estimatedProgress) { [weak self] view, _ in MainActor.assumeIsolated { self?.progress = view.estimatedProgress } },
@@ -119,7 +121,7 @@ final class DownloadingPage: NSObject {
     }
 }
 
-extension DownloadingPage: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+extension DownloadingPage: WKNavigationDelegate, WKDownloadDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
         let headers = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition") ?? ""
         return headers.lowercased().hasPrefix("attachment") || !response.canShowMIMEType ? .download : .allow
@@ -131,12 +133,6 @@ extension DownloadingPage: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegat
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { begin(download) }
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { begin(download) }
-
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction,
-                 windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if action.targetFrame == nil { webView.load(action.request) }
-        return nil
-    }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
         // 102: the page turned into a download, which is what we want.

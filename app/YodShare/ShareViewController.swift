@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
+        isModalInPresentation = true // a swipe must not throw away what was written
         let form = UIHostingController(rootView: ShareForm(load: { [weak self] in await self?.read() ?? .init() }) { [weak self] in
             self?.extensionContext?.completeRequest(returningItems: nil)
         })

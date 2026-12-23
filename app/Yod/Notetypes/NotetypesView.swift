@@ -117,6 +117,7 @@ struct NotetypeEditor: View {
         .navigationTitle(original.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(type != original)
+        .interactiveDismissDisabled(type != original)
         .toolbar {
             if type != original {
                 ToolbarItem(placement: .cancellationAction) { Button("Undo changes") { type = original } }
@@ -150,7 +151,7 @@ struct NotetypeEditor: View {
 
     private func deleteFields(_ at: IndexSet) {
         guard type.fields.count > at.count, !at.contains(where: { type.fields[$0].config.preventDeletion }) else {
-            return app.show(EngineError(kind: .invalidInput, message: "This field cannot be deleted."))
+            return app.show(PlainError("This field cannot be deleted."))
         }
         let sort = type.fields[safe: Int(type.config.sortFieldIdx)]?.name
         type.fields.remove(atOffsets: at)
@@ -159,7 +160,10 @@ struct NotetypeEditor: View {
 
     private func addField() {
         let name = newName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty, !type.fields.contains(where: { $0.name == name }) else { return }
+        guard !name.isEmpty else { return }
+        guard !type.fields.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else {
+            return app.show(PlainError("There is a field with this name already."))
+        }
         var field = Anki_Notetypes_Notetype.Field()
         field.name = name
         field.config = type.fields.last?.config ?? .init()
@@ -240,7 +244,7 @@ private struct TemplateEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                (page?.background ?? Color(.systemBackground))
+                (page?.background ?? app.paper)
                 if let page { CardWebView(page: page) }
                 if let problem { Text(problem).font(.footnote).padding().background(.regularMaterial, in: .rect(cornerRadius: 14)).padding() }
             }
@@ -266,7 +270,7 @@ private struct TemplateEditor: View {
             .disabled(part == .style)
         }
         .task {
-            let page = CardPage(engine: app.engine, media: app.files.media)
+            let page = CardPage(engine: app.engine, media: app.files.media, isQuiet: true) // it is drawn anew with every letter
             page.configure(night: scheme == .dark, settings: app.settings, scale: 1)
             self.page = page
             let id = type.id, blank = type.fields.map { "(\($0.name))" }, cloze = type.config.kind == .cloze

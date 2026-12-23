@@ -11,6 +11,8 @@ nonisolated enum MediaMaker {
         var isImage: Bool
     }
 
+    static let unreadable = PlainError("This picture could not be read.")
+
     static func stamp(_ prefix: String, _ ext: String) -> String {
         "\(prefix)-\(Int(Date.now.timeIntervalSince1970 * 1000)).\(ext)"
     }
@@ -18,8 +20,8 @@ nonisolated enum MediaMaker {
     /// Photos shrink to a sensible size and become JPEG, because HEIC does not open everywhere.
     /// Drawings, GIFs and small web pictures stay exactly as they are.
     static func image(_ data: Data, type: UTType? = nil, longestSide: CGFloat = 1600) -> File? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let kind = CGImageSourceGetType(source).flatMap({ UTType($0 as String) }) ?? type else {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), let kind = CGImageSourceGetType(source).flatMap({ UTType($0 as String) }) else {
+            // The system does not read SVG, but a card shows it.
             return type == .svg ? File(name: stamp("picture", "svg"), data: data, isImage: true) : nil
         }
         let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]

@@ -7,6 +7,7 @@ struct FilteredDeckView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Anki_Decks_FilteredDeckForUpdate?
+    @State private var original: Anki_Decks_FilteredDeckForUpdate?
     @State private var orders: [String] = []
     @State private var matches: [Int] = [0, 0]
 
@@ -35,16 +36,18 @@ struct FilteredDeckView: View {
             .navigationTitle(deck == 0 ? "New filtered deck" : "Edit filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton { draft != original } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(deck == 0 ? "Create" : "Rebuild", systemImage: "checkmark") { save() }.disabled(draft == nil)
                 }
             }
         }
+        .interactiveDismissDisabled(draft != original)
         .task {
             let deck = deck
             do { (draft, orders) = try await app.engine.perform { (try $0.getOrCreateFilteredDeck(.init(deck)), try $0.filteredDeckOrderLabels().vals.map(\.strippingIsolates)) } }
             catch { app.show(error); dismiss() }
+            original = draft
         }
         .task(id: draft?.config.searchTerms.map(\.search)) { await count() }
     }

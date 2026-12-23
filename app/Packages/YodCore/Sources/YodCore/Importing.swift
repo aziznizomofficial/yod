@@ -199,7 +199,7 @@ extension Engine {
         for i in stride(from: 0, to: notes.count, by: step) {
             for id in try cardsOfNote(.init(notes[i])).cids.prefix(1) {
                 let card = try getCard(.init(id))
-                let name = try getDeck(.init(card.originalDeckID != 0 ? card.originalDeckID : card.deckID)).name
+                let name = try getDeck(.init(card.homeDeck)).name
                 let parts = name.split(separator: "::")
                 parents = parents.map { zip($0, parts).prefix { $0 == $1 }.map(\.0) } ?? parts
             }
@@ -217,6 +217,36 @@ extension Engine {
         request.mediaFolder = files.media.path(percentEncoded: false)
         request.mediaDb = files.mediaDB.path(percentEncoded: false)
         try importCollectionPackage(request)
+    }
+
+    /// Put a backup, or an empty collection, in place of one whose file is damaged, and open it. The damaged file goes
+    /// into `folder`. When the backup is no good either, everything stays as it was. The collection has to be closed.
+    public func recover(_ files: CollectionFiles, from package: URL?, keeping folder: URL) throws {
+        let manager = FileManager.default, own = files.collection.path(percentEncoded: false)
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        let kept = folder.appending(path: "damaged-\(Int(Date.now.timeIntervalSince1970)).anki2").path(percentEncoded: false)
+        let endings = ["", "-wal", "-shm"]
+        var moved: [String] = []
+        func putBack() { for ending in moved { try? manager.moveItem(atPath: kept + ending, toPath: own + ending) } }
+        do {
+            for ending in endings where manager.fileExists(atPath: own + ending) {
+                try manager.moveItem(atPath: own + ending, toPath: kept + ending)
+                moved.append(ending)
+            }
+        } catch {
+            putBack()
+            throw error
+        }
+        do {
+            if let package { try replaceCollection(files, with: package) }
+            try open(files)
+            _ = try decks() // a file can open and still have damage inside
+        } catch {
+            try? close()
+            for ending in endings { try? manager.removeItem(atPath: own + ending) } // what came in place of the moved files
+            putBack()
+            throw error
+        }
     }
 }
 

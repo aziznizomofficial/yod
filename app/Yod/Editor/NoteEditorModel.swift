@@ -13,6 +13,8 @@ final class NoteEditorModel {
     let app: AppModel
     let page: EditorPage
     let mode: Mode
+    /// Opened from the note that has the same first field. It does not lead back there.
+    private let isTwin: Bool
     var isAdding: Bool { if case .add = mode { true } else { false } }
 
     private(set) var note = Anki_Notes_Note()
@@ -22,9 +24,10 @@ final class NoteEditorModel {
     private(set) var cards: [Int64] = []
     private(set) var isLoaded = false
     private(set) var isSaving = false
-    private(set) var hasDuplicate = false
     /// Notes added since this screen opened, newest first.
     private(set) var added: [Added] = []
+    /// Another note with the same first field, once somebody has asked to see it.
+    var twin: Int64?
 
     struct Added: Identifiable, Equatable { var id: Int64; var title: String }
 
@@ -32,9 +35,10 @@ final class NoteEditorModel {
     @ObservationIgnored private var check: Task<Void, Never>?
     @ObservationIgnored private var night = false
 
-    init(app: AppModel, mode: Mode) {
+    init(app: AppModel, mode: Mode, isTwin: Bool) {
         self.app = app
         self.mode = mode
+        self.isTwin = isTwin
         page = EditorPage(engine: app.engine, media: app.files.media)
         page.onChange = { [weak self] in self?.changed($0, $1) }
         page.onPin = { [weak self] in self?.pin($0, $1) }
@@ -42,6 +46,7 @@ final class NoteEditorModel {
             Task { await self?.insertImage(data, type: UTType(mimeType: type), into: index) }
         }
         page.onRemoteImages = { [weak self] index in Task { await self?.keepRemoteImages(in: index) } }
+        page.onTwin = { [weak self] in Task { await self?.findTwin() } }
         page.onReload = { [weak self] in Task { if let self, self.isLoaded { await self.show(focus: self.page.focused) } } }
     }
 
@@ -71,7 +76,7 @@ final class NoteEditorModel {
                     out.type = try engine.getNotetype(.init(out.note.notetypeID))
                     out.cards = try engine.cardsOfNote(.init(id)).cids
                     if let card = try out.cards.first.map({ try engine.getCard(.init($0)) }) {
-                        out.deck = card.originalDeckID != 0 ? card.originalDeckID : card.deckID
+                        out.deck = card.homeDeck
                     }
                 case .add(let wanted, let like):
                     let defaults = try engine.defaultsForAdding(.init())
@@ -102,7 +107,6 @@ final class NoteEditorModel {
             cards = loaded.cards
             isLoaded = true
             await show(focus: isAdding ? firstEmpty : nil)
-            scheduleCheck()
         } catch {
             app.show(error)
         }
@@ -133,6 +137,7 @@ final class NoteEditorModel {
                 sticky: field.config.sticky, canPin: isAdding)
         }
         page.load(fields, night: night, plainPaste: plainPaste, focus: focus)
+        scheduleCheck() // and none of what was there before
     }
 
     func theme(night: Bool) {
@@ -190,7 +195,6 @@ final class NoteEditorModel {
             UserDefaults.standard.set(id, forKey: "lastNotetype")
             await show(focus: isOcclusion ? nil : firstEmpty)
             if isOcclusion { page.blur() }
-            scheduleCheck()
         } catch { app.show(error) }
     }
 
@@ -201,14 +205,13 @@ final class NoteEditorModel {
         Task { _ = try? await app.engine.perform { try $0.updateNotetype(type) } }
     }
 
-    private func scheduleCheck() {
+    func scheduleCheck() {
         check?.cancel()
         let note = note
         check = Task {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let state = try? await app.engine.perform({ try $0.noteFieldsCheck(note).state }), !Task.isCancelled else { return }
-            hasDuplicate = state == .duplicate
-            page.warn(0, Self.message(state), duplicate: state == .duplicate)
+            page.warn(0, Self.message(state), duplicate: state == .duplicate && !isTwin)
         }
     }
 
@@ -221,14 +224,15 @@ final class NoteEditorModel {
         }
     }
 
-    /// The text Anki would search for to show the notes with the same first field.
-    func duplicateSearch() async -> String? {
-        let id = type.id, first = note.fields.first ?? ""
-        return try? await app.engine.perform { engine in
-            try engine.searchText {
-                $0.dupe.notetypeID = id
-                $0.dupe.firstField = first
-            }
+    /// The newest other note of this type with the same first field.
+    private func findTwin() async {
+        let type = type.id, note = note
+        page.blur()
+        twin = try? await app.engine.perform { engine in
+            try engine.searchNotes(engine.searchText {
+                $0.dupe.notetypeID = type
+                $0.dupe.firstField = note.fields.first ?? ""
+            }).last { $0 != note.id }
         }
     }
 
@@ -248,6 +252,7 @@ final class NoteEditorModel {
         guard isAdding, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
+        await page.catchUp()
         let note = await stored(), deck = deck
         do {
             let state = try await app.engine.perform { try $0.noteFieldsCheck(note).state }
@@ -277,7 +282,6 @@ final class NoteEditorModel {
             fresh.tags = note.tags
             self.note = fresh
             original = fresh
-            hasDuplicate = false
             await show(focus: firstEmpty)
             await app.refresh()
             return true
@@ -288,16 +292,18 @@ final class NoteEditorModel {
     }
 
     func save() async -> Bool {
-        guard !isAdding, isChanged, !isSaving else { return true }
+        guard !isAdding, !isSaving else { return true }
         isSaving = true
         defer { isSaving = false }
-        let note = await stored()
+        await page.catchUp()
+        guard isChanged else { return true }
+        let shown = self.note, note = await stored()
         let done = await app.change { engine in
             var request = Anki_Notes_UpdateNotesRequest()
             request.notes = [note]
             try engine.updateNotes(request)
         }
-        if done { original = self.note }
+        if done { original = shown }
         return done
     }
 
@@ -362,9 +368,7 @@ final class NoteEditorModel {
 
     func insertImage(_ data: Data, type: UTType? = nil, into index: Int? = nil) async {
         let index = index ?? page.focused ?? 0
-        guard let image = MediaMaker.image(data, type: type) else {
-            return app.show(EngineError(kind: .invalidInput, message: "This picture could not be read."))
-        }
+        guard let image = MediaMaker.image(data, type: type) else { return app.show(MediaMaker.unreadable) }
         await insert(image, into: index)
     }
 

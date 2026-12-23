@@ -63,7 +63,7 @@ struct ImportView: View {
                 if let sample = model.sample { SampleHeader(sample: sample); SampleCards(sample: sample) }
                 Label {
                     Text(have == 0 ? "This is a whole collection. It becomes the collection on this phone."
-                         : "This is a whole collection. It replaces the \(have.named("card")) on this phone. A backup of them is made first.")
+                         : "This is a whole collection. It replaces the one on this phone, which has \(have.named("card")). A backup is made first.")
                 } icon: { Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Palette.accent) }
                     .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -72,7 +72,7 @@ struct ImportView: View {
         .safeAreaBar(edge: .bottom) {
             BigButton(have == 0 ? "Use this collection" : "Replace my collection") { have == 0 ? start(model) : (confirmsReplace = true) }
         }
-        .confirmationDialog("Replace the \(have.named("card")) on this phone?", isPresented: $confirmsReplace, titleVisibility: .visible) {
+        .confirmationDialog("Replace the collection on this phone?", isPresented: $confirmsReplace, titleVisibility: .visible) {
             Button("Replace", role: .destructive) { start(model) }
         }
     }
@@ -301,8 +301,7 @@ private struct ImportDone: View {
     private func show() {
         close()
         let notes = summary.touched
-        // A search with thousands of ids is slow, and "added today" finds the same notes after a big import.
-        app.browseRequest = .search(notes.count <= 300 ? "nid:" + notes.map(String.init).joined(separator: ",") : summary.added.isEmpty ? "edited:1" : "added:1")
-        app.tab = .browse
+        // Thousands of ids make a slow search, and "added today" finds the same notes after a big import.
+        app.browse(notes.count <= 5000 ? .imported(notes) : summary.added.isEmpty ? .edited(1) : .added(1))
     }
 }

@@ -94,7 +94,7 @@ struct StudyView: View {
         model.page.configure(night: app.isNight, settings: app.settings, top: top, bottom: bottom)
     }
 
-    private var background: Color { model.phase == .finished ? .black : model.page.background ?? Color(.systemBackground) }
+    private var background: Color { model.phase == .finished ? .black : model.page.background ?? app.paper }
     /// Bars follow the card: a template may be light even when the phone is dark.
     private var barScheme: ColorScheme {
         if model.phase == .finished { return .dark }
@@ -233,7 +233,7 @@ struct StudyView: View {
                     }
                     Button(model.audio.isRecording ? "Stop recording" : "Record my voice",
                            systemImage: model.audio.isRecording ? "stop.circle" : "mic") {
-                        if model.audio.isRecording { model.audio.stopRecording() } else { Task { await model.audio.startRecording() } }
+                        if model.audio.isRecording { model.audio.stopRecording() } else { Task { do { try await model.audio.startRecording() } catch { app.show(error) } } }
                     }
                     Button(isDrawing ? "Put the pen away" : "Write on the card", systemImage: "pencil.and.scribble") { isDrawing.toggle() }
                     if item.options.canAutoAdvance {
@@ -254,7 +254,7 @@ struct StudyView: View {
                 }
                 Section {
                     Button("Deck options", systemImage: "slider.horizontal.3") {
-                        sheet = .options(item.queued.card.originalDeckID != 0 ? item.queued.card.originalDeckID : item.queued.card.deckID)
+                        sheet = .options(item.queued.card.homeDeck)
                     }
                     Button("Delete note", systemImage: "trash", role: .destructive) { deleting = item.card.noteID }
                 }

@@ -41,6 +41,7 @@ enum Scanner {
 /// The system's document camera: finds the page, straightens it, takes several pages in a row.
 struct DocumentCamera: UIViewControllerRepresentable {
     var use: ([Data]) -> Void
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
@@ -59,6 +60,9 @@ struct DocumentCamera: UIViewControllerRepresentable {
             parent.dismiss()
         }
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { parent.dismiss() }
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: any Error) { parent.dismiss() }
+        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: any Error) {
+            parent.app.show(error)
+            parent.dismiss()
+        }
     }
 }

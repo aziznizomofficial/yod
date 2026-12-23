@@ -3,6 +3,14 @@ import SwiftUI
 import WebKit
 import YodCore
 
+extension AppModel {
+    /// What plain cards lie on (see card.js). A screen wears it until a card is there, so its colour doesn't change then.
+    var paper: Color {
+        guard settings.refineCards else { return Color(.systemBackground) }
+        return isNight ? Color(red: 23 / 255, green: 22 / 255, blue: 28 / 255) : Color(red: 251 / 255, green: 250 / 255, blue: 247 / 255)
+    }
+}
+
 /// Owns the web view that shows cards. One instance is kept for a whole study session, so cards appear at once.
 @Observable
 final class CardPage: NSObject {
@@ -33,6 +41,7 @@ final class CardPage: NSObject {
         var night = false
         var centered = true
         var refined = true
+        var scale = 1.0
         var top = 0.0
         var bottom = 0.0
     }
@@ -42,8 +51,10 @@ final class CardPage: NSObject {
     @ObservationIgnored private var waiting: [() async -> Void] = []
     @ObservationIgnored private var serial = 0
     @ObservationIgnored private let touches = TouchClock()
+    @ObservationIgnored private var voice: PageVoice?
 
-    init(engine: Engine, media: URL) {
+    /// A quiet page keeps to itself what scripts on its cards want to say.
+    init(engine: Engine, media: URL, isQuiet: Bool = false) {
         let config = WKWebViewConfiguration()
         site = LocalSite(engine: engine, media: media)
         config.setURLSchemeHandler(site, forURLScheme: LocalSite.scheme)
@@ -55,7 +66,10 @@ final class CardPage: NSObject {
         super.init()
         config.userContentController.add(WeakMessageHandler(self), name: "yod")
         webView.navigationDelegate = self
-        webView.uiDelegate = self
+        voice = PageVoice(isQuiet: isQuiet) { [weak self] request in
+            if let self, let url = request.url { Browser.open(url, asks: !touches.isRecent) }
+        }
+        webView.uiDelegate = voice
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
@@ -85,10 +99,9 @@ final class CardPage: NSObject {
     }
 
     func configure(night: Bool, settings: Settings, scale: Double? = nil, top: Double = 0, bottom: Double = 0) {
+        // The page zooms by itself, because pageZoom makes it wider than the screen. A CSS pixel is then no longer a point.
         let scale = scale ?? settings.cardScale
-        if webView.pageZoom != scale { webView.pageZoom = scale }
-        // Page zoom scales CSS pixels too, so undo it for the space under the bars.
-        let new = Setup(night: night, centered: settings.centerCards, refined: settings.refineCards, top: top / scale, bottom: bottom / scale)
+        let new = Setup(night: night, centered: settings.centerCards, refined: settings.refineCards, scale: scale, top: top / scale, bottom: bottom / scale)
         webView.scrollView.verticalScrollIndicatorInsets = UIEdgeInsets(top: top, left: 0, bottom: bottom, right: 0)
         guard new != setup else { return }
         setup = new
@@ -168,7 +181,7 @@ extension CardPage: WKScriptMessageHandler {
     }
 }
 
-extension CardPage: WKNavigationDelegate, WKUIDelegate {
+extension CardPage: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Task {
             await webView.run("yodCard.setup", setup)
@@ -188,12 +201,6 @@ extension CardPage: WKNavigationDelegate, WKUIDelegate {
         }
         if action.navigationType == .linkActivated { Browser.open(url, asks: !touches.isRecent) }
         return .cancel
-    }
-
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { Browser.open(url, asks: !touches.isRecent) }
-        return nil
     }
 
     /// iOS stops the web process when memory is short. Load the page again; the study screen redraws its card.

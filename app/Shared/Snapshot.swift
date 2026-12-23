@@ -28,6 +28,8 @@ nonisolated struct Snapshot: Codable, Equatable, Sendable {
         /// A small copy of the front's picture in the shared folder.
         var picture: String?
         var due: Int { new + learning + review }
+        /// It only works in the app.
+        var isBlank: Bool { front.isEmpty && back.isEmpty && picture == nil }
     }
 
     var date = Date.now

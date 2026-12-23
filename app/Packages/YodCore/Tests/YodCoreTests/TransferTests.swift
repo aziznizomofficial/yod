@@ -99,6 +99,82 @@ import Testing
         #expect(try box.engine.searchNotes("safe").count == 1)
     }
 
+    /// The file is garbage, was cut short, or has a bad stretch in the middle. The last one even opens.
+    @Test(arguments: ["garbage", "cut", "middle"]) func aDamagedCollectionGivesWayToABackup(_ harm: String) throws {
+        let box = try Sandbox(), backups = box.home.appending(path: "Backups")
+        for i in 0..<2000 { try box.add("Basic", ["front \(i)", String(repeating: "back \(i) ", count: 20)]) }
+        #expect(try box.engine.backup(to: backups, force: true))
+        let backup = try #require(FileManager.default.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil).first)
+        try box.engine.close()
+        var data = try Data(contentsOf: box.files.collection)
+        switch harm {
+        case "garbage": data = Data(repeating: 0x55, count: 100_000)
+        case "cut": data = data.prefix(data.count / 2)
+        default: data.replaceSubrange(data.count / 3 ..< data.count / 3 * 2, with: Data(repeating: 0x55, count: data.count / 3))
+        }
+        try data.write(to: box.files.collection)
+        let problem = #expect(throws: EngineError.self) {
+            try box.engine.open(box.files)
+            _ = try box.engine.decks()
+        }
+        #expect(problem?.isDamage == true && problem?.localizedDescription == "The file is damaged.")
+        try? box.engine.close()
+        data = try Data(contentsOf: box.files.collection) // opening it changed some bytes
+
+        // A backup that is no good leaves everything as it was.
+        let bad = file("bad.colpkg")
+        try Data("not a zip".utf8).write(to: bad)
+        let refusal = #expect(throws: EngineError.self) { try box.engine.recover(box.files, from: bad, keeping: backups) }
+        #expect(refusal?.localizedDescription == "This file is damaged or incomplete.")
+        #expect(try Data(contentsOf: box.files.collection) == data)
+        // So does a folder that cannot take the damaged file.
+        let locked = file("x").deletingLastPathComponent().appending(path: "Locked")
+        try FileManager.default.createDirectory(at: locked, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o500])
+        #expect(throws: CocoaError.self) { try box.engine.recover(box.files, from: backup, keeping: locked) }
+        #expect(try Data(contentsOf: box.files.collection) == data)
+
+        try box.engine.recover(box.files, from: backup, keeping: backups)
+        #expect(try box.engine.searchNotes("").count == 2000)
+        let kept = try FileManager.default.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix("damaged-") && $0.pathExtension == "anki2" }
+        #expect(kept.count == 1)
+        #expect(try Data(contentsOf: #require(kept.first)) == data)
+
+        try box.engine.close()
+        try box.engine.recover(box.files, from: nil, keeping: file("x").deletingLastPathComponent())
+        #expect(try box.engine.searchNotes("").isEmpty)
+    }
+
+    /// The list of pictures and sounds is a file of its own, and no reason to give up the collection.
+    @Test func aDamagedListOfPicturesIsMadeAnew() throws {
+        let box = try Sandbox(), picture = Data("picture".utf8)
+        try box.add("Basic", [#"<img src="one.png">"#, ""])
+        #expect(try box.engine.addMedia(picture, name: "one.png") == "one.png")
+        for harm in [Data(repeating: 0x55, count: 30_000), Data("SQLite format 3\0".utf8) + Data(repeating: 0x55, count: 30_000)] {
+            box.files.forgetSyncedMedia()
+            try harm.write(to: box.files.mediaDB)
+            #expect(box.files.hasDamagedMediaList)
+            #expect(try box.engine.addMedia(picture, name: "one.png") == "one.png")
+            #expect(!box.files.hasDamagedMediaList)
+            #expect(try box.engine.checkMedia().missing.isEmpty)
+        }
+        #expect(try box.engine.decks().count == 1)
+    }
+
+    /// One value that cannot be is no damage of the file: the decks are there, and the check puts it right.
+    @Test func aCardThatMakesNoSenseLocksNobodyOut() throws {
+        let box = try Sandbox()
+        try box.add("Basic", ["question", "answer"])
+        try box.engine.close()
+        try box.sql("UPDATE cards SET ivl = -5")
+        try box.engine.open(box.files)
+        #expect(try box.engine.decks().count == 1)
+        let problem = #expect(throws: EngineError.self) { try box.engine.activity() }
+        #expect(problem?.isDamage == false && problem?.isUnreadable == true)
+        #expect(problem?.localizedDescription == "Some of the cards cannot be read.")
+        _ = try box.engine.checkDatabase()
+        #expect(try box.engine.activity().answered == 0)
+    }
+
     // MARK: Copied over by hand
 
     /// A folder as it looks some seconds after everything was copied into it.
@@ -152,7 +228,7 @@ import Testing
         try settle(transfer.folder)
         _ = try to.engine.deck(named: "Mine")
 
-        #expect(throws: EngineError.self) { try transfer.adoptIfEmpty(to.engine, to.files) }
+        #expect(throws: Transfer.Rejected.self) { try transfer.adoptIfEmpty(to.engine, to.files) }
         #expect(try to.engine.deckNames().map(\.name).contains("Mine"), "the collection that was there still works")
         #expect(exists(transfer.folder.appending(path: "Could not be opened/collection.anki2")))
         #expect(try !transfer.adoptIfEmpty(to.engine, to.files), "it is not tried again")

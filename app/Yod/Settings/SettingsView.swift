@@ -6,6 +6,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var anki: Anki_Config_Preferences?
     @State private var saved: Anki_Config_Preferences?
+    /// A switch is on only when it really has an effect.
+    @State private var allowed = Reminders.Permission()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var picksFile = false
     @State private var exports = false
 
@@ -25,13 +28,13 @@ struct SettingsView: View {
                     }
                 }
                 Section("Reminders") {
-                    Toggle("Remind me every day", isOn: Binding(get: { settings.remind }, set: { remind($0) }))
-                    if settings.remind {
+                    Toggle("Remind me every day", isOn: Binding(get: { settings.remind && allowed.toRemind }, set: { remind($0) }))
+                    if settings.remind, allowed.toRemind {
                         DatePicker("Time", selection: Binding(
                             get: { Calendar.current.date(bySettingHour: settings.reminderMinutes / 60, minute: settings.reminderMinutes % 60, second: 0, of: .now) ?? .now },
                             set: { settings.reminderMinutes = Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0) }), displayedComponents: .hourAndMinute)
                     }
-                    Toggle("Show due cards on the app icon", isOn: Binding(get: { settings.badge }, set: { badge($0) }))
+                    Toggle("Show due cards on the app icon", isOn: Binding(get: { settings.badge && allowed.toCount }, set: { badge($0) }))
                 }
                 Section("Collection") {
                     NavigationLink("Note types") { NotetypesView() }
@@ -57,11 +60,14 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark") { dismiss() } } }
             .sheet(isPresented: $exports) { ExportView(deck: nil) }
             .fileImporter(isPresented: $picksFile, allowedContentTypes: DiscoverView.fileTypes) { result in
-                guard case .success(let url) = result else { return }
-                dismiss()
-                Task {
-                    try? await Task.sleep(for: .milliseconds(500))
-                    app.importing = .init(files: [url])
+                switch result {
+                case .failure(let error): app.show(error)
+                case .success(let url):
+                    dismiss()
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(500))
+                        app.importing = .init(files: [url])
+                    }
                 }
             }
         }
@@ -69,6 +75,7 @@ struct SettingsView: View {
             anki = try? await app.engine.perform { try $0.getPreferences() }
             saved = anki
         }
+        .task(id: scenePhase) { allowed = await Reminders.permission() } // again after a visit to iOS's own Settings
         .onChange(of: settings.reminderMinutes) { plan() }
         .onDisappear { plan() }
     }
@@ -86,20 +93,28 @@ struct SettingsView: View {
     private func plan() { Task { await Reminders.schedule(from: app.snapshot, settings: app.settings) } }
 
     private func remind(_ on: Bool) {
-        guard on else { app.settings.remind = false; return plan() }
         Task {
-            guard await Reminders.requestPermission() else { return app.show(PlainError("Allow notifications for Yod in the Settings app first.")) }
-            app.settings.remind = true
+            if on { guard await isAllowed(\.toRemind) else { return } }
+            app.settings.remind = on
             plan()
         }
     }
 
     private func badge(_ on: Bool) {
-        app.settings.badge = on
         Task {
-            if on { _ = await Reminders.requestPermission() }
+            if on { guard await isAllowed(\.toCount) else { return } }
+            app.settings.badge = on
             await app.refresh()
         }
+    }
+
+    private func isAllowed(_ what: KeyPath<Reminders.Permission, Bool>) async -> Bool {
+        allowed = await Reminders.askPermission()
+        if allowed[keyPath: what] { return true }
+        UIAlertController("Notifications are off", "iOS does not let Yod send any. You can change that in the Settings app.", cancel: "Not now", actions: [("Open Settings", {
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+        })]).showWhenPossible()
+        return false
     }
 }
 
@@ -166,7 +181,7 @@ private struct CardLookSettings: View {
         Form {
             Section {
                 ZStack {
-                    page?.background ?? Color(.systemBackground)
+                    page?.background ?? app.paper
                     if let page { CardWebView(page: page).allowsHitTesting(false) }
                 }
                 .frame(height: 320)

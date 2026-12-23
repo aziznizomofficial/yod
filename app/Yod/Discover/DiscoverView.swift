@@ -45,7 +45,7 @@ struct DiscoverView: View {
             Button("Cancel", role: .cancel) {}
             Button("Get") {
                 guard let url = Downloads.direct(link) else { return app.show(PlainError("That is not a web address.")) }
-                app.toast = Toast(text: "Getting the deck…", symbol: "arrow.down.circle.fill")
+                app.toast = Toast(text: Downloads.notice, symbol: "arrow.down.circle.fill")
                 Task { await Downloads.shared.get(url, title: nil, into: app) }
             }
         } message: { Text("A link to an .apkg, .colpkg or .csv file. GitHub, Dropbox and Google Drive links work too.") }

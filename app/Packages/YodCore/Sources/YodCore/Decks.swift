@@ -90,12 +90,17 @@ extension Engine {
 
     // MARK: Cards outside a study session
 
-    /// The next card of any deck. The deck being studied and the undo history stay as they are.
+    /// The next card of any deck. The deck being studied and the undo history stay as they are. One that only works in the
+    /// app has neither text nor picture.
     public func nextCard(in deck: Int64) throws -> TextCard? {
         guard let item = try visit(deck, nextStudyItem) else { return nil }
-        let picture = item.card.question.firstMatch(of: #/<img[^>]*?\ssrc=["']?([^"'\s>]+)/#).map { String($0.1) }
-        return TextCard(id: item.id, deck: deck, deckName: item.deckName, front: item.card.questionText, back: item.card.answerText,
-                        intervals: item.intervals, counts: item.counts, picture: picture?.removingPercentEncoding)
+        var card = TextCard(id: item.id, deck: deck, deckName: item.deckName, front: item.card.questionText, back: item.card.answerText,
+                            intervals: item.intervals, counts: item.counts)
+        if item.card.hidesParts { (card.front, card.back) = ("", "") } else {
+            let picture = item.card.question.firstMatch(of: #/<img[^>]*?\ssrc=["']?([^"'\s>]+)/#).map { String($0.1) }
+            card.picture = picture?.removingPercentEncoding
+        }
+        return card
     }
 
     /// Answer a card from outside a study session. Returns false when it is no longer the next card of its deck, for
@@ -132,4 +137,9 @@ extension Engine {
         }
         throw EngineError(kind: .notFoundError, message: "There is no note type with a front and a back.")
     }
+}
+
+extension Anki_Cards_Card {
+    /// The deck a card belongs to, also while it sits in a filtered one.
+    public var homeDeck: Int64 { originalDeckID != 0 ? originalDeckID : deckID }
 }

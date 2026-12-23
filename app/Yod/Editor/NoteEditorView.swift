@@ -6,13 +6,15 @@ import YodCore
 struct NoteEditorView: View {
     var onSaved: () -> Void = {}
     private let mode: NoteEditorModel.Mode
+    private let isTwin: Bool
     @State private var model: NoteEditorModel?
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
 
-    init(mode: NoteEditorModel.Mode, onSaved: @escaping () -> Void = {}) {
+    init(mode: NoteEditorModel.Mode, isTwin: Bool = false, onSaved: @escaping () -> Void = {}) {
         self.mode = mode
+        self.isTwin = isTwin
         self.onSaved = onSaved
     }
 
@@ -25,7 +27,7 @@ struct NoteEditorView: View {
             }
         }
         .task {
-            if model == nil { model = NoteEditorModel(app: app, mode: mode) }
+            if model == nil { model = NoteEditorModel(app: app, mode: mode, isTwin: isTwin) }
             await model?.load(night: scheme == .dark)
         }
         .onChange(of: scheme) { model?.theme(night: scheme == .dark) }
@@ -43,13 +45,12 @@ private struct EditorScreen: View {
     @State private var picksPhoto = false
     @State private var picksFile = false
     @State private var confirmsDelete = false
-    @State private var confirmsDiscard = false
     @State private var addedCount = 0
     @State private var hasKeyboard = false
     @Environment(\.verticalSizeClass) private var height
 
     enum Sheet: Identifiable {
-        case deck, tags, preview, camera, recorder, drawing, speech(String), lookup(String), occlusion(OcclusionView.Mode), changeType, edit(Int64), info(Int64), bulk
+        case deck, tags, preview, camera, recorder, drawing, speech(String), lookup(String), occlusion(OcclusionView.Mode), changeType, edit(Int64), twin(Int64), info(Int64), bulk
         var id: String { "\(self)" }
     }
 
@@ -68,26 +69,25 @@ private struct EditorScreen: View {
         .toolbar { toolbar }
         .interactiveDismissDisabled(!model.isAdding && model.isChanged)
         .sensoryFeedback(trigger: addedCount) { _, _ in app.settings.haptics ? .success : nil }
-        .sheet(item: $sheet, content: sheetView)
+        .sheet(item: $sheet, onDismiss: model.scheduleCheck, content: sheetView)
+        .onChange(of: model.twin) { _, twin in
+            guard let twin else { return }
+            model.twin = nil
+            sheet = .twin(twin)
+        }
         .photosPicker(isPresented: $picksPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in
             guard let item else { return }
             photo = nil
             Task {
-                guard let data = try? await item.loadTransferable(type: Data.self) else { return }
-                await model.insertImage(data, type: item.supportedContentTypes.first)
+                do { await model.insertImage(try await item.picture(), type: item.supportedContentTypes.first) } catch { app.show(error) }
             }
         }
         .fileImporter(isPresented: $picksFile, allowedContentTypes: [.image, .audio, .movie, .svg]) { result in
-            guard case .success(let url) = result else { return }
-            Task { await attach(url) }
+            Task { do { try await attach(result.get()) } catch { app.show(error) } }
         }
         .confirmationDialog("Delete this note and its \(model.cards.count == 1 ? "card" : "\(model.cards.count) cards")?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Delete note", role: .destructive) { Task { if await model.delete() { onSaved(); dismiss() } } }
-        }
-        .confirmationDialog("Leave without saving your changes?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
-            Button("Discard changes", role: .destructive) { dismiss() }
-            Button("Save") { save() }
         }
     }
 
@@ -110,16 +110,6 @@ private struct EditorScreen: View {
                 Button { sheet = .deck } label: { chip(app.deck(model.deck)?.name ?? "Default", "rectangle.stack") }
                 Button { sheet = .tags } label: {
                     chip(model.note.tags.isEmpty ? "Add tags" : model.note.tags.joined(separator: ", "), "tag")
-                }
-                if model.hasDuplicate {
-                    Button {
-                        Task {
-                            guard let search = await model.duplicateSearch() else { return }
-                            app.browseRequest = .search(search)
-                            app.tab = .browse
-                            dismiss()
-                        }
-                    } label: { chip("Show the other one", "doc.on.doc").foregroundStyle(.orange) }
                 }
             }
             .padding(.horizontal, 16)
@@ -153,7 +143,10 @@ private struct EditorScreen: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Close", systemImage: "xmark") { !model.isAdding && model.isChanged ? confirmsDiscard = true : dismiss() }
+            CancelButton(title: "Close", save: save) {
+                await model.page.catchUp()
+                return !model.isAdding && model.isChanged
+            }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Preview", systemImage: "eye") {
@@ -213,6 +206,7 @@ private struct EditorScreen: View {
         }
         case .changeType: ChangeNotetypeView(notes: [model.note.id], from: model.type.id) { onSaved(); dismiss() }
         case .edit(let id): NoteEditorView(mode: .edit(note: id))
+        case .twin(let id): NoteEditorView(mode: .edit(note: id), isTwin: true)
         case .info(let id): CardInfoView(card: id)
         case .bulk: BulkAddView(deck: model.deck, type: model.type.id)
         }
@@ -235,7 +229,7 @@ private struct EditorScreen: View {
             switch tool {
             case .photo: picksPhoto = true
             case .file: picksFile = true
-            case .camera: sheet = .camera
+            case .camera: app.useCamera { sheet = .camera }
             case .recorder: sheet = .recorder
             case .drawing: sheet = .drawing
             case .speech: sheet = .speech(await model.page.text())
@@ -246,11 +240,10 @@ private struct EditorScreen: View {
         }
     }
 
-    private func attach(_ url: URL) async {
+    private func attach(_ url: URL) async throws {
         let open = url.startAccessingSecurityScopedResource()
         defer { if open { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { return }
-        let type = UTType(filenameExtension: url.pathExtension)
+        let data = try Data(contentsOf: url), type = UTType(filenameExtension: url.pathExtension)
         if type?.conforms(to: .image) == true {
             await model.insertImage(data, type: type)
         } else {

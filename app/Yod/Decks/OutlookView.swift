@@ -129,7 +129,7 @@ struct OutlookView: View {
             }
         }
         .chartXSelection(value: Binding<Date?>(get: { nil }, set: { date in
-            picked = date.map { max(0, Int($0.timeIntervalSinceNow / 86_400)) / span.step }
+            picked = date.map { max(0, Int($0.timeIntervalSince(day(0)) / 86_400)) / span.step }
         }))
         .chartXAxis {
             AxisMarks(values: [0, points.count / 2, points.count - 1].map(day)) { value in
@@ -163,10 +163,10 @@ struct OutlookView: View {
     private func finish(_ outlook: Outlook) -> String {
         if plan.newPerDay == 0 { return "Without new cards, reviews slowly fade out." }
         guard let last = outlook.lastNewDay else { return "New cards last longer than \(span.title)." }
-        return "The last new card comes on \(Calendar.current.date(byAdding: .day, value: last, to: .now)?.formatted(date: .long, time: .omitted) ?? ""). After that the work goes down."
+        return "The last new card comes \(last == 0 ? "today" : "on \(app.activity.date(last).formatted(date: .long, time: .omitted))"). After that the work goes down."
     }
 
-    private func day(_ point: Int) -> Date { Calendar.current.date(byAdding: .day, value: point * span.step, to: Calendar.current.startOfDay(for: .now)) ?? .now }
+    private func day(_ point: Int) -> Date { app.activity.date(point * span.step) }
     private func average(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count) }
     private func duration(_ minutes: Double) -> String {
         let units: Set<Duration.UnitsFormatStyle.Unit> = minutes >= 90 ? [.hours, .minutes] : minutes >= 1 ? [.minutes] : [.seconds]

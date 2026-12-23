@@ -81,19 +81,10 @@ private struct BrowseList: View {
     }
 
     private func follow() {
-        guard let request = app.browseRequest else { return }
+        guard let wanted = app.browseRequest else { return }
         app.browseRequest = nil
-        switch request {
-        case .deck(let name):
-            model.text = ""
-            model.filters = [.init(kind: .deck(name))]
-        case .search(let text):
-            model.filters = []
-            model.text = text
-        case .twins(let notes):
-            model.text = ""
-            model.filters = [.init(kind: .twins(notes))]
-        }
+        model.text = ""
+        model.filters = [.init(kind: wanted)]
     }
 
     // MARK: Parts
@@ -121,10 +112,13 @@ private struct BrowseList: View {
 
     @ViewBuilder private var empty: some View {
         if model.isLoaded, model.ids.isEmpty {
-            if model.text.isEmpty, model.filters.isEmpty {
-                ContentUnavailableView("No cards yet", systemImage: "rectangle.stack", description: Text("Cards you add or import show up here."))
-            } else {
+            if !model.text.isEmpty {
                 ContentUnavailableView.search(text: model.text)
+            } else if !model.filters.isEmpty {
+                ContentUnavailableView("No cards here", systemImage: "line.3.horizontal.decrease",
+                                       description: Text(model.filters.count == 1 ? "Nothing matches this filter." : "Nothing matches all of these filters."))
+            } else {
+                ContentUnavailableView("No cards yet", systemImage: "rectangle.stack", description: Text("Cards you add or import show up here."))
             }
         }
     }
@@ -404,6 +398,6 @@ private struct ReplaceView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .halfSheet()
     }
 }

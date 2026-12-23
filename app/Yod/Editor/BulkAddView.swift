@@ -58,13 +58,16 @@ struct BulkAddView: View {
             .navigationTitle("Add many")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    CancelButton(question: "Leave without adding these notes?", discard: "Discard notes") { !text.isEmpty }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     AddButton(title: chosen.isEmpty ? "Add" : "Add \(chosen.count.formatted())", isReady: !chosen.isEmpty && !isAdding) { await add() }
                 }
                 ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { isTyping = false } }
             }
         }
+        .interactiveDismissDisabled(!text.isEmpty)
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .camera: DocumentCamera { pages in Task { await read(pages) } }.ignoresSafeArea()
@@ -75,7 +78,7 @@ struct BulkAddView: View {
         .onChange(of: photo) { _, item in
             guard let item else { return }
             photo = nil
-            Task { if let data = try? await item.loadTransferable(type: Data.self) { await read([data]) } }
+            Task { do { await read([try await item.picture()]) } catch { app.show(error) } }
         }
         .onChange(of: text) {
             separator = BulkText.guess(text)
@@ -109,7 +112,7 @@ struct BulkAddView: View {
         PasteButton(payloadType: String.self) { strings in Task { @MainActor in text = strings.joined(separator: "\n") } }
             .buttonBorderShape(.capsule).labelStyle(.titleAndIcon)
         if VNDocumentCameraViewController.isSupported {
-            Button("Scan", systemImage: "doc.viewfinder") { sheet = .camera }.buttonStyle(.bordered).buttonBorderShape(.capsule)
+            Button("Scan", systemImage: "doc.viewfinder") { app.useCamera { sheet = .camera } }.buttonStyle(.bordered).buttonBorderShape(.capsule)
         }
         PhotosPicker(selection: $photo, matching: .images) { Label("Photo", systemImage: "photo") }.buttonStyle(.bordered).buttonBorderShape(.capsule)
         if isReading { ProgressView() }

@@ -19,6 +19,9 @@ public struct RenderedCard: Sendable, Equatable {
     /// Text of each side without markup, for read-aloud and accessibility.
     public var questionText = ""
     public var answerText = ""
+    /// A picture with boxes over some parts, which Anki calls image occlusion. A script draws the boxes, so outside of
+    /// the card the picture alone would give the answer away.
+    public var hidesParts: Bool { question.contains("id=\"image-occlusion-container\"") }
 
     /// Swap in other CSS. The engine only knows the saved style, but a template editor shows the one being written.
     public mutating func restyle(css: String) {
@@ -144,9 +147,10 @@ public enum CardRenderer {
         }
     }
 
-    /// The words of a side, for reading aloud and for the widget. What starts a new line on the card does so here too.
+    /// The words of a side without those on its buttons, for reading aloud and for the widget. What starts a new line on
+    /// the card does so here too.
     private static func readable(_ engine: Engine, _ html: String) -> String {
-        html.replacing(#/(?is)<(style|script)\b.*?</\1>/#, with: "").replacing(playPattern, with: " ").replacing(typePattern, with: " ")
+        html.replacing(#/(?is)<(style|script|button)\b.*?</\1>/#, with: "").replacing(playPattern, with: " ").replacing(typePattern, with: " ")
             .split(separator: #/(?i)</?(?:br|hr|div|p|li|ul|ol|table|tr|h[1-6]|blockquote|section)\b[^>]*>/#)
             .map { engine.plainText(String($0)).trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }.joined(separator: "\n")

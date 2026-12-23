@@ -75,14 +75,11 @@ import Testing
 
     @Test func findsNotesThatAreThereTwice() throws {
         let box = try Sandbox()
-        let twins = try [
-            box.add("Basic", ["book", "kitob"]),
-            box.add("Basic (and reversed card)", ["<b>book</b> ", "buch"], deck: "German"),
-            box.add("Basic", [#"<img src="sun.png">"#, "sun"]),
-            box.add("Basic", [#"<div><img src="sun.png"></div>"#, "another sun"]),
-        ]
+        let sun = try box.add("Basic", [#"<img src="sun.png">"#, "sun"]), book = try box.add("Basic", ["book", "kitob"])
+        let sameSun = try box.add("Basic", [#"<div><img src="sun.png"></div>"#, "another sun"])
+        let sameBook = try box.add("Basic (and reversed card)", ["<b>book</b> ", "buch"], deck: "German")
         for front in ["books", #"<img src="moon.png">"#, "kitob"] { try box.add("Basic", [front, "book"]) }
-        #expect(try box.engine.twins() == twins.sorted())
+        #expect(try box.engine.twins() == [book, sameBook, sun, sameSun])
     }
 
     @Test func newCardsCanChangeTheirPlaceInTheLine() throws {
@@ -95,23 +92,89 @@ import Testing
         try box.engine.setDue(cards: [card("f")], days: "0")
         let last = try box.engine.getCard(.init(card("e"))).due
 
-        #expect(try box.engine.line(up: [card("d"), card("b"), card("f")], first: true) == 2) // f is not new
+        #expect(try box.engine.line(up: [card("d"), card("b"), card("f")], first: true).moved == 2) // f is not new
         #expect(try line() == ["d", "b", "a", "c", "e"])
         let moved = try box.engine.getCard(.init(card("e"))).due
         #expect(moved > last)
         // Now there is room, and the others stay where they are.
-        #expect(try box.engine.line(up: [card("e")], first: true) == 1)
+        #expect(try box.engine.line(up: [card("e")], first: true).moved == 1)
         #expect(try line() == ["e", "d", "b", "a", "c"])
         let resting = try box.engine.getCard(.init(card("c"))).due
-        #expect(try box.engine.line(up: [card("a"), card("d")], first: false) == 2)
+        #expect(try box.engine.line(up: [card("a"), card("d")], first: false).moved == 2)
         #expect(try line() == ["e", "b", "c", "a", "d"])
         #expect(try box.engine.getCard(.init(card("c"))).due == resting)
-        #expect(try box.engine.line(up: [], first: true) == 0)
+        #expect(try box.engine.line(up: [], first: true).moved == 0)
 
         // The study screen follows the line.
         try box.engine.select(deck: box.engine.deck(named: "Test"))
         try box.engine.buryOrSuspend(cards: [card("f")], .suspend)
         #expect(try box.engine.nextStudyItem()?.id == card("e"))
+    }
+
+    /// A deck may take the newest cards first, or any. What comes first on the study screen is what counts.
+    @Test func theLineIsReadTheWayTheDeckDoes() throws {
+        let box = try Sandbox()
+        for word in ["a", "b", "c", "d"] { try box.add("Basic", [word, ""]) }
+        let deck = try box.engine.deck(named: "Test")
+        func card(_ word: String) throws -> Int64 { try box.engine.searchCards("front:\(word)")[0] }
+        func take(_ order: Anki_DeckConfig_DeckConfig.Config.NewCardGatherPriority) throws {
+            let options = try box.engine.getDeckConfigsForUpdate(.init(deck))
+            var request = Anki_DeckConfig_UpdateDeckConfigsRequest()
+            request.targetDeckID = deck
+            request.configs = [options.allConfig[0].config]
+            request.configs[0].config.newCardGatherPriority = order
+            request.limits = options.currentDeck.limits
+            try box.engine.updateDeckConfigs(request)
+        }
+        func studied() throws -> [String] {
+            try box.engine.select(deck: deck)
+            return try box.engine.getQueuedCards(.with { $0.fetchLimit = 9 }).cards.map { try box.engine.getNote(.init($0.card.noteID)).fields[0] }
+        }
+        try take(.highestPosition)
+        #expect(try studied() == ["d", "c", "b", "a"])
+        #expect(try box.engine.line(up: [card("b"), card("a")], first: true) == .init(moved: 2))
+        #expect(try studied() == ["b", "a", "d", "c"])
+        #expect(try box.engine.line(up: [card("b"), card("d")], first: false) == .init(moved: 2))
+        #expect(try studied() == ["a", "c", "b", "d"])
+        try take(.randomCards)
+        #expect(try box.engine.line(up: [card("b"), card("d")], first: true) == .init(random: 2))
+        try take(.lowestPosition)
+        #expect(try box.engine.line(up: [card("d"), card("b")], first: true) == .init(moved: 2))
+        #expect(try studied().prefix(2) == ["d", "b"])
+    }
+
+    /// The deck that is opened decides for the decks inside it. When they disagree, it has to be named.
+    @Test(arguments: [
+        ("Languages", [.lowestPosition, .highestPosition], ["Languages"]),
+        ("Languages", [.highestPosition, .lowestPosition], ["Languages"]),
+        ("Languages::Spanish", [.randomNotes, .lowestPosition], ["Languages::Spanish"]),
+        ("Languages::Spanish", [.randomCards, .highestPosition], ["Languages::Spanish"]),
+        ("Languages", [.highestPosition, .highestPosition], []),
+        ("Languages::Spanish", [.deck, .lowestPosition], []),
+    ] as [(String, [Anki_DeckConfig_DeckConfig.Config.NewCardGatherPriority], [String])])
+    func theOutermostDeckThatReadsTheLineDecides(opened: String, orders: [Anki_DeckConfig_DeckConfig.Config.NewCardGatherPriority], named: [String]) throws {
+        let box = try Sandbox()
+        for word in ["a", "b", "c", "d"] { try box.add("Basic", [word, ""], deck: "Languages::Spanish") }
+        for (name, order) in zip(["Languages", "Languages::Spanish"], orders) {
+            let deck = try box.engine.deck(named: name), options = try box.engine.getDeckConfigsForUpdate(.init(deck))
+            var preset = options.allConfig[0].config, request = Anki_DeckConfig_UpdateDeckConfigsRequest()
+            preset.id = 0
+            preset.name = name
+            preset.config.newCardGatherPriority = order
+            request.targetDeckID = deck
+            request.configs = [preset]
+            request.limits = options.currentDeck.limits
+            try box.engine.updateDeckConfigs(request)
+        }
+        func studied() throws -> [String] {
+            try box.engine.select(deck: box.engine.deck(named: opened))
+            return try box.engine.getQueuedCards(.with { $0.fetchLimit = 9 }).cards.map { try box.engine.getNote(.init($0.card.noteID)).fields[0] }
+        }
+        let chosen = try box.engine.searchCards("front:c")
+        #expect(try box.engine.line(up: chosen, first: true) == .init(moved: 1, decks: named))
+        #expect(try studied().first == "c")
+        #expect(try box.engine.line(up: chosen, first: false) == .init(moved: 1, decks: named))
+        #expect(try studied().last == "c")
     }
 
     /// Data saved by an older Anki or an add-on may break today's rules. It stays as it is unless a script changes it.
@@ -201,6 +264,19 @@ import Testing
         #expect(item.question == "كِتَابٌ" && item.questionIsRTL)
         #expect(item.answer == "kitob" && !item.answerIsRTL)
         #expect(item.deck == "Arabic")
+    }
+
+    @Test func aCardInAFilteredDeckIsListedUnderItsOwn() throws {
+        let box = try Sandbox()
+        let note = try box.add("Basic", ["a", "b"], deck: "A::B"), card = try #require(box.engine.cardsOfNote(.init(note)).cids.first)
+        var deck = try box.engine.getOrCreateFilteredDeck(.init(0))
+        deck.config.searchTerms = [.with { $0.search = "deck:A"; $0.limit = 10 }]
+        _ = try box.engine.addOrUpdateFilteredDeck(deck)
+        try box.engine.prepareBrowser(notes: false)
+        let item = try box.engine.browserItem(card, isNote: false)
+        #expect(item.deck == "A › B" && item.detail == "In a filtered deck")
+        try box.engine.prepareBrowser(notes: true)
+        #expect(try box.engine.browserItem(note, isNote: true).deck == "A › B")
     }
 
     @Test func theLinesOfACardStayApartInTheList() throws {
@@ -345,6 +421,36 @@ import Testing
         #expect(decks[0].isCollapsed && decks[0].visible().count == 1)
         try box.engine.setCollapsed(false, deck: decks[0].id)
         #expect(try box.engine.decks()[0].visible().map(\.depth) == [0, 1])
+    }
+
+    /// Anki makes decks closed, so a deck made or moved inside another would be out of sight.
+    /// Someone who studies at one in the morning is still in the day before.
+    @Test func aStudyDayMayEndAfterMidnight() throws {
+        let box = try Sandbox(), hour = UInt32(Calendar.current.component(.hour, from: .now))
+        func today(startingAt start: UInt32) throws -> Date {
+            var settings = try box.engine.getPreferences()
+            settings.scheduling.rollover = start
+            _ = try box.engine.setPreferences(settings)
+            return try box.engine.activity().today
+        }
+        #expect(try Calendar.current.isDateInToday(today(startingAt: 0)))
+        if hour < 11 { #expect(try Calendar.current.isDateInYesterday(today(startingAt: hour + 1))) }
+    }
+
+    @Test func aNewDeckCanBeSeenAtOnce() throws {
+        let box = try Sandbox()
+        #expect(try box.engine.asOneStep("Deck created") { try $0.reveal(deck: $0.deck(named: "A::B::C")) })
+        try box.add("Basic", ["a", "b"], deck: "D")
+        func seen() throws -> [String] { try box.engine.decks().flatMap { $0.visible() }.map(\.deck.fullName) }
+        #expect(try seen() == ["A", "A::B", "A::B::C", "D"])
+        try box.engine.reveal(deck: box.engine.deck(named: "D")) // nothing around it
+        var move = Anki_Decks_RenameDeckRequest()
+        move.deckID = try box.engine.deck(named: "D")
+        move.newName = "E::D"
+        #expect(try box.engine.asOneStep("Deck renamed") { try $0.renameDeck(move); try $0.reveal(deck: move.deckID) })
+        #expect(try seen() == ["A", "A::B", "A::B::C", "E", "E::D"])
+        #expect(try box.engine.undoChange(named: "Deck renamed") == "Deck renamed")
+        #expect(try seen() == ["A", "A::B", "A::B::C", "D"])
     }
 }
 

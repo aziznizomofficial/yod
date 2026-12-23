@@ -8,6 +8,12 @@ public struct Transfer: Sendable {
     public let folder: URL
     public init(folder: URL) { self.folder = folder }
 
+    /// The collection that was copied here does not open. The one in use is as it was.
+    public struct Rejected: LocalizedError {
+        var reason: String
+        public var errorDescription: String? { "The collection in the Transfer folder does not open. \(reason)" }
+    }
+
     private static func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) }
 
     /// A collection has arrived, and nothing has been written to the folder for some seconds. Copying a large one
@@ -48,16 +54,18 @@ public struct Transfer: Sendable {
         try engine.close()
         do {
             try engine.open(arriving)
+            _ = try engine.decks() // a file can open and still have damage inside
             try engine.close()
             _ = try manager.replaceItemAt(files.folder, withItemAt: arriving.folder)
         } catch {
+            try? engine.close()
             // Give the files back, under a name that is not tried again each time.
             let rejected = folder.appending(path: "Could not be opened", directoryHint: .isDirectory)
             try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
             try? manager.removeItem(at: rejected)
             try? manager.moveItem(at: arriving.folder, to: rejected)
             try engine.open(files)
-            throw error
+            throw Rejected(reason: error.localizedDescription)
         }
         try engine.open(files)
         rmdir(folder.path(percentEncoded: false))

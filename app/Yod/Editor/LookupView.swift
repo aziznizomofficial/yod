@@ -165,6 +165,9 @@ struct LookupView: View {
         guard let data = await fetch(recording) else { return }
         await Sound.prepare(for: .listening)
         player = try? AVAudioPlayer(data: data)
+        #if DEBUG
+        if Demo.isOn { player?.volume = 0 }
+        #endif
         player?.play()
     }
 

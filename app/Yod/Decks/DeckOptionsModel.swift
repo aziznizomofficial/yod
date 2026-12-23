@@ -28,6 +28,7 @@ final class DeckOptionsModel {
     private(set) var workload: [UInt32: Float] = [:]
 
     private var defaults = DeckConfig()
+    private var saved: Choices?
     private var originals: [Int64: DeckConfig] = [:]
     private var originalChoice: Int64 = 1
     private var customizer = ""
@@ -63,9 +64,23 @@ final class DeckOptionsModel {
             daysSinceOptimize = Int(info.daysSinceLastFsrsOptimize)
             customizer = info.cardStateCustomizer
             schemaIsModified = info.schemaModified
+            saved = choices
             isLoaded = true
         } catch { app.show(error) }
     }
+
+    /// Everything that can be changed here.
+    private struct Choices: Equatable {
+        var presets: [DeckConfig], removed: [Int64], selected: Int64, limits: Limits
+        var fsrs: Bool, reschedule: Bool, newIgnoresReviewLimit: Bool, limitsStartFromTop: Bool
+    }
+
+    private var choices: Choices {
+        .init(presets: presets, removed: removed, selected: selected, limits: limits,
+              fsrs: fsrs, reschedule: reschedule, newIgnoresReviewLimit: newIgnoresReviewLimit, limitsStartFromTop: limitsStartFromTop)
+    }
+
+    var isChanged: Bool { saved.map { $0 != choices } ?? false }
 
     private var index: Int { presets.firstIndex { $0.id == selected } ?? 0 }
     var preset: DeckConfig {

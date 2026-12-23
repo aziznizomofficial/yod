@@ -27,6 +27,32 @@ import Testing
         #expect(card.answerText == "girl\nبِنْتٌ x\nmore\nend")
     }
 
+    /// The picture shows everything that the boxes hide, so it stays inside the app. In the list each box has a name.
+    @Test func aPictureWithHiddenPartsKeepsItsSecret() throws {
+        let box = try Sandbox()
+        try box.engine.addImageOcclusionNotetype()
+        let picture = box.home.appending(path: "map.png")
+        try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")).write(to: picture)
+        func add(header: String) throws {
+            var request = Anki_ImageOcclusion_AddImageOcclusionNoteRequest()
+            request.imagePath = picture.path(percentEncoded: false)
+            request.occlusions = [1, 2].map { "{{c\($0)::image-occlusion:rect:left=.\($0):top=.1:width=.1:height=.1}}" }.joined(separator: "<br>")
+            request.header = header
+            request.notetypeID = try box.engine.getNotetypeIdByName(.init("Image Occlusion")).ntid
+            _ = try box.engine.addImageOcclusionNote(request)
+        }
+        try add(header: "")
+        let next = try #require(try box.engine.nextCard(in: 1))
+        #expect(next.front.isEmpty && next.back.isEmpty && next.picture == nil)
+        try add(header: "The heart")
+        try box.engine.prepareBrowser(notes: false)
+        let rows = try box.engine.searchCards("").map { try box.engine.browserItem($0, isNote: false) }
+        #expect(rows.map(\.question).sorted() == ["Picture, part 1", "Picture, part 2", "The heart, part 1", "The heart, part 2"])
+        #expect(rows.allSatisfy { !$0.answer.contains("Toggle") })
+        try box.engine.prepareBrowser(notes: true)
+        #expect(try box.engine.searchNotes("").map { try box.engine.browserItem($0, isNote: true).question }.sorted() == ["Picture, 2 hidden parts", "The heart, 2 hidden parts"])
+    }
+
     @Test func soundsBecomePlayButtons() throws {
         let box = try Sandbox()
         try box.add("Basic", ["hello [sound:a b.mp3]", "x [sound:two.mp3]"])

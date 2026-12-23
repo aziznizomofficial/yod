@@ -122,7 +122,7 @@ struct HomeView: View {
 
     @ViewBuilder private func menu(_ deck: DeckNode) -> some View {
         Button("Add note", systemImage: "plus") { app.adding = .init(deck: deck.id) }
-        Button("Browse cards", systemImage: "magnifyingglass") { browse(deck) }
+        Button("Browse cards", systemImage: "magnifyingglass") { app.browse(.deck(deck.fullName)) }
         if deck.isFiltered {
             Button("Rebuild", systemImage: "arrow.clockwise") { Task { await app.change("Deck rebuilt") { try $0.rebuildFilteredDeck(.init(deck.id)) } } }
             Button("Send cards home", systemImage: "tray.and.arrow.up") { Task { await app.change("Cards went home") { try $0.emptyFilteredDeck(.init(deck.id)) } } }
@@ -151,11 +151,6 @@ struct HomeView: View {
 
     // MARK: Actions
 
-    private func browse(_ deck: DeckNode) {
-        app.browseRequest = .deck(deck.fullName)
-        app.tab = .browse
-    }
-
     private func start(creating parent: String?) {
         name = ""
         creating = NewDeck(parent: parent)
@@ -165,7 +160,7 @@ struct HomeView: View {
         let clean = name.trimmingCharacters(in: .whitespaces)
         guard !clean.isEmpty else { return }
         let full = creating?.parent.map { "\($0)::\(clean)" } ?? clean
-        Task { await app.change("Deck created") { _ = try $0.deck(named: full) } }
+        Task { await app.change("Deck created") { try $0.reveal(deck: $0.deck(named: full)) } }
     }
 
     private func rename() {
@@ -173,7 +168,7 @@ struct HomeView: View {
         var request = Anki_Decks_RenameDeckRequest()
         request.deckID = deck.id
         request.newName = name
-        Task { await app.change("Deck renamed") { [request] in try $0.renameDeck(request) } }
+        Task { await app.change("Deck renamed") { [request] in try $0.renameDeck(request); try $0.reveal(deck: request.deckID) } }
     }
 
     private func delete(_ deck: DeckNode) {
@@ -270,7 +265,7 @@ struct TodayCard: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Streak: \(app.activity.streak.named("day"))")
-                    WeekStrip(week: app.activity.week, goal: app.settings.dailyGoal)
+                    WeekStrip(activity: app.activity, goal: app.settings.dailyGoal)
                     if app.activity.answered > 0 {
                         Text("\(minutes) today, \(accuracy) right").font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
@@ -306,15 +301,15 @@ struct TodayCard: View {
 }
 
 struct WeekStrip: View {
-    var week: [Int]
+    var activity: Activity
     var goal: Int
+    private var week: [Int] { activity.week }
 
     var body: some View {
         HStack(spacing: 7) {
             ForEach(Array(week.enumerated()), id: \.offset) { i, answers in
-                let day = Calendar.current.date(byAdding: .day, value: i - 6, to: .now) ?? .now
                 VStack(spacing: 5) {
-                    Text(day, format: .dateTime.weekday(.narrow)).font(.caption2.weight(i == 6 ? .bold : .regular))
+                    Text(activity.date(i - 6), format: .dateTime.weekday(.narrow)).font(.caption2.weight(i == 6 ? .bold : .regular))
                         .foregroundStyle(i == 6 ? .primary : .secondary)
                     DayMark(share: Double(answers) / Double(max(1, goal)))
                 }
@@ -374,7 +369,7 @@ private struct RenewRow: View {
         Label {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Yod opens until \(end.formatted(.dateTime.weekday(.wide).hour().minute()))").font(.subheadline.weight(.semibold))
-                Text("A free Apple ID signs an app for seven days. Connect this iPhone to your Mac and run deploy/install.sh again. Your cards stay.")
+                Text("A free Apple ID signs an app for seven days. Install Yod again the way you did before. Your cards stay.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         } icon: { Image(systemName: "clock.badge.exclamationmark").foregroundStyle(.orange) }

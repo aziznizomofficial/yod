@@ -56,21 +56,23 @@ extension Engine {
     /// The line for a card, or for a note: its first card, and what is true for all of them together.
     public func browserItem(_ id: Int64, isNote: Bool, sort: BrowserSort = .due) throws -> BrowserItem {
         var columns = Anki_Generic_StringList(), request = Anki_Generic_Int64()
-        columns.vals = ["noteFld", "deck", sort.isWorthShowing ? sort.rawValue : "cardDue"]
+        columns.vals = ["noteFld", sort.isWorthShowing ? sort.rawValue : "cardDue"]
         try setActiveBrowserColumns(columns)
         request.val = id
         let row = try browserRowForId(request), cards = try (isNote ? cardsOfNote(.init(id)).cids : [id]).map { try getCard(.init($0)) }
-        guard row.cells.count == 3, let first = cards.first else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
+        guard row.cells.count == 2, let first = cards.first else { throw EngineError(kind: .notFoundError, message: "This card was deleted.") }
         // Anki has columns for both sides, but they run the lines of a card together: "a bookLesson 7".
         let card = try? CardRenderer.render(self, card: first)
         func line(_ text: String?) -> String { text?.split(separator: "\n").joined(separator: " · ") ?? "" }
         var question = line(card?.questionText)
-        if question.isEmpty { question = row.cells[0].text } // a picture, for example, goes by the name of its file
+        if card?.hidesParts == true {
+            question = (question.isEmpty ? "Picture" : question) + (isNote ? ", \(cards.count) hidden \(cards.count == 1 ? "part" : "parts")" : ", part \(first.templateIdx + 1)")
+        } else if question.isEmpty { question = row.cells[0].text } // a picture, for example, goes by the name of its file
         let answer = line(card?.answerText)
-        let decks = Set(cards.map(\.deckID)).count
+        let decks = Set(cards.map(\.homeDeck))
         return BrowserItem(id: id, question: question, answer: answer,
-                           deck: decks > 1 ? "\(decks) decks" : row.cells[1].text.replacing("::", with: " › "),
-                           detail: Self.detail(row.cells[2].text.strippingIsolates, of: cards, sort),
+                           deck: decks.count > 1 ? "\(decks.count) decks" : try getDeck(.init(first.homeDeck)).name.replacing("::", with: " › "),
+                           detail: Self.detail(row.cells[1].text.strippingIsolates, of: cards, sort),
                            color: row.color, questionIsRTL: question.looksRTL, answerIsRTL: answer.looksRTL)
     }
 
@@ -99,7 +101,8 @@ extension Engine {
         }
     }
 
-    /// Notes whose first field says the same as that of another note, in any deck and of any type.
+    /// Notes whose first field says the same as that of another note, in any deck and of any type. Those that belong
+    /// together follow each other.
     public func twins() throws -> [Int64] {
         var found: [String: [Int64]] = [:]
         var request = Anki_CardRendering_StripHtmlRequest()
@@ -109,7 +112,7 @@ extension Engine {
             let text = try stripHtml(request).val.trimmingCharacters(in: .whitespacesAndNewlines)
             if !text.isEmpty { found[text, default: []].append(id) }
         }
-        return found.values.filter { $0.count > 1 }.flatMap(\.self).sorted()
+        return found.filter { $1.count > 1 }.sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }.flatMap(\.value)
     }
 
     public func noteIDs(ofCards cards: [Int64]) throws -> [Int64] {

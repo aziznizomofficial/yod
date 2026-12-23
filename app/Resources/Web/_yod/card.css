@@ -2,9 +2,10 @@
 /* Arabic letters carry small vowel signs, which are hard to read at the size of Latin text. */
 @font-face { font-family: YodArabic; src: local("GeezaPro"); size-adjust: 125%; unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: YodArabic; font-weight: bold; src: local("GeezaPro-Bold"); size-adjust: 125%; unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
-:root { --yod-top: 0px; --yod-bottom: 0px; color-scheme: light; }
+:root { --yod-top: 0px; --yod-bottom: 0px; --yod-scale: 1; color-scheme: light; }
 :root.nightMode { color-scheme: dark; --canvas: #000; --fg: #f2f2f7; }
 html, body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body:not(.card) { background: none !important; } /* nothing to show yet: the screen behind has the right colour */
 body {
     margin: 0;
     box-sizing: border-box;
@@ -23,7 +24,7 @@ html.centered.answered body { grid-template-rows: var(--yod-above) auto 1fr; }
 #answer { scroll-margin-top: calc(var(--yod-top) + 8px); }
 img { height: auto; border-radius: 10px; -webkit-user-drag: none; }
 #typeans {
-    font-size: 20px;
+    font-size: max(20px, 16px / var(--yod-scale)); /* iOS zooms into smaller ones */
     padding: 12px 14px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
     border-radius: 14px;

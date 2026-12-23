@@ -26,11 +26,15 @@ final class EditorPage: NSObject {
     @ObservationIgnored var onPin: (Int, Bool) -> Void = { _, _ in }
     @ObservationIgnored var onImage: (Int, String, Data) -> Void = { _, _, _ in }
     @ObservationIgnored var onRemoteImages: (Int) -> Void = { _ in }
+    /// The other note with the same text is wanted.
+    @ObservationIgnored var onTwin: () -> Void = {}
     /// The page is empty again, because iOS ended its process while memory was short.
     @ObservationIgnored var onReload: () -> Void = {}
 
     @ObservationIgnored private var isReady = false
     @ObservationIgnored private var waiting: [() async -> Void] = []
+    /// How often the page has told us of a change.
+    @ObservationIgnored private var arrivals = 0
 
     init(engine: Engine, media: URL) {
         let config = WKWebViewConfiguration()
@@ -89,6 +93,17 @@ final class EditorPage: NSObject {
 
     func append(_ html: String, to index: Int) { whenReady { [webView] in await webView.run("editor.append", index, html) } }
 
+    /// Letters typed a moment ago may still be on their way: iOS hands them to the page one by one, and the page to us.
+    /// Wait until no more arrive.
+    func catchUp() async {
+        var known: Int
+        repeat {
+            known = arrivals
+            _ = try? await webView.evaluateJavaScript("0") // answers once it is done with the letter it has
+            try? await Task.sleep(for: .milliseconds(60))
+        } while arrivals != known
+    }
+
     func keepCaret() async { await webView.run("editor.keepCaret") }
     func word() async -> String { await webView.ask("editor.word") ?? "" }
     func text() async -> String { await webView.ask("editor.text") ?? "" }
@@ -107,6 +122,7 @@ extension EditorPage: WKScriptMessageHandler {
             waiting = []
             Task { for job in work { await job() } }
         case "change":
+            arrivals += 1
             if let index, let html = info?["html"] as? String { onChange(index, html) }
         case "focus":
             focused = index
@@ -119,6 +135,7 @@ extension EditorPage: WKScriptMessageHandler {
             if let index, let type = info?["type"] as? String, let text = info?["data"] as? String, let data = Data(base64Encoded: text) {
                 onImage(index, type, data)
             }
+        case "twin": onTwin()
         case "remoteImages":
             if let index = value as? Int { onRemoteImages(index) }
         #if DEBUG

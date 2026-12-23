@@ -421,7 +421,7 @@ final class Device {
     /// Media carries on in the background after a sync. Wait for it to end; if it failed, the reason is thrown here.
     func waitForMedia(seconds: Double = 30) throws {
         let deadline = Date.now.addingTimeInterval(seconds)
-        while try engine.mediaSyncStatus().active {
+        while try engine.mediaSyncStatus(startingAgainWith: auth).active {
             guard Date.now < deadline else { throw SyncTestProblem("The media sync did not end.") }
             usleep(10_000)
         }
@@ -807,6 +807,22 @@ struct SyncTests {
         try mac.syncWithMedia()
         try phone.syncWithMedia()
         #expect(phone.media("picture.png") == nil && phone.media("sound.mp3") == sound)
+    }
+
+    /// The list of pictures and sounds can break on its own. A transfer that finds it broken starts again.
+    @Test func aBrokenListDoesNotCutATransferShort() throws {
+        let server = try SyncServer()
+        defer { server.stop() }
+        let (mac, phone) = try pair(server.endpoint, media: true)
+        let picture = try mac.addMedia("late.png"), sound = try phone.addMedia("early.mp3")
+        try mac.syncWithMedia()
+        phone.box.files.forgetSyncedMedia()
+        try Data(repeating: 0x55, count: 30_000).write(to: phone.box.files.mediaDB)
+        #expect(phone.box.files.hasDamagedMediaList)
+        try phone.syncWithMedia()
+        #expect(phone.media("late.png") == picture && phone.media("early.mp3") == sound)
+        try mac.syncWithMedia()
+        #expect(mac.media("early.mp3") == sound)
     }
 
     @Test func aMediaProblemIsReportedOnlyOnce() throws {

@@ -6,14 +6,20 @@ import YodCore
 final class BrowseModel {
     struct Filter: Equatable, Identifiable {
         enum Kind: Equatable {
-            case deck(String), tag(String), notetype(String), flag(CardFlag), state(State), added(UInt32), edited(UInt32), studied(UInt32), forgotten(UInt32), marked, leech, twins([Int64])
+            case deck(String), tag(String), notetype(String), flag(CardFlag), state(State), added(UInt32), edited(UInt32), studied(UInt32), forgotten(UInt32), marked, leech, twins([Int64]), imported([Int64])
         }
         enum State: String, CaseIterable, Identifiable {
             case new, learning, review, due, suspended, buried
             var id: Self { self }
         }
         var kind: Kind
-        var id: String { if case .twins = kind { "twins" } else { "\(kind)" } }
+        var id: String {
+            switch kind {
+            case .twins: "twins"
+            case .imported: "imported"
+            default: "\(kind)"
+            }
+        }
 
         var title: String {
             switch kind {
@@ -29,6 +35,7 @@ final class BrowseModel {
             case .marked: "Marked"
             case .leech: "Cards I keep forgetting"
             case .twins: "Twice"
+            case .imported: "Just imported"
             }
         }
 
@@ -44,6 +51,7 @@ final class BrowseModel {
             case .edited: "pencil.circle"
             case .studied, .forgotten: "clock"
             case .twins: "doc.on.doc"
+            case .imported: "square.and.arrow.down"
             }
         }
 
@@ -72,7 +80,7 @@ final class BrowseModel {
                 node.rated.rating = .again
             case .marked: node.tag = "marked"
             case .leech: node.tag = "leech"
-            case .twins(let notes): node.nids.ids = notes
+            case .twins(let notes), .imported(let notes): node.nids.ids = notes
             }
         }
     }
@@ -110,23 +118,25 @@ final class BrowseModel {
         Query(text: text, filters: filters, sort: showsTwins ? .sortField : sort, reversed: !showsTwins && reversed,
               notes: showsTwins || showsNotes, changes: app.changes)
     }
-    /// Notes that are there twice stand next to each other, whatever the list is sorted by otherwise.
-    var showsTwins: Bool { filters.contains { $0.id == "twins" } }
+    var showsTwins: Bool { twins != nil }
+    /// The notes that are there twice, when they are what is looked at.
+    private var twins: [Int64]? { filters.lazy.compactMap { if case .twins(let notes) = $0.kind { notes } else { nil } }.first }
 
     func search() async {
         generation += 1
         let mine = generation
         let query = query
-        let kinds = filters.map(\.kind)
+        let kinds = filters.map(\.kind), twins = twins
         do {
             let found = try await app.engine.perform { engine in
                 var parts = try kinds.map { kind in try engine.searchText { Filter.fill(&$0, with: kind) } }
                 let typed = query.text.trimmingCharacters(in: .whitespaces)
                 if !typed.isEmpty { parts.append(parts.isEmpty ? typed : "(\(typed))") }
                 let search = parts.joined(separator: " ")
-                let found = query.notes
+                var found = query.notes
                     ? try engine.searchNotes(search, column: query.sort.rawValue, reverse: query.reversed)
                     : try engine.searchCards(search, column: query.sort.rawValue, reverse: query.reversed)
+                if let twins { found = twins.filter(Set(found).contains) } // so that those that belong together stay together
                 try engine.prepareBrowser(notes: query.notes) // last, because after a search that fails the old list stays
                 return found
             }
@@ -206,7 +216,7 @@ final class BrowseModel {
     }
 
     func grade(_ rating: Rating) async { await act({ [noun] in "\(noun($0)) graded \(rating.title)" }) { try $0.grade(cards: $1, rating); _ = $2 } }
-    func forget() async { await act({ [noun] in "\(noun($0)) start again as new" }) { try $0.forget(cards: $1); _ = $2 } }
+    func forget() async { await act({ [noun] in "\(noun($0)) \($0 == 1 ? "starts" : "start") again as new" }) { try $0.forget(cards: $1); _ = $2 } }
     func setDue(_ days: String) async { await act({ [noun] in "Due date changed for \(noun($0))" }) { try $0.setDue(cards: $1, days: days); _ = $2 } }
     func delete() async { await act({ [noun] in "\(noun($0)) deleted" }) { engine, _, notes in try engine.remove(notes: notes) } }
 
@@ -216,10 +226,15 @@ final class BrowseModel {
         let done = await app.apply { engine in
             let cards = notesMode ? try chosen.flatMap { try engine.cardsOfNote(.init($0)).cids } : chosen
             let step = first ? "Learn first" : "Learn last"
-            var count = 0
-            let canUndo = try engine.asOneStep(step) { count = try $0.line(up: cards, first: first) }
-            guard count > 0 else { return Toast(text: "Only new cards wait in line", symbol: "info.circle") }
-            return Toast(text: "\(count.named("new card")) \(count == 1 ? "comes" : "come") \(first ? "first" : "last")", undo: canUndo ? step : nil)
+            var line = Engine.LinedUp()
+            let canUndo = try engine.asOneStep(step) { line = try $0.line(up: cards, first: first) }
+            guard line.moved > 0 else {
+                return line.random == 0 ? Toast(text: "Only new cards wait in line", symbol: "info.circle")
+                    : Toast(text: "This deck takes new cards at random. Its options can change that.", symbol: "shuffle")
+            }
+            let decks = line.decks.map { $0.components(separatedBy: "::").last! }.formatted(.list(type: .or).locale(.init(identifier: "en")))
+            return Toast(text: "\(line.moved.named("new card")) \(line.moved == 1 ? "comes" : "come") \(first ? "first" : "last")"
+                + (decks.isEmpty ? "" : " when you open \(decks)"), undo: canUndo ? step : nil)
         }
         if done { selection = [] }
     }

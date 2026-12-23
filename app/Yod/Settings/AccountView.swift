@@ -43,7 +43,7 @@ struct AccountView: View {
             Button { submit() } label: {
                 HStack { Spacer(); if isSigningIn { ProgressView() } else { Text("Sign in").font(.headline) }; Spacer() }
             }
-            .disabled(name.isEmpty || password.isEmpty || isSigningIn || (usesServer && address == nil))
+            .unavailable(name.isEmpty || password.isEmpty || isSigningIn || (usesServer && address == nil))
         } footer: { Text("The password is used once to sign in and is not kept. Yod stores only the key AnkiWeb gives back, in the iPhone's keychain.") }
         Section {
             Toggle("Use my own sync server", isOn: $usesServer.animation())
@@ -90,7 +90,7 @@ struct AccountView: View {
                     Button(answer.title) { Task { await app.sync.answer(upload: answer.upload) } }
                 }
             } else {
-                Button("Sync now") { Task { await app.sync.sync(media: settings.syncMedia) } }.disabled(app.sync.isBusy)
+                Button("Sync now") { Task { await app.sync.sync(media: settings.syncMedia) } }.unavailable(app.sync.isBusy)
             }
         }
         Section {

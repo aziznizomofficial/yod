@@ -76,7 +76,7 @@ struct ExportView: View {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Export", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appending(path: "\(safe) \(Date.now.formatted(.iso8601.year().month().day())).\(options.format.fileExtension)")
+        let file = folder.appending(path: "\(safe) \(Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())).\(options.format.fileExtension)")
         let options = options, files = app.files
         status = "Exporting…"
         defer { status = nil }

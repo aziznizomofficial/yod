@@ -1,5 +1,7 @@
 import Foundation
+import SQLite3
 import SwiftProtobuf
+import Synchronization
 import YodEngine
 
 /// An error reported by Anki's engine. `message` is already written for people to read.
@@ -9,8 +11,21 @@ public struct EngineError: LocalizedError, Sendable {
     public let message: String
 
     public var errorDescription: String? {
-        message.isEmpty ? "Something went wrong (\(kind))." : message.strippingIsolates
+        if isDamage { return "The file is damaged." }
+        if isDiskFull { return "There is no free space left on this phone." }
+        if message.contains("Zip archive") { return "This file is damaged or incomplete." }
+        if kind == .dbError, message.contains("FileTooNew") { return "This collection comes from a newer Anki than Yod knows." }
+        if isUnreadable { return "Some of the cards cannot be read." }
+        return message.isEmpty ? "Something went wrong (\(kind))." : message.strippingIsolates
     }
+    /// The file that is open, or was to be opened, is broken. Only another copy can make that good.
+    public var isDamage: Bool {
+        kind == .dbError && ["NotADatabase", "DatabaseCorrupt", "Collection file is corrupt"].contains { message.contains($0) }
+    }
+    /// A value in the collection makes no sense, and the message names it in a programmer's words. The check of the
+    /// database puts such values right.
+    public var isUnreadable: Bool { kind == .dbError && message.hasPrefix("DbError") && !isDamage && !isDiskFull && !message.contains("FileTooNew") }
+    public var isDiskFull: Bool { kind == .dbError && message.contains("DiskFull") || message.contains("os error 28") }
     public var isInterrupted: Bool { kind == .interrupted }
     public var isSignInProblem: Bool { kind == .syncAuthError }
     public var isOffline: Bool { kind == .networkError }
@@ -28,6 +43,10 @@ public struct EngineError: LocalizedError, Sendable {
 /// The engine locks the collection itself, so progress and abort calls may come from any thread.
 public final class Engine: @unchecked Sendable {
     private let handle: OpaquePointer
+    /// Of the collection that was opened last.
+    private let files = Mutex<CollectionFiles?>(nil)
+    /// The list of pictures and sounds was broken and is a new one now, so a transfer that used it has stopped half way.
+    private let hasNewMediaList = Mutex(false)
     private let queue = DispatchQueue(label: "yod.collection", qos: .userInitiated)
 
     /// The language is that of Anki's messages, undo steps and new note types. Yod speaks English, whatever the phone is set to.
@@ -48,6 +67,23 @@ public final class Engine: @unchecked Sendable {
     }
 
     private func run<T>(_ service: UInt32, _ method: UInt32, _ bytes: [UInt8], read: (Data) throws -> T) throws -> T {
+        do { return try runOnce(service, method, bytes, read: read) } catch let error as EngineError where error.isDamage {
+            guard let files = files.withLock(\.self), files.hasDamagedMediaList else { throw error }
+            files.forgetSyncedMedia()
+            hasNewMediaList.withLock { $0 = true }
+            return try runOnce(service, method, bytes, read: read)
+        }
+    }
+
+    /// How the transfer of pictures and sounds is going. When the list of them turned out to be broken, it starts again.
+    public func mediaSyncStatus(startingAgainWith auth: Anki_Sync_SyncAuth) throws -> Anki_Sync_MediaSyncStatusResponse {
+        let status = try mediaSyncStatus()
+        guard !status.active, hasNewMediaList.withLock({ list in defer { list = false }; return list }) else { return status }
+        try syncMedia(auth)
+        return try mediaSyncStatus()
+    }
+
+    private func runOnce<T>(_ service: UInt32, _ method: UInt32, _ bytes: [UInt8], read: (Data) throws -> T) throws -> T {
         let buffer = bytes.withUnsafeBufferPointer {
             yod_backend_run(handle, service, method, $0.baseAddress, $0.count)
         }
@@ -100,6 +136,20 @@ public struct CollectionFiles: Sendable, Equatable {
             try? FileManager.default.removeItem(at: folder.appending(path: mediaDB.lastPathComponent + ending))
         }
     }
+
+    /// The list of pictures and sounds is a database of its own. Anki keeps it only to save time, so when that one is
+    /// broken, the collection is fine and the list can be made anew.
+    var hasDamagedMediaList: Bool {
+        var database: OpaquePointer?, check: OpaquePointer?
+        defer {
+            sqlite3_finalize(check)
+            sqlite3_close(database)
+        }
+        guard sqlite3_open_v2(mediaDB.path(percentEncoded: false), &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else { return false }
+        guard sqlite3_prepare_v2(database, "PRAGMA integrity_check", -1, &check, nil) == SQLITE_OK, sqlite3_step(check) == SQLITE_ROW,
+              let answer = sqlite3_column_text(check, 0) else { return true }
+        return String(cString: answer) != "ok"
+    }
 }
 
 extension Engine {
@@ -109,6 +159,7 @@ extension Engine {
         request.collectionPath = files.collection.path(percentEncoded: false)
         request.mediaFolderPath = files.media.path(percentEncoded: false)
         request.mediaDbPath = files.mediaDB.path(percentEncoded: false)
+        self.files.withLock { $0 = files }
         try openCollection(request)
     }
 

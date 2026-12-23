@@ -101,6 +101,7 @@ final class CatalogStore {
 @Observable
 final class Downloads {
     static let shared = Downloads()
+    static let notice = "Getting the deck…"
     /// How far each one is, 0 to 1. Zero while the size is unknown. A series goes by the address of its page.
     private(set) var progress: [URL: Double] = [:]
     @ObservationIgnored private var tasks: [URL: Task<AppModel.ImportRequest, any Error>] = [:]
@@ -159,7 +160,9 @@ final class Downloads {
             progress[id] = nil
         }
         do {
-            app.importing = try await task.value
+            let request = try await task.value
+            if app.toast?.text == Self.notice { app.toast = nil }
+            app.importing = request
         } catch {
             if (error as? URLError)?.code != .cancelled, !(error is CancellationError) { app.show(error) }
         }

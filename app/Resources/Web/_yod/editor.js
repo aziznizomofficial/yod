@@ -76,7 +76,7 @@
         box.el.classList.toggle("source", box.source);
         if (box.source) box.html.value = value;
         else box.text.innerHTML = value;
-        (box.source ? box.html : box.text).focus();
+        editor.focus(i);
     }
 
     /** Keep meaning (bold, lists, links), drop the look of the page the text came from. */
@@ -153,6 +153,7 @@
         warn(i, message, duplicate) {
             if (!boxes[i]) return;
             boxes[i].warning.textContent = message;
+            if (duplicate) boxes[i].warning.append(" ", button("Show it", "Show it", () => yod("twin")));
             boxes[i].el.classList.toggle("duplicate", duplicate);
         },
         focus(i) {

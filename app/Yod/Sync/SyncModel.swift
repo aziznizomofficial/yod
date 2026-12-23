@@ -255,11 +255,11 @@ final class SyncModel {
 
     /// Pictures and sounds keep arriving in the background. Studying, or syncing again, does not wait for them.
     private func followMedia() {
-        guard media == nil else { return }
+        guard hasMedia, media == nil, let auth else { return }
         let quietly = isQuiet
         media = Task {
             do {
-                while case let status = try await engine.performNow({ try $0.mediaSyncStatus() }), status.active {
+                while case let status = try await engine.performNow({ try $0.mediaSyncStatus(startingAgainWith: auth) }), status.active {
                     mediaStatus = [status.progress.checked, status.progress.added, status.progress.removed]
                         .filter { !$0.isEmpty }.map(\.strippingIsolates).joined(separator: "  ")
                     try await Task.sleep(for: .milliseconds(400))

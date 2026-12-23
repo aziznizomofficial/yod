@@ -5,7 +5,6 @@ struct DeckOptionsView: View {
     var deck: Int64
     var onSaved: () -> Void = {}
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
     @State private var model: DeckOptionsModel?
 
     init(deck: Int64, onSaved: @escaping () -> Void = {}) {
@@ -20,8 +19,9 @@ struct DeckOptionsView: View {
             }
             .navigationTitle(model?.name.components(separatedBy: "::").last ?? "Options")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CancelButton { model?.isChanged ?? false } } }
         }
+        .interactiveDismissDisabled(model?.isChanged ?? false)
         .task {
             if model == nil { model = DeckOptionsModel(app: app, deck: deck) }
             await model?.load()
@@ -162,7 +162,7 @@ private struct OptionsForm: View {
                     Text(retentionNote).font(.footnote).foregroundStyle(.secondary)
                 }
                 if let plan = model.plan { NavigationLink { OutlookView(model: model, plan: plan) } label: { Label("Look ahead", systemImage: "chart.line.uptrend.xyaxis") } }
-                Button("Learn from my reviews", systemImage: "wand.and.sparkles") { Task { message = await model.optimize() } }.disabled(!model.canOptimize)
+                Button("Learn from my reviews", systemImage: "wand.and.sparkles") { Task { message = await model.optimize() } }.unavailable(!model.canOptimize)
                 if model.presets.count > 1 { Button("Save, and learn for all presets", systemImage: "square.stack.3d.up") { save(.computeAllParams) } }
                 Toggle("Move cards to their new dates when saving", isOn: $model.reschedule)
             }
@@ -354,7 +354,7 @@ private struct AdvancedForm: View {
             Section("Intervals") {
                 NumberRow("Longest interval", value: $model.config.maximumReviewInterval, in: 1...36_500, unit: "days")
                 if !model.fsrs {
-                    NumberRow("Shortest after forgetting", value: $model.config.minimumLapseInterval, unit: "days")
+                    NumberRow("Shortest after forgetting", value: $model.config.minimumLapseInterval, in: 1...9999, unit: "days")
                     DecimalRow("Starting ease", value: $model.config.initialEase)
                     DecimalRow("Easy bonus", value: $model.config.easyMultiplier)
                     DecimalRow("Hard interval", value: $model.config.hardMultiplier)
@@ -398,11 +398,19 @@ private struct AdvancedForm: View {
 
 // MARK: - Rows
 
+extension View {
+    /// A tap anywhere in the row puts the cursor into its field.
+    fileprivate func focuses(_ field: FocusState<Bool>.Binding) -> some View {
+        contentShape(.rect).onTapGesture { field.wrappedValue = true }
+    }
+}
+
 struct NumberRow: View {
     var title: String
     @Binding var value: UInt32
     var range: ClosedRange<UInt32>
     var unit: String?
+    @FocusState private var isFocused: Bool
 
     init(_ title: String, value: Binding<UInt32>, in range: ClosedRange<UInt32> = 0...9999, unit: String? = nil) {
         self.title = title
@@ -413,28 +421,34 @@ struct NumberRow: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Text(title)
+            Text(title).accessibilityHidden(true)
             Spacer(minLength: 8)
             TextField(title, value: Binding(get: { value }, set: { value = min(range.upperBound, max(range.lowerBound, $0)) }), format: .number.grouping(.never))
                 .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(maxWidth: 70).foregroundStyle(Palette.accent)
-            if let unit { Text(unit).foregroundStyle(.secondary) }
+                .focused($isFocused)
+                .accessibilityLabel(unit.map { "\(title), \($0)" } ?? title)
+            if let unit { Text(unit).foregroundStyle(.secondary).accessibilityHidden(true) }
         }
-        .accessibilityElement(children: .combine)
+        .focuses($isFocused)
     }
 }
 
 struct DecimalRow: View {
     var title: String
     @Binding var value: Float
+    @FocusState private var isFocused: Bool
     init(_ title: String, value: Binding<Float>) {
         self.title = title
         _value = value
     }
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
             TextField(title, value: Binding(get: { Double(value) }, set: { value = Float(max(0, $0)) }), format: .number.precision(.fractionLength(0...2)))
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(maxWidth: 90).foregroundStyle(Palette.accent)
-        }
+                .focused($isFocused)
+                .accessibilityLabel(title)
+        } label: { Text(title).accessibilityHidden(true) }
+        .focuses($isFocused)
     }
 }
 
@@ -453,6 +467,7 @@ private struct OptionalNumberRow: View {
             if let current = value {
                 TextField(title, value: Binding(get: { current }, set: { value = min(9999, $0) }), format: .number.grouping(.never))
                     .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 64).foregroundStyle(Palette.accent)
+                    .accessibilityLabel(title)
             }
         }
     }
@@ -468,12 +483,14 @@ private struct StepsRow: View {
         _minutes = minutes
     }
     var body: some View {
-        LabeledContent(title) {
+        LabeledContent {
             TextField("None", text: $text)
                 .multilineTextAlignment(.trailing).autocorrectionDisabled().textInputAutocapitalization(.never)
                 .foregroundStyle(Steps.minutes(text) == nil ? Color.red : Palette.accent)
                 .focused($isFocused)
-        }
+                .accessibilityLabel(title)
+        } label: { Text(title).accessibilityHidden(true) }
+        .focuses($isFocused)
         .onAppear { text = Steps.text(minutes) }
         .onChange(of: text) { if let new = Steps.minutes(text), new != minutes { minutes = new } }
         .onChange(of: minutes) { if !isFocused { text = Steps.text(minutes) } }

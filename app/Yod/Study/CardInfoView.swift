@@ -151,19 +151,19 @@ struct CardInfoView: View {
 struct DueDateView: View {
     var count: Int
     var apply: (String) -> Void
+    @Environment(\.scenePhase) private var phase
     @Environment(\.dismiss) private var dismiss
-    @State private var date = Calendar.current.date(byAdding: .day, value: 1, to: .now)!
+    @Environment(AppModel.self) private var app
+    @State private var chosen: Date?
     @State private var changesInterval = false
 
-    private var days: Int {
-        let calendar = Calendar.current
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date)).day ?? 0
-    }
+    private var date: Date { chosen ?? app.activity.date(1) }
+    private var days: Int { date.daysFromToday(now: app.activity.today) }
 
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Due", selection: $date, in: Date.now..., displayedComponents: .date)
+                DatePicker("Due", selection: Binding(get: { date }, set: { chosen = $0 }), in: app.activity.today..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
                 Toggle("Also set the interval to \(max(1, days)) \(max(1, days) == 1 ? "day" : "days")", isOn: $changesInterval)
             }
@@ -180,5 +180,6 @@ struct DueDateView: View {
             }
         }
         .presentationDetents([.large])
+        .task(id: phase) { if phase == .active, app.activity.isOver { await app.refresh() } } // a new day began while this session was open
     }
 }

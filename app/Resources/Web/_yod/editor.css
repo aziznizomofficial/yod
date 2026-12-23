@@ -27,3 +27,4 @@ body { font: 1rem/1.5 Arabic, -apple-system, sans-serif; color: var(--fg); paddi
 .field.source .html { display: block; }
 .warning { font-size: .765rem; color: var(--warn); padding-top: 6px; }
 .warning:empty { display: none; }
+.warning button { border: 0; background: none; padding: 12px 10px; margin: -12px -4px; font: inherit; font-weight: 600; color: var(--accent); }

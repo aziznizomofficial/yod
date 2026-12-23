@@ -40,7 +40,7 @@ struct SampleCards: View {
         }
         .task {
             guard page == nil else { return }
-            let page = CardPage(engine: sample.engine, media: sample.files.media)
+            let page = CardPage(engine: sample.engine, media: sample.files.media, isQuiet: true)
             page.configure(night: scheme == .dark, settings: app.settings, scale: app.settings.cardScale * 0.9, top: 8, bottom: 8)
             page.onTap = { _ in flip() }
             page.onPlay = { side, i in

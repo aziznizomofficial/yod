@@ -74,6 +74,7 @@ struct MaintenanceView: View {
     @State private var media: Anki_Media_CheckMediaResponse?
     @State private var empty: Anki_CardRendering_EmptyCardsReport?
     @State private var twins: [Int64]?
+    @State private var emptiesBin = false
     private enum Job { case database, media, twins, empty }
 
     var body: some View {
@@ -103,7 +104,7 @@ struct MaintenanceView: View {
                     }
                     if media.haveTrash {
                         Button("Bring back files from the bin") { bin("Files are back") { try $0.restoreTrash() } }
-                        Button("Empty the bin", role: .destructive) { bin("Bin emptied") { try $0.emptyTrash() } }
+                        Button("Empty the bin", role: .destructive) { emptiesBin = true }
                     }
                 }
             }
@@ -111,7 +112,7 @@ struct MaintenanceView: View {
                 job(.twins, "Find notes you have twice", "doc.on.doc") { await findTwins() }
                 if let twins {
                     if twins.isEmpty { Text("There are none.").font(.subheadline).foregroundStyle(.secondary) } else {
-                        Button("Show \(twins.count.named("note"))") { app.browseRequest = .twins(twins); app.tab = .browse }
+                        Button("Show \(twins.count.named("note"))") { app.browse(.twins(twins)) }
                     }
                 }
             } footer: { Text("Notes that begin with the same text, whatever deck they are in.") }
@@ -127,6 +128,9 @@ struct MaintenanceView: View {
         }
         .navigationTitle("Check and clean")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Delete the files in the bin for good?", isPresented: $emptiesBin, titleVisibility: .visible) {
+            Button("Empty the bin", role: .destructive) { bin("Bin emptied") { try $0.emptyTrash() } }
+        }
     }
 
     private func job(_ id: Job, _ title: String, _ symbol: String, _ work: @escaping () async -> Void) -> some View {
@@ -212,7 +216,8 @@ struct TagsView: View {
     var body: some View {
         List {
             ForEach(tags.filter { search.isEmpty || $0.localizedStandardContains(search) }, id: \.self) { tag in
-                Text(tag.replacing("::", with: " › "))
+                Button(tag.replacing("::", with: " › ")) { app.browse(.tag(tag)) }
+                    .foregroundStyle(Color.primary)
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) { remove(tag) }.tint(.red)
                         Button("Rename", systemImage: "pencil") { name = tag; renaming = tag }.tint(.gray)

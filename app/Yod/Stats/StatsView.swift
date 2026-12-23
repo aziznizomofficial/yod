@@ -82,14 +82,14 @@ struct StatsView: View {
     }
 
     @ViewBuilder private func charts(_ report: StatsReport) -> some View {
-        ChartCard("Every day") { YearMap(days: report.days, goal: app.settings.dailyGoal) }
+        ChartCard("Every day") { YearMap(days: report.days, goal: app.settings.dailyGoal, activity: app.activity) }
         ChartCard("Cards") { CardStates(report: report) }
-        BucketChart(title: "Reviews", unit: "reviews", buckets: report.reviews,
+        BucketChart(title: "Reviews", unit: "review", buckets: report.reviews,
                     series: [("Learning", Palette.learning), ("Young", Palette.young), ("Mature", Palette.mature)])
-        BucketChart(title: "Coming up", unit: "cards", buckets: report.forecast, series: [("Due", Palette.accent)], isAhead: true,
+        BucketChart(title: "Coming up", unit: "card", buckets: report.forecast, series: [("Due", Palette.accent)], isAhead: true,
                     note: report.overdue > 0 ? "\(report.overdue.formatted()) more are overdue. About \(report.dailyLoad.formatted()) a day in the long run."
                         : report.dailyLoad > 0 ? "About \(report.dailyLoad.formatted()) a day in the long run." : nil)
-        BucketChart(title: "Time", unit: "minutes", buckets: report.seconds, series: [("Time", Palette.accent)], isTime: true)
+        BucketChart(title: "Time", unit: "minute", buckets: report.seconds, series: [("Time", Palette.accent)], isTime: true)
         ChartCard("Remembered", note: "Reviews answered with anything but Again. Mature cards have an interval of 21 days or more.") { RetentionTable(rows: report.retention) }
         ChartCard("Answers") { AnswerShares(buttons: report.buttons) }
         ChartCard("Time of day") { HoursChart(hours: report.hours) }
@@ -103,7 +103,7 @@ struct StatsView: View {
             ChartCard("Intervals", note: "How far apart the reviews are, up to the time below each bar.") { Histogram(bins: report.intervals) }
             ChartCard("Ease", note: "On average \(Int(report.averageDifficulty.rounded()))%.") { Histogram(bins: report.difficulty, unit: "%") }
         }
-        BucketChart(title: "Added", unit: "cards", buckets: report.added, series: [("Added", Palette.accent)])
+        BucketChart(title: "Added", unit: "card", buckets: report.added, series: [("Added", Palette.accent)])
     }
 }
 
@@ -170,6 +170,7 @@ private struct BucketChart: View {
     /// The buckets hold seconds. The chart shows minutes.
     var isTime = false
     var note: String?
+    @Environment(AppModel.self) private var app
     @State private var touched: Double?
 
     private var picked: StatsReport.Bucket? { touched.flatMap { day in buckets.first { Double($0.start) - 0.5 <= day && day < Double($0.end) + 0.5 } } }
@@ -188,7 +189,7 @@ private struct BucketChart: View {
 
     private var headline: String {
         if let picked {
-            let day = picked.start == picked.end ? Self.date(picked.start) : "\(Self.date(picked.start)) – \(Self.date(picked.end))"
+            let day = picked.start == picked.end ? name(picked.start) : "\(name(picked.start)) – \(name(picked.end))"
             let parts = series.count > 1 && picked.total > 0
                 ? " (" + zip(series, picked.values).filter { $1 > 0 }.map { "\($1.formatted()) \($0.name.lowercased())" }.joined(separator: ", ") + ")" : ""
             return "\(day): \(amount(picked.total))\(parts)"
@@ -199,7 +200,7 @@ private struct BucketChart: View {
     }
 
     private func amount(_ value: Int) -> String {
-        guard isTime else { return "\(value.formatted()) \(unit)" }
+        guard isTime else { return value.named(unit) }
         let units: Set<Duration.UnitsFormatStyle.Unit> = value < 60 ? [.seconds] : [.hours, .minutes]
         return Duration.seconds(value).formatted(.units(allowed: units, width: .abbreviated, fractionalPart: .hide(rounded: .toNearestOrAwayFromZero)))
     }
@@ -216,7 +217,7 @@ private struct BucketChart: View {
                     .foregroundStyle(series[i].color)
                     .cornerRadius(steps[i].isTop ? 3 : 0)
                     .opacity(picked == nil || picked == bucket ? 1 : 0.35)
-                    .accessibilityLabel("\(Self.date(bucket.start)), \(series[i].name)")
+                    .accessibilityLabel("\(name(bucket.start)), \(series[i].name)")
                     .accessibilityValue(amount(steps[i].high - steps[i].low))
                 }
             }
@@ -226,7 +227,7 @@ private struct BucketChart: View {
         .chartXAxis {
             AxisMarks(values: ticks) { value in
                 AxisValueLabel(anchor: value.index == 0 ? .topLeading : value.index == ticks.count - 1 ? .topTrailing : .top) {
-                    if let day = value.as(Double.self) { Text(Int(day) == 0 ? "today" : Self.date(Int(day))) }
+                    if let day = value.as(Double.self) { Text(name(Int(day))) }
                 }
             }
         }
@@ -244,6 +245,8 @@ private struct BucketChart: View {
         return [Double(first), (Double(first + last) / 2).rounded(), Double(last)]
     }
 
+    private func name(_ day: Int) -> String { day == 0 ? "today" : app.activity.name(of: day) }
+
     private static func stack(_ values: [Int]) -> [(low: Int, high: Int, isTop: Bool)] {
         var sum = 0
         let top = values.lastIndex { $0 > 0 }
@@ -253,9 +256,12 @@ private struct BucketChart: View {
         }
     }
 
-    static func date(_ offset: Int) -> String {
-        let date = Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now
-        return date.formatted(abs(offset) > 300 ? .dateTime.month(.abbreviated).year() : .dateTime.day().month(.abbreviated))
+}
+
+extension Activity {
+    /// "27 Dec", or month and year for a day that is far away.
+    fileprivate func name(of day: Int) -> String {
+        date(day).formatted(abs(day) > 300 ? .dateTime.month(.abbreviated).year() : .dateTime.day().month(.abbreviated))
     }
 }
 
@@ -263,13 +269,14 @@ private struct BucketChart: View {
 private struct YearMap: View {
     var days: [Int: Int]
     var goal: Int
+    var activity: Activity
     @State private var picked: Int?
     private let size = 13.0, gap = 3.0, weeks = 53
 
     /// Column and row of a day, with weeks starting where the person's calendar starts them.
     private var today: Int {
         let calendar = Calendar.current
-        return (calendar.component(.weekday, from: .now) - calendar.firstWeekday + 7) % 7
+        return (calendar.component(.weekday, from: activity.today) - calendar.firstWeekday + 7) % 7
     }
 
     var body: some View {
@@ -293,7 +300,7 @@ private struct YearMap: View {
     }
 
     private var caption: String {
-        if let picked { return "\(BucketChart.date(picked)): \(days[picked, default: 0].named("answer"))" }
+        if let picked { return "\(activity.name(of: picked)): \(days[picked, default: 0].named("answer"))" }
         let studied = days.filter { $0.key > -365 && $0.value > 0 }.count
         return studied == 0 ? "Each square is a day. Study to fill it." : "Studied on \(studied) of the last 365 days"
     }
@@ -308,7 +315,8 @@ private struct YearMap: View {
                 let square = Path(roundedRect: CGRect(x: x, y: y, width: size, height: size), cornerRadius: 3.5)
                 context.fill(square, with: .color(color(days[offset, default: 0])))
                 if picked == offset { context.stroke(square, with: .color(.primary), lineWidth: 1.5) }
-                if row == 0, let date = Calendar.current.date(byAdding: .day, value: offset, to: .now) {
+                if row == 0 {
+                    let date = activity.date(offset)
                     let month = Calendar.current.component(.month, from: date)
                     if month != lastMonth, week < weeks - 2 {
                         if lastMonth != -1 || week == 0 {

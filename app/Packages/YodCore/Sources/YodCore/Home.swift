@@ -49,8 +49,16 @@ public struct Activity: Sendable, Equatable {
     public var correct = 0
     public var seconds = 0
     public var days: [Int: Int] = [:]
+    /// The calendar day that the current study day belongs to. At one in the morning that is still the day before.
+    public var today = Date.now
 
     public init() {}
+
+    /// These numbers are of a study day that has ended since.
+    public var isOver: Bool { Date.now.timeIntervalSince(today) > 43_200 }
+
+    /// The calendar day that is so many days after today, or before it.
+    public func date(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: today) ?? today }
 
     /// Days in a row with at least one answer. Today only counts once something has been answered.
     public var streak: Int {
@@ -94,6 +102,7 @@ extension Engine {
         activity.seconds = Int(graphs.today.answerMillis / 1000)
         activity.days = Dictionary(uniqueKeysWithValues: graphs.reviews.count.map { ($0.key.signed, $0.value.total) })
         if activity.answered > 0 { activity.days[0] = max(activity.days[0, default: 0], activity.answered) }
+        activity.today = try dayEnds().addingTimeInterval(-43_200) // its middle, in case the clocks change
         return activity
     }
 
@@ -103,6 +112,15 @@ extension Engine {
         request.collapsed = collapsed
         request.scope = .reviewer
         try setDeckCollapsed(request)
+    }
+
+    /// Open the decks around this one, so that it can be seen in the list. Anki makes every deck closed.
+    public func reveal(deck: Int64) throws {
+        var parents = try getDeck(.init(deck)).name.components(separatedBy: "::").dropLast()
+        while !parents.isEmpty {
+            try setCollapsed(false, deck: getDeckIdByName(.init(parents.joined(separator: "::"))).did)
+            parents.removeLast()
+        }
     }
 
     /// When Anki's current study day ends (4 a.m. unless changed).

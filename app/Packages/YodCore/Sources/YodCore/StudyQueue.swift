@@ -71,11 +71,13 @@ extension Engine {
 
     public func studyOptions(for card: Anki_Cards_Card) throws -> StudyOptions {
         // A card borrowed by a filtered deck still follows the options of its home deck.
-        let home = card.originalDeckID != 0 ? card.originalDeckID : card.deckID
-        guard case .normal(let normal) = try getDeck(.init(home)).kind else { return StudyOptions() }
-        var id = Anki_DeckConfig_DeckConfigId()
-        id.dcid = normal.configID
-        return StudyOptions(try getDeckConfig(id).config)
+        try preset(ofDeck: card.homeDeck).map { StudyOptions($0) } ?? StudyOptions()
+    }
+
+    /// Nil for a filtered deck, which has none.
+    private func preset(ofDeck deck: Int64) throws -> Anki_DeckConfig_DeckConfig.Config? {
+        guard case .normal(let normal) = try getDeck(.init(deck)).kind else { return nil }
+        return try getDeckConfig(.with { $0.dcid = normal.configID }).config
     }
 
     public func setMarked(_ marked: Bool, note: Int64) throws {
@@ -126,8 +128,62 @@ extension Engine {
         try gradeNow(request)
     }
 
-    /// New cards wait in a line. Put these at its front or at its end, in the order given. Returns how many of them are new.
-    public func line(up cards: [Int64], first: Bool) throws -> Int {
+    public struct LinedUp: Equatable, Sendable {
+        /// How many cards are new and have another place now.
+        public var moved = 0
+        /// How many are new too, but in decks that take new cards at random.
+        public var random = 0
+        /// The decks to open for this order, where decks that lie inside one another disagree.
+        public var decks: [String] = []
+
+        public init(moved: Int = 0, random: Int = 0, decks: [String] = []) {
+            (self.moved, self.random, self.decks) = (moved, random, decks)
+        }
+    }
+
+    /// New cards wait in a line. Put these at its front or at its end, in the order given.
+    ///
+    /// Decks read the line from either end, or at random, and the deck that is opened decides for all that lie inside it.
+    /// Where they disagree, the outermost one counts, as long as it is not one that takes cards at random.
+    public func line(up cards: [Int64], first: Bool) throws -> LinedUp {
+        enum Reading { case oldestFirst, newestFirst, random }
+        let names = Dictionary(uniqueKeysWithValues: try deckNames().map { ($0.id, $0.name) })
+        let decks = Dictionary(names.map { ($0.value, $0.key) }) { found, _ in found }
+        func reading(of deck: Int64) throws -> Reading {
+            switch try preset(ofDeck: deck)?.newCardGatherPriority {
+            case .highestPosition: .newestFirst
+            case .deckThenRandomNotes, .randomNotes, .randomCards: .random
+            default: .oldestFirst
+            }
+        }
+        func rule(for home: Int64) throws -> (reading: Reading, deck: String?) {
+            let parts = names[home, default: ""].components(separatedBy: "::")
+            let path = parts.indices.map { parts[...$0].joined(separator: "::") }
+            let readings = try path.map { try reading(of: decks[$0] ?? home) }
+            guard let outermost = readings.firstIndex(where: { $0 != .random }) else { return (.random, nil) }
+            return (readings[outermost], Set(readings).count > 1 ? path[outermost] : nil)
+        }
+
+        var rules: [Int64: (reading: Reading, deck: String?)] = [:]
+        var rising: [Int64] = [], falling: [Int64] = [], result = LinedUp()
+        for id in cards {
+            let card = try getCard(.init(id)), home = card.homeDeck
+            guard card.ctype == 0 else { continue }
+            let rule = try rules[home] ?? rule(for: home)
+            rules[home] = rule
+            switch rule.reading {
+            case .oldestFirst: rising.append(id)
+            case .newestFirst: falling.append(id)
+            case .random: result.random += 1
+            }
+            if let deck = rule.deck, !result.decks.contains(deck) { result.decks.append(deck) }
+        }
+        // Decks that begin with the newest cards read the line from its other end.
+        result.moved = try place(rising, inFront: first) + place(falling.reversed(), inFront: !first)
+        return result
+    }
+
+    private func place(_ cards: [Int64], inFront first: Bool) throws -> Int {
         guard !cards.isEmpty else { return 0 }
         let count = UInt32(cards.count), end = try searchCards("is:new -deck:filtered", column: "cardDue", reverse: !first).first
         let position = try end.map { try UInt32(max(0, getCard(.init($0)).due)) } ?? 0

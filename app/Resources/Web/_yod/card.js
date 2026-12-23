@@ -50,7 +50,10 @@
         .card.nightMode { color: #f2f2f7; background-color: #17161c; }
         hr#answer { border: 0; height: 1px; background: currentColor; opacity: .15; margin: 24px 14%; }`;
     let refines = false;
-    function refine(html) {
+    /** A template that is a whole web page may bring a viewport of its own, which would undo the size chosen in Yod. */
+    const VIEWPORT = /<meta\b[^>]*\bviewport\b[^>]*>/gi;
+    function prepare(html) {
+        html = html.replace(VIEWPORT, "");
         if (!refines || !PLAIN.test(html)) return html;
         return html.replace(PLAIN, CALM)
             .replace(/(\.cloze\s*\{\s*font-weight:\s*bold;\s*color:)\s*blue;/, "$1 #7a45ec;")
@@ -95,7 +98,10 @@
     }
 
     window.yodCard = {
-        setup({ night, centered, refined, top, bottom }) {
+        setup({ night, centered, refined, scale, top, bottom }) {
+            // Without a width, the page is as wide as the screen divided by the scale, and turns with the phone.
+            document.querySelector("meta[name=viewport]").content = `${scale === 1 ? "width=device-width, " : ""}initial-scale=${scale}, viewport-fit=cover`;
+            root.style.setProperty("--yod-scale", scale);
             text.observe(document.getElementById("qa"), { childList: true });
             height.observe(document.getElementById("qa"));
             refines = refined;
@@ -109,14 +115,14 @@
         },
         question(html, answer, bodyClass, serial) {
             above = null;
-            _showQuestion(refine(html), refine(answer), bodyClass);
+            _showQuestion(prepare(html), prepare(answer), bodyClass);
             _queueAction(() => shown("question", serial, true));
         },
         answer(html, bodyClass, serial) {
             // A back that repeats the front leaves it where it was. Any other back is a page of its own.
             const before = place(), repeats = /<hr[^>]*\bid\s*=\s*["']?answer\b/i.test(html);
             above = repeats ? Math.max(0, (before ?? 0) - parseFloat(getComputedStyle(document.body).paddingTop)) : null;
-            _showAnswer(refine(html), bodyClass);
+            _showAnswer(prepare(html), bodyClass);
             _queueAction(() => {
                 if (repeats) glide(before);
                 shown("answer", serial, !repeats);

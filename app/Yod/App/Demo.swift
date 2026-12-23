@@ -50,8 +50,12 @@ nonisolated enum Demo {
 
     static func clear() {
         try? FileManager.default.removeItem(at: files.folder)
-        Keychain.save(nil)
+        if !CommandLine.arguments.contains("-signedin") { Keychain.save(nil) } // stays signed in from the last start
         for key in ["drafts", "lastDeck", "lastNotetype", "lookupLanguage"] { UserDefaults.standard.removeObject(forKey: key) }
+        if CommandLine.arguments.contains("-broken") { // a file that is no collection
+            try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
+            try? Data(repeating: 0x55, count: 100_000).write(to: files.collection)
+        }
     }
 
     /// `-transfer <folder>` copies the collection in a folder of the Mac to where deploy/install.sh would put it.
@@ -120,12 +124,29 @@ nonisolated enum Demo {
         try engine.setMarked(true, note: spanish[1])
         try engine.select(deck: engine.deck(named: "Arabic"))
         if !Set(CommandLine.arguments).isDisjoint(with: ["-import", "-file"]) { try makePackage(engine) }
+        if CommandLine.arguments.contains("-table") { try Data("perro;<b>dog</b>;animals\nJapan;Japón;places\nsilla;chair;home\n".utf8).write(to: table) }
         if CommandLine.arguments.contains("-special") { try addSpecialCards(engine) }
         if CommandLine.arguments.contains("-twice") { _ = try add("Spanish travel", basic, [["Japan", "Japón"]]) }
         if CommandLine.arguments.contains("-outdated") { try engine.setConfig("schedVer", to: 1) }
+        if CommandLine.arguments.contains("-senseless") { // a card that comes back in minus five days
+            try engine.close()
+            var database: OpaquePointer?
+            sqlite3_open(files.collection.path(percentEncoded: false), &database)
+            sqlite3_exec(database, "UPDATE cards SET ivl = -5 WHERE id = (SELECT max(id) FROM cards)", nil, nil, nil)
+            sqlite3_close(database)
+            try engine.open(files)
+        }
+        if CommandLine.arguments.contains("-damaged") { // still opens, but most of what is inside is gone
+            try engine.close()
+            let file = try FileHandle(forUpdating: files.collection), size = try file.seekToEnd()
+            try file.seek(toOffset: size / 3)
+            try file.write(contentsOf: Data(repeating: 0x55, count: Int(size / 3)))
+            try file.close()
+            try engine.open(files)
+        }
     }
 
-    /// `-special` adds cards that do more than show text: a link, a hint, a sound and a typed answer. Their deck goes on by
+    /// `-special` adds cards that do more than show text: a link, a hint, a question of its own, a sound and a typed answer. Their deck goes on by
     /// itself after three seconds when asked to, in the middle of the sound, and a script changes the interval of Easy.
     private static func addSpecialCards(_ engine: Engine) throws {
         var type = try engine.getNotetype(engine.getNotetypeIdByName(.init("Basic")))
@@ -135,7 +156,10 @@ nonisolated enum Demo {
         hint.name = "Hint"
         hint.clearOrd()
         type.fields.append(hint)
-        type.templates[0].config.qFormat = "{{Front}}<br><br>{{hint:Hint}}"
+        // Some authors paste a whole web page, with a size of its own.
+        type.templates[0].config.qFormat = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">{{Front}}<br><br>{{hint:Hint}}"
+        // And some write scripts that ask something.
+        type.templates[0].config.aFormat += "<br><br><button onclick=\"if (confirm('Count the letters?')) alert('You wrote ' + prompt('How many?', '7'))\">Count</button>"
         let hinted = try engine.addNotetype(type).id, typed = try engine.getNotetypeIdByName(.init("Basic (type in the answer)")).ntid
         let deck = try engine.deck(named: "Special cards"), sound = try engine.addMedia(tone(), name: "tone.wav")
         _ = try engine.addNote(["The usual name in examples", "Example", "It has seven letters"], type: hinted, deck: deck)
@@ -186,14 +210,15 @@ nonisolated enum Demo {
         try engine.close()
         var random = Dice(), answers = [Int: Int](), database: OpaquePointer?
         var log = "BEGIN;"
-        let midnight = Calendar.current.startOfDay(for: .now), pauses: Set = [30, 37, 38, 51, 60, 73, 74, 75, 92, 104]
+        // At one in the morning the study day is still that of the day before.
+        let midnight = Calendar.current.startOfDay(for: .now.addingTimeInterval(-4 * 3600)), pauses: Set = [30, 37, 38, 51, 60, 73, 74, 75, 92, 104]
         for (n, card) in cards.enumerated() {
             var day = 118 - n * 112 / cards.count, interval = 0, reviews = 0, lapses = 0
             while day >= 0 {
                 if pauses.contains(day) { day -= 1; continue }
                 let luck = Int.random(in: 0..<100, using: &random), forgets = interval > 0 && luck < (interval < 21 ? 12 : 8)
                 let next = forgets ? 1 : interval == 0 ? Int.random(in: 1...3, using: &random) : max(interval + 1, Int(Double(interval) * .random(in: 1.7...2.8, using: &random)))
-                let start = day == 0 ? Date.now.addingTimeInterval(-900) : midnight.addingTimeInterval([7.4, 8, 12.5, 18, 21][(day * 7 + day / 3) % 5] * 3600 - Double(day) * 86_400)
+                let start = day == 0 ? max(Date.now.addingTimeInterval(-900), midnight.addingTimeInterval(4 * 3600)) : midnight.addingTimeInterval([7.4, 8, 12.5, 18, 21][(day * 7 + day / 3) % 5] * 3600 - Double(day) * 86_400)
                 let time = Int64((start.timeIntervalSince1970 + Double(answers[day, default: 0]) * 9) * 1000)
                 let button = forgets ? 1 : luck < 22 ? 2 : luck < 90 ? 3 : 4
                 log += "INSERT INTO revlog VALUES(\(time),\(card),-1,\(button),\(next),\(interval == 0 ? -600 : interval),2500,\(Int.random(in: 2200...9800, using: &random)),\(interval == 0 ? 0 : 1));"
@@ -243,6 +268,9 @@ nonisolated enum Demo {
     /// A deck file to import, made from a deck that is then deleted again.
     /// With `-import` the app opens it by itself, with `-file` it waits in the Files app.
     static let package = (CommandLine.arguments.contains("-file") ? URL.documentsDirectory : .temporaryDirectory).appending(path: "Rivers.apkg")
+    /// `-table` opens a table with one word that is in the collection already.
+    static let table = URL.temporaryDirectory.appending(path: "Words.csv")
+
     private static func makePackage(_ engine: Engine) throws {
         let basic = try engine.getNotetypeIdByName(.init("Basic")).ntid, deck = try engine.deck(named: "Rivers")
         for (river, length) in [("Nile", "6,650 km"), ("Amazon", "6,400 km"), ("Yangtze", "6,300 km"), ("Danube", "2,850 km"), ("Amu Darya", "2,540 km")] {

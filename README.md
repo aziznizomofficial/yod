@@ -43,9 +43,10 @@ Yod runs Anki's own engine on the phone, compiled into the app. Scheduling, FSRS
 **Keep control**
 - Sync with AnkiWeb or your own sync server, in the background too.
 - Every deck option of Anki, including FSRS with optimisation and a workload simulator, easy days, filtered decks, custom study.
-- Browser with full Anki search, bulk edits, find and replace, a template editor with live preview.
+- Browser with full Anki search, bulk edits, find and replace, and a search for notes you have twice.
+- Note types with a template editor and live preview.
 - Statistics with a year at a glance, true retention, forecast and best hours.
-- Automatic backups, database and media checks, export of everything.
+- Automatic backups, database and media checks, export of everything. If the collection is ever damaged, Yod says so and offers the way back.
 - Siri, Shortcuts, Control Center, Lock Screen widgets, reminders, keyboard shortcuts, VoiceOver.
 
 ## Put it on your iPhone

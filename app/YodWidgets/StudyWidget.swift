@@ -62,11 +62,13 @@ struct StudyWidgetView: View {
                 Text(card.deckName).font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 Text(card.due, format: .number).font(.caption.weight(.semibold).monospacedDigit()).foregroundStyle(Palette.accent).contentTransition(.numericText())
-                Button(intent: HearCardIntent(card: card.id, isAnswer: entry.isOpen)) { Image(systemName: "speaker.wave.2.fill").font(.caption).foregroundStyle(Palette.accent) }
-                    .buttonStyle(.plain).accessibilityLabel("Play sound")
+                if !card.isBlank {
+                    Button(intent: HearCardIntent(card: card.id, isAnswer: entry.isOpen)) { Image(systemName: "speaker.wave.2.fill").font(.caption).foregroundStyle(Palette.accent) }
+                        .buttonStyle(.plain).accessibilityLabel("Play sound")
+                }
             }
             sides(card).frame(maxWidth: .infinity, maxHeight: .infinity)
-            if entry.isOpen { answers(card) } else {
+            if card.isBlank { EmptyView() } else if entry.isOpen { answers(card) } else {
                 Button(intent: FlipCardIntent(card: card.id)) {
                     Text("Show answer").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, isLarge ? 11 : 8)
                         .foregroundStyle(Palette.accent).background(Palette.accent.opacity(0.14), in: .capsule)
@@ -85,7 +87,9 @@ struct StudyWidgetView: View {
                 Text(card.front)
                     .font(.system(size: size(card.front) * (entry.isOpen ? 0.72 : 1), weight: .semibold))
                     .foregroundStyle(entry.isOpen ? .secondary : .primary)
-            } else if card.picture == nil { Text("This card has no text. Tap to study it in Yod.").font(.subheadline).foregroundStyle(.secondary) }
+            } else if card.isBlank {
+                Text("Tap to study this card in Yod.").font(.subheadline).foregroundStyle(.secondary)
+            } else if card.picture == nil { Text("This card has no text.").font(.subheadline).foregroundStyle(.secondary) }
             if entry.isOpen { back(card.back.split(separator: "\n", maxSplits: 1).map(String.init)).transition(.push(from: .bottom)) }
         }
         .multilineTextAlignment(.center)

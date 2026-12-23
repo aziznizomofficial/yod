@@ -8,6 +8,14 @@ struct Toast: Identifiable, Equatable {
     /// The step that the Undo button takes back. Without one there is no button.
     var undo: String?
     var isError = false
+
+    /// Seconds. VoiceOver has to read it first, and finding the Undo button takes a while.
+    @MainActor var lasts: Double {
+        #if DEBUG
+        if Demo.isOn { return isError ? 5 : 4 } // a slow test machine needs time to see it
+        #endif
+        return UIAccessibility.isVoiceOverRunning ? 12 : isError ? 5 : undo != nil ? 4 : 2.4
+    }
 }
 
 /// Shows short messages. It is a window of its own, so that no sheet can cover them.
@@ -79,7 +87,7 @@ private struct ToastView: View {
                 .id(toast.id)
                 .task(id: toast.id) {
                     AccessibilityNotification.Announcement(toast.text).post()
-                    try? await Task.sleep(for: .seconds(toast.isError ? 5 : toast.undo != nil ? 4 : 2.4))
+                    try? await Task.sleep(for: .seconds(toast.lasts))
                     if !Task.isCancelled, model.toast?.id == toast.id { model.toast = nil }
                 }
             }

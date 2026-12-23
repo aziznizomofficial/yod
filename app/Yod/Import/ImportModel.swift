@@ -43,7 +43,7 @@ final class ImportModel {
         guard files.isEmpty else { return }
         do {
             files = try await Self.copy(sources, into: folder)
-            guard let kind = DeckFile(files[0]) else { throw EngineError(kind: .invalidInput, message: "Yod can open .apkg, .colpkg, .csv, .tsv and .txt files.") }
+            guard let kind = DeckFile(files[0]) else { throw PlainError("Yod can open .apkg, .colpkg, .csv, .tsv and .txt files.") }
             self.kind = kind
             if kind == .text {
                 notetypes = try await app.engine.perform { try $0.getNotetypeNames().entries }
@@ -113,6 +113,10 @@ final class ImportModel {
         if !isFirst {
             table.dupeResolution = kept.dupeResolution
             table.matchScope = kept.matchScope
+            if delimiter == nil, notetype == nil { // the same columns, so what was chosen for them still holds
+                table.notetype = kept.notetype
+                table.tagsColumn = kept.tagsColumn
+            }
         } else {
             tags = table.globalTags.joined(separator: " ")
         }

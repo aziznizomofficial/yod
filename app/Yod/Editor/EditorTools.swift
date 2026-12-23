@@ -3,6 +3,18 @@ import PencilKit
 import SwiftUI
 import YodCore
 
+extension AppModel {
+    /// Without permission, iOS would only show a black picture.
+    func useCamera(_ open: @escaping () -> Void) {
+        Task {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                guard await AVCaptureDevice.requestAccess(for: .video) else { return show(PlainError("Allow the camera in Settings › Apps › Yod.")) }
+            }
+            open()
+        }
+    }
+}
+
 /// Takes one photo with the camera.
 struct CameraPicker: UIViewControllerRepresentable {
     var use: (Data) -> Void
@@ -36,7 +48,7 @@ struct RecorderView: View {
     @State private var hasTake = false
     @State private var isRecording = false
     @State private var levels: [Float] = []
-    @State private var isDenied = false
+    @State private var problem: String?
     private let url = URL.temporaryDirectory.appending(path: "take.m4a")
 
     var body: some View {
@@ -63,7 +75,7 @@ struct RecorderView: View {
                 .font(.title2)
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.accent)
-                if isDenied { Text("Allow the microphone in Settings › Apps › Yod.").font(.footnote).foregroundStyle(.secondary) }
+                if let problem { Text(problem).font(.footnote).foregroundStyle(.secondary) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle("Record")
@@ -71,6 +83,7 @@ struct RecorderView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } } }
         }
         .presentationDetents([.height(300)])
+        .interactiveDismissDisabled(isRecording || hasTake)
         .task(id: isRecording) {
             while isRecording, !Task.isCancelled {
                 recorder?.updateMeters()
@@ -86,12 +99,12 @@ struct RecorderView: View {
     }
 
     private func start() async {
-        guard await AVAudioApplication.requestRecordPermission() else { return isDenied = true }
-        await Sound.prepare(for: .recording)
-        levels = []
-        recorder = try? AVAudioRecorder(url: url, settings: AudioPlayer.recordingFormat)
-        recorder?.isMeteringEnabled = true
-        isRecording = recorder?.record() ?? false
+        do {
+            recorder = try await Sound.record(to: url)
+            levels = []
+            problem = nil
+            isRecording = true
+        } catch { problem = error.localizedDescription }
     }
 
     private func stop() {
@@ -126,7 +139,9 @@ struct DrawingView: View {
                 .navigationTitle("Draw")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) {
+                        CancelButton(question: "Leave without using the drawing?", discard: "Discard drawing") { !canvas.drawing.bounds.isEmpty }
+                    }
                     ToolbarItem(placement: .confirmationAction) { Button("Use it", systemImage: "checkmark") { finish() } }
                 }
         }
@@ -181,7 +196,6 @@ struct SpeechView: View {
 
     private var voices: [AVSpeechSynthesisVoice] {
         Voices.shared.speaking(AudioPlayer.language(of: text))
-            .sorted { ($0.quality.rawValue, $1.name) > ($1.quality.rawValue, $0.name) }
     }
 
     var body: some View {
@@ -194,12 +208,12 @@ struct SpeechView: View {
                         Text("This phone has no voice for this language.").foregroundStyle(.secondary)
                     } else {
                         Picker("Voice", selection: $voice) {
-                            ForEach(voices, id: \.identifier) { Text($0.name + Self.quality($0)).tag(Optional($0)) }
+                            ForEach(voices, id: \.identifier) { Text(name($0)).tag(Optional($0)) }
                         }
                         LabeledContent("Speed") { Slider(value: $rate, in: 0.5...1.1) }
                     }
                 } footer: { Text(problem ?? "Better voices are free to download in Settings › Accessibility › Read & Speak › Voices.") }
-                Button("Listen", systemImage: "play.fill") { Task { await make(thenUse: false) } }.disabled(voice == nil || isWorking)
+                Button("Listen", systemImage: "play.fill") { Task { await make(thenUse: false) } }.unavailable(voice == nil || isWorking)
             }
             .navigationTitle("Speak the text")
             .navigationBarTitleDisplayMode(.inline)
@@ -218,17 +232,18 @@ struct SpeechView: View {
         .onChange(of: text) { if voice.map({ !voices.contains($0) }) ?? true { voice = voices.first } }
     }
 
-    private static func quality(_ voice: AVSpeechSynthesisVoice) -> String {
-        switch voice.quality {
-        case .premium: " (premium)"
-        case .enhanced: " (enhanced)"
-        default: ""
-        }
+    /// The same name can stand for a voice from here and one from there.
+    private func name(_ voice: AVSpeechSynthesisVoice) -> String {
+        let quality = switch voice.quality { case .premium: "premium"; case .enhanced: "enhanced"; default: "" }
+        let region = Set(voices.map(\.language)).count > 1 ? Locale.Language(identifier: voice.language).region.flatMap { Locale.current.localizedString(forRegionCode: $0.identifier) } : nil
+        let details = [region ?? "", quality].filter { !$0.isEmpty }.joined(separator: ", ")
+        return voice.name.replacing(#/ \(.*\)$/#, with: "") + (details.isEmpty ? "" : " (\(details))")
     }
 
     private func make(thenUse: Bool) async {
         guard let voice else { return }
         isWorking = true
+        problem = nil
         defer { isWorking = false }
         do {
             let file = try await MediaMaker.speech(text, voice: voice, rate: Float(rate))

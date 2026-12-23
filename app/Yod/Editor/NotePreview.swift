@@ -18,7 +18,7 @@ struct NotePreview: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                (page?.background ?? Color(.systemBackground)).ignoresSafeArea()
+                (page?.background ?? app.paper).ignoresSafeArea()
                 if let problem {
                     ContentUnavailableView("No card yet", systemImage: "eye.slash", description: Text(problem))
                 } else if let page { CardWebView(page: page).ignoresSafeArea(edges: .bottom) }
