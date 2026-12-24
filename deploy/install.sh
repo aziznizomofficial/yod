@@ -31,6 +31,9 @@ if [[ -n $renews ]]; then
   left=$(( $(<"$keep/until") - $(date +%s) ))
   (( left < 3 * 86400 )) || exit 0
 fi
+zmodload zsh/system
+: >> ${TMPDIR:-/tmp}/yod.lock
+zsystem flock -t 0 ${TMPDIR:-/tmp}/yod.lock 2>/dev/null || stop "Yod is being built or renewed on this Mac right now. Let that finish first."
 
 xcodebuild -version >/dev/null 2>&1 || stop "Xcode is missing, or was never opened in this login. Open it once and let it finish."
 free=$(df -m ${TMPDIR:-/tmp} | awk 'NR == 2 { print $4 }')
@@ -55,7 +58,7 @@ list_apps() { # into $own: the apps on the iPhone that do not come from the App 
   own=($(python3 -c 'import json, sys; print(*[a["bundleIdentifier"] for a in json.load(open(sys.argv[1]))["result"]["apps"]])' $work/apps.json))
 }
 if [[ -n $renews ]]; then
-  (( at )) || exit 0 # not here now, the next try is in four hours
+  (( at )) || exit 0 # not here now, the next try is in an hour
   list_apps
   if (( ! $own[(Ie)$id] )); then
     echo "$(date)\nYod is no longer on the iPhone, so there is nothing left to renew."
@@ -66,6 +69,9 @@ if [[ -n $renews ]]; then
   # Installing closes Yod. As long as there is time, that waits for a moment when the iPhone is locked.
   phone info lockState --json-output $work/lock.json >/dev/null
   (( left > 86400 )) && [[ $(plutil -extract result.passcodeRequired raw $work/lock.json) == false ]] && exit 0
+  tried=("$keep"/tried(Nmh-5)) # something stopped it a while ago, and will probably do so again
+  (( ! $#tried )) || exit 0
+  touch "$keep/tried"
   date
 else
   (( at )) || stop "No iPhone found. Connect it, unlock it, and tap Trust."
@@ -121,7 +127,7 @@ profile() { security cms -D -i "$1/embedded.mobileprovision" 2>/dev/null | pluti
 seconds() { date -juf %Y-%m-%dT%H:%M:%SZ "$1" +%s }
 hours_left() { echo $(( ($(seconds "$(profile $app ExpirationDate)") - $(date +%s)) / 3600 )) }
 
-echo "Building with team $team. This takes a few minutes…"
+echo "Building with team $team. This takes a few minutes, and nothing moves here in the meantime."
 [[ -n $renews ]] || echo "If macOS asks for your password, so that codesign may use your key, enter it and choose Always Allow."
 build || why
 if (( $(hours_left) < 144 )); then
@@ -145,7 +151,10 @@ last=$(date -r $ends "+%A %-d %B, %H:%M")
 
 # 2. Install
 until phone install app $app >$work/install.log 2>&1; do
-  [[ -z $renews ]] && grep -qi "maximum number" $work/install.log || { cat $work/install.log; exit 1 }
+  [[ -z $renews ]] && grep -qi "maximum number" $work/install.log || {
+    cat $work/install.log
+    stop "The iPhone did not take Yod. Unlock it, then run this again. Nothing is lost."
+  }
   list_apps
   echo "\nWith a free Apple ID an iPhone holds three apps of your own, and it is full:"
   for n in {1..$#own}; do echo "  $n  $own[$n]"; done
@@ -170,23 +179,33 @@ start() { # the iPhone has probably locked itself while the Mac was building
   tail -3 $work/start.log
   stop "Yod did not open. Open it on the iPhone yourself, then run this again to go on."
 }
-has_no_cards() { # Yod keeps this folder ready for them until it has some
-  for try in {1..10}; do
-    phone info files --domain-type appDataContainer --domain-identifier $id --subdirectory Documents/Transfer >/dev/null 2>&1 && return
-    sleep 1
-  done
-  return 1
+place=(--domain-type appDataContainer --domain-identifier $id)
+has() { phone info files $place --subdirectory $1 >/dev/null 2>&1 }
+send() {
+  phone copy to $place --source $1 --destination $2 >/dev/null ||
+    stop "Copying stopped half-way. Keep the iPhone unlocked and near this Mac, and run this again. Until then Yod waits for the rest."
 }
 start
-if [[ -f $YOD_COLLECTION/collection.anki2 ]] && has_no_cards; then
-  echo "Copying your cards…"
-  mkdir $work/cards
-  # SQLite makes one complete file, also from a collection that Anki has open right now.
-  sqlite3 "$YOD_COLLECTION/collection.anki2" ".backup '$work/cards/collection.anki2'"
-  [[ -d $YOD_COLLECTION/collection.media ]] && cp -Rc "$YOD_COLLECTION/collection.media" $work/cards/
-  phone copy to --domain-type appDataContainer --domain-identifier $id --source $work/cards --destination Documents/Transfer >/dev/null
-  sleep 6 # the app takes only files that have stopped changing
-  start
+if [[ -f $YOD_COLLECTION/collection.anki2 ]]; then
+  for try in {1..10}; do has Documents/Transfer && break; sleep 1; done # Yod keeps this folder ready until it has cards
+  if has Documents/Transfer; then
+    echo "Copying your cards…"
+    sqlite3 "$YOD_COLLECTION/collection.anki2" ".backup '$work/collection.anki2'" || # one complete file, whatever is still in its journal
+      stop "The cards on this Mac could not be read. If Anki is open, quit it and run this again."
+    if [[ -d $YOD_COLLECTION/collection.media ]]; then
+      mkdir $work/cards # around the media: a new folder on the iPhone does not belong to Yod, only what is in it does
+      cp -Rc "$YOD_COLLECTION/collection.media" $work/cards/
+      send $work/cards Documents/Transfer
+    fi
+    send $work/collection.anki2 Documents/Transfer/collection.anki2 # last, because Yod waits for it
+    sleep 6 # Yod takes only files that have stopped changing
+    start
+    for try in {1..15}; do has Documents/Transfer || break; sleep 2; done
+    if has Documents && ! has Documents/Transfer; then echo "Your cards are in Yod."
+    else echo "Yod has not taken the cards yet. Open it: it says why. They are still on this Mac as well."; fi
+  else
+    echo "No cards were copied. That is right if Yod has some already. If it is empty, run this again."
+  fi
 fi
 
 # 4. Seven days are short
@@ -198,7 +217,7 @@ if [[ -t 0 && ! -f $agent ]] && (( ends - $(date +%s) < 9 * 86400 )); then
     python3 - $agent $label "$keep" $device $team $id <<'P'
 import plistlib, sys
 path, label, keep, device, team, app = sys.argv[1:]
-plistlib.dump({"Label": label, "ProgramArguments": ["/bin/zsh", keep + "/deploy/install.sh", "--renew", device], "StartInterval": 4 * 3600,
+plistlib.dump({"Label": label, "ProgramArguments": ["/bin/zsh", keep + "/deploy/install.sh", "--renew", device], "StartInterval": 3600, "RunAtLoad": True,
                "EnvironmentVariables": {"YOD_TEAM": team, "YOD_BUNDLE_ID": app}, "ProcessType": "Background",
                "StandardOutPath": keep + "/renew.log", "StandardErrorPath": keep + "/renew.log"}, open(path, "wb"))
 P

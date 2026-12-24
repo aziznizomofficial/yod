@@ -23,6 +23,7 @@ jobs:
       - uses: ./.github/actions/engine
         with: { for: sim }
       - run: brew install xcodegen
+      - run: deploy/test.sh
       # Left out are walks that need more than the app: a sync server (testSyncing, testGettingCardsBackFromAnkiWeb), the internet
       # (testGettingADeck, testGettingASeries, testGettingADeckFromAnkiWeb, testLookingUpAWord, testSharing, testOpeningALink),
       # a collection (testBringingACollection), or other parts of iOS as they are on a simulator that was used before (testWidget,

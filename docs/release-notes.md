@@ -6,4 +6,6 @@ The first release of Yod, a native iPhone app for your Anki cards. It runs Anki'
 
 Needs iOS 26. Your cards: sign in to AnkiWeb inside the app, or open a `.colpkg` file.
 
+This version was tested in Apple's simulator, and not yet on a real iPhone. If something is different on yours, please [open an issue](https://github.com/aziznizomofficial/yod/issues).
+
 The file below was built by GitHub from the source of this tag; see the *Release* run under *Actions*.

@@ -60,13 +60,18 @@ case "$*" in
     echo '{"result":{"devices":[{"hardwareProperties":{"platform":"iOS","udid":"PHONE-1"},"connectionProperties":{"tunnelState":"'$state'"},"deviceProperties":{"osVersionNumber":"'$(cat $STAGE/ios 2>/dev/null || echo 26.6)'","developerModeStatus":"enabled"}}]}}' > $json;;
   *"info apps"*) apps=(); for app in $STAGE/phone/*(N:t); do apps+="{\"bundleIdentifier\":\"$app\"}"; done; echo "{\"result\":{\"apps\":[${(j:,:)apps}]}}" > $json;;
   *"info lockState"*) [[ -f $STAGE/in-use ]] && locked=false || locked=true; echo "{\"result\":{\"passcodeRequired\":$locked}}" > $json;;
-  *"info files"*) [[ ! -f $STAGE/has-cards ]];;
+  *"info files"*) [[ $* != */Transfer* || ! -f $STAGE/has-cards ]];;
   *"uninstall app"*) echo "uninstall $5" >> $STAGE/calls; rm $STAGE/phone/$5;;
   *"install app"*) echo install >> $STAGE/calls; phone=($STAGE/phone/*(N:t))
+    [[ -f $STAGE/fell-asleep ]] && { echo "ERROR: The device is locked."; exit 1 }
     (( $#phone >= 3 && ! $phone[(Ie)your.name.yod] )) && { echo "This device has reached the maximum number of installed apps using a free developer profile"; exit 1 }
     cp $5/embedded.mobileprovision $STAGE/phone/your.name.yod;;
-  *"copy to"*) echo "copy" >> $STAGE/calls;;
-  *"process launch"*) echo launch >> $STAGE/calls; [[ ! -f $STAGE/asleep ]] || (( $(grep -c launch $STAGE/calls) > 40 ));;
+  *"copy to"*) source=${@[$@[(i)--source] + 1]}; echo "copy $(ls -d $source/*(N) $source(.N) | xargs -n 1 basename | tr '\n' ' ')to ${@[$@[(i)--destination] + 1]}" >> $STAGE/calls
+    [[ -f $STAGE/unplugged && $source == *.anki2 ]] && exit 1
+    [[ $source == *.anki2 ]] && touch $STAGE/arrived || true;;
+  *"process launch"*) echo launch >> $STAGE/calls
+    [[ -f $STAGE/arrived && ! -f $STAGE/damaged ]] && { rm $STAGE/arrived; touch $STAGE/has-cards }
+    [[ ! -f $STAGE/asleep ]] || (( $(grep -c launch $STAGE/calls) > 40 ));;
 esac
 X
 play sleep <<'X'
@@ -95,6 +100,7 @@ agent="$HOME/Library/LaunchAgents/your.name.yod.renew.plist"
 install() { : > $W/calls; python3 $W/keys.py "$1" /bin/zsh $W/source/deploy/install.sh > $W/said 2>&1; code=$? }
 renew() { : > $W/calls; /bin/zsh "$keep/deploy/install.sh" --renew PHONE-1 > $W/said 2>&1 </dev/null; code=$? }
 left() { # so many hours for everything that was signed
+  rm -f "$keep/tried"
   local ends=$(( $(date +%s) + $1 * 3600 ))
   sed -i '' "s|<date>.*</date>|<date>$(date -ujf %s $ends +%Y-%m-%dT%H:%M:%SZ)</date>|" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"* $W/phone/your.name.yod
   echo $ends > "$keep/until"
@@ -122,10 +128,27 @@ rm $W/refusal
 install; ok "a full iPhone: nothing is removed without a number" '(( code && ! $(calls uninstall) )) && grep -q "Nothing was removed" $W/said'
 install "2|n"; ok "the chosen app goes, and Yod comes" '(( ! code && $(calls "uninstall com.second") == 1 && $(hours) == 168 )) && [[ ! -e $agent && ! -e $W/tmp/yod-build ]]'
 YOD_COLLECTION=$W/cards; export YOD_COLLECTION; mkdir -p $W/cards/collection.media; sqlite3 $W/cards/collection.anki2 "create table a(b)"
-install "n"; ok "cards come along" '(( ! code && $(calls copy) == 1 ))'
-touch $W/asleep; install "n"; ok "a locked iPhone: it waits" '(( ! code && $(calls launch) == 42 && $(calls copy) == 1 )) && grep -q "Unlock the iPhone" $W/said'
-rm $W/asleep; touch $W/has-cards
-install "y"; ok "but not twice, and the startup item is made" '(( ! code && ! $(calls copy) && $(calls "launchctl bootstrap") == 1 )) && plutil -lint -s $agent && [[ -d $keep/app/Yod.xcodeproj && $(plutil -extract ProgramArguments.1 raw $agent) == $keep/deploy/install.sh ]]'
+touch $W/fell-asleep
+install; ok "the iPhone does not take Yod" '(( code && ! $(calls launch) )) && grep -q "did not take Yod. Unlock it" $W/said'
+rm $W/fell-asleep
+zsh -c 'zmodload zsh/system; : >> $TMPDIR/yod.lock; zsystem flock $TMPDIR/yod.lock; touch $STAGE/locks; while [[ -f $STAGE/locks ]]; do /bin/sleep 0.1; done' &
+until [[ -f $W/locks ]]; do /bin/sleep 0.1; done
+install; ok "two at once: the second one stops" '(( code && ! $(calls build) )) && grep -q "Let that finish first" $W/said'
+rm $W/locks; wait
+python3 -c "import os, sqlite3, time; c = sqlite3.connect('$W/cards/collection.anki2'); c.execute('begin exclusive'); open('$W/open', 'w')
+while os.path.exists('$W/open'): time.sleep(0.1)" &
+until [[ -f $W/open ]]; do /bin/sleep 0.1; done
+install; ok "Anki has the cards open" '(( code && ! $(calls copy) )) && grep -q "If Anki is open, quit it" $W/said'
+rm $W/open; wait
+touch $W/unplugged
+install; ok "the cable slips: Yod gets nothing" '(( code )) && [[ ! -f $W/has-cards ]] && grep -q "stopped half-way" $W/said'
+rm $W/unplugged; touch $W/damaged
+install "n"; ok "Yod does not like the cards" '(( ! code )) && grep -q "Yod has not taken the cards yet" $W/said'
+rm $W/damaged $W/arrived; touch $W/asleep
+install "n"; ok "cards come along, the collection last, and it waits for a locked iPhone" '(( ! code && $(calls launch) == 42 )) && [[ "$(grep copy $W/calls)" == "copy collection.media to Documents/Transfer
+copy collection.anki2 to Documents/Transfer/collection.anki2" ]] && grep -q "Unlock the iPhone" $W/said && grep -q "Your cards are in Yod" $W/said'
+rm $W/asleep
+install "y"; ok "but not twice, and the startup item is made" '(( ! code && ! $(calls copy) && $(calls "launchctl bootstrap") == 1 )) && grep -q "No cards were copied" $W/said && plutil -lint -s $agent && [[ -d $keep/app/Yod.xcodeproj && $(plutil -extract ProgramArguments.1 raw $agent) == $keep/deploy/install.sh ]]'
 
 renew; ok "the day after: nothing to do" '(( ! code && ! $(calls build) )) && [[ ! -s $W/said ]]'
 left 60; touch $W/in-use
@@ -140,7 +163,8 @@ left 20; touch $W/in-use
 renew; ok "20 hours left: renewed, even when in use" '(( ! code && $(calls install) == 1 && $(hours) == 168 ))'
 rm $W/in-use; left 60; touch $W/offline
 renew; ok "no internet: the old profiles are still there" '(( code && ! $(calls install) )) && [[ $(ls "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" | wc -l) -eq 3 ]] && grep -q "Is it online" $W/said'
-rm $W/offline; touch $W/away
+renew; ok "and it does not try again at once" '(( ! code && ! $(calls build) ))'
+rm $W/offline; rm "$keep/tried"; touch $W/away
 renew; ok "not near: later" '(( ! code && ! $(calls build) ))'
 rm $W/away
 renew; ok "near again: renewed" '(( ! code && $(hours) == 168 ))'
