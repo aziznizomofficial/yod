@@ -21,6 +21,9 @@ final class ImportModel {
     private(set) var notetypes: [Anki_Notetypes_NotetypeNameId] = []
     private(set) var fields: [String] = []
     var tags = ""
+    /// What the engine made of the text the last time it read it.
+    @ObservationIgnored private var answer = Anki_ImportExport_CsvMetadata()
+    @ObservationIgnored private var reading: Task<Void, Never>?
 
     @ObservationIgnored private let app: AppModel
     @ObservationIgnored private let sources: [URL]
@@ -94,36 +97,45 @@ final class ImportModel {
         }
     }
 
-    /// Changing how the text is split or which note type it fills makes the engine match the columns again.
-    func readTable(delimiter: Anki_ImportExport_CsvMetadata.Delimiter? = nil, notetype: Int64? = nil, isHTML: Bool? = nil) async throws {
+    private func readTable(sameColumns: Bool = false) async throws {
         guard let file = files.first else { return }
         var request = Anki_ImportExport_CsvMetadataRequest()
         request.path = file.path(percentEncoded: false)
         let isFirst = table.columnLabels.isEmpty
-        if let delimiter = delimiter ?? (isFirst ? nil : table.delimiter) { request.delimiter = delimiter }
-        if let html = isHTML ?? (isFirst ? nil : table.isHtml) { request.isHtml = html }
-        if let type = notetype ?? (table.globalNotetype.id == 0 ? nil : table.globalNotetype.id) { request.notetypeID = type }
+        if !isFirst {
+            request.delimiter = table.delimiter
+            request.isHtml = table.isHtml
+        }
+        if table.globalNotetype.id != 0 { request.notetypeID = table.globalNotetype.id }
         if case .deckID(let deck)? = table.deck { request.deckID = deck }
-        let kept = table
-        (table, fields) = try await app.engine.perform { [request] engine in
+        (answer, fields) = try await app.engine.perform { [request] engine in
             let table = try engine.getCsvMetadata(request)
             let type = table.globalNotetype.id
             return (table, type == 0 ? [] : try engine.getNotetype(.init(type)).fields.map(\.name))
         }
-        if !isFirst {
-            table.dupeResolution = kept.dupeResolution
-            table.matchScope = kept.matchScope
-            if delimiter == nil, notetype == nil { // the same columns, so what was chosen for them still holds
-                table.notetype = kept.notetype
-                table.tagsColumn = kept.tagsColumn
-            }
-        } else {
-            tags = table.globalTags.joined(separator: " ")
+        let kept = table // as it is now, because something may have been chosen meanwhile
+        table = answer
+        guard !isFirst else { return tags = table.globalTags.joined(separator: " ") }
+        table.deck = kept.deck
+        table.dupeResolution = kept.dupeResolution
+        table.matchScope = kept.matchScope
+        if sameColumns { // so what was chosen for them still holds
+            table.notetype = kept.notetype
+            table.tagsColumn = kept.tagsColumn
         }
     }
 
-    func change(_ work: @escaping () async throws -> Void) {
-        Task { do { try await work() } catch { app.show(error) } }
+    /// How the text is split and which note type it fills. That shows at once, and the engine then matches the columns again.
+    func choose<Value: Sendable>(_ part: WritableKeyPath<Anki_ImportExport_CsvMetadata, Value>, _ value: Value, sameColumns: Bool = false) {
+        table[keyPath: part] = value
+        reading = Task { [reading] in
+            await reading?.value
+            table[keyPath: part] = value // an answer that came in between did not know about it
+            do { try await readTable(sameColumns: sameColumns) } catch {
+                table[keyPath: part] = answer[keyPath: part]
+                app.show(error)
+            }
+        }
     }
 
     /// A name for a column: its heading, or what the first row holds there.
@@ -156,6 +168,7 @@ final class ImportModel {
                 await app.refresh()
                 step = .done(summary)
             case .text:
+                await reading?.value
                 table.globalTags = tags.split(separator: " ").map(String.init)
                 let summary = try await app.engine.perform { [table] in try $0.importText(file, table) }
                 await app.refresh()

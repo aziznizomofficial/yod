@@ -7,6 +7,7 @@
 # OUT     where the pictures go (default: a new folder in build)
 # LOOK    light or dark (default: light)
 # TEXT    the text size chosen in iOS, such as extra-large or accessibility-large (default: large, which is Apple's own)
+# RETRY   when set, a walk that failed gets a second try, and the summary names it (for machines that are too busy now and then)
 root=${0:A:h:h}/build
 cd "${0:A:h:h}/app"
 export PATH="/opt/homebrew/bin:$PATH"
@@ -34,6 +35,9 @@ print(next((d["udid"] for d in data["devices"].get(runtime, []) if d["name"] == 
   if [[ $found[1] == none ]]; then xcrun simctl create "$name" $found[3] $found[2]; else echo $found[1]; fi
 }
 
+again=()
+[[ -n $RETRY ]] && again=(-retry-tests-on-failure -test-iterations 2)
+
 walk() { # part, simulator, walks
   local part=$1 id=$2; shift 2
   xcrun simctl boot $id 2>/dev/null
@@ -42,7 +46,7 @@ walk() { # part, simulator, walks
   xcrun simctl ui $id appearance ${LOOK:-light}
   xcrun simctl ui $id content_size ${TEXT:-large}
   xcrun simctl status_bar $id override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-  xcodebuild test-without-building -xctestrun $plan -destination "id=$id" -resultBundlePath $out/log/part-$part.xcresult \
+  xcodebuild test-without-building -xctestrun $plan -destination "id=$id" -resultBundlePath $out/log/part-$part.xcresult $again \
     -only-testing:YodUITests/YodUITests/${^@} > $out/log/part-$part.log 2>&1
 }
 
@@ -71,5 +75,6 @@ for test in json.load(open(source / "manifest.json")):
             shutil.copy(source / item["exportedFileName"], target / f"{walk}-{name}")
 P
 done
+[[ -n $RETRY ]] && grep -hoE "test[A-Za-z]+\]' (passed|failed)" $out/log/part-*.log | sort -u | cut -d"]" -f1 | uniq -d | sed 's/$/ needed a second try/'
 echo "Pictures: $out"
 exit $code

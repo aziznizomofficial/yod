@@ -12,9 +12,9 @@ struct Toast: Identifiable, Equatable {
     /// Seconds. VoiceOver has to read it first, and finding the Undo button takes a while.
     @MainActor var lasts: Double {
         #if DEBUG
-        if Demo.isOn { return isError ? 5 : 4 } // a slow test machine needs time to see it
+        if Demo.isOn, undo == nil { return isError ? 5 : 4 } // a slow test machine needs time to see it
         #endif
-        return UIAccessibility.isVoiceOverRunning ? 12 : isError ? 5 : undo != nil ? 4 : 2.4
+        return UIAccessibility.isVoiceOverRunning ? 12 : isError ? 5 : undo != nil ? 6 : 2.4
     }
 }
 

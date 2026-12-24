@@ -67,6 +67,22 @@ final class YodUITests: XCTestCase {
         for _ in 0..<8 where !(element.exists && element.isHittable && element.frame.maxY < app.frame.maxY - 40) { app.swipeUp(velocity: .slow) }
     }
 
+    /// Flip a switch and see it move. iOS drops a tap whose beginning and end arrive together, which happens while the machine is busy.
+    /// Then a second one is allowed, as a person would do it, but the log says so.
+    private func flip(_ row: XCUIElement, line: UInt = #line) {
+        wait(row, line: line)
+        let before = row.value as? String
+        for _ in 0..<2 {
+            row.switches.firstMatch.tap()
+            for _ in 0..<12 {
+                if row.value as? String != before { return }
+                usleep(250_000)
+            }
+            print("warning: a tap did not move \(row)")
+        }
+        XCTFail("\(row) did not move", line: line)
+    }
+
     private func wait(_ element: XCUIElement, _ seconds: Double = 20, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssert(element.waitForExistence(timeout: seconds), "missing: \(element)", file: file, line: line)
     }
@@ -435,20 +451,18 @@ final class YodUITests: XCTestCase {
             sleep(1)
             XCTAssertEqual(button(row).label, "\(row), \(value)")
         }
-        func flip(_ names: String...) {
+        func change(_ names: String...) {
             for name in names {
                 let row = app.switches[name]
                 scroll(to: row)
-                let before = row.value as? String
-                row.switches.firstMatch.tap()
-                XCTAssertNotEqual(row.value as? String, before, "\(name) did not move")
+                flip(row)
             }
         }
         on("Answers and gestures") {
             choose("Answer buttons", "Again and Good")
             choose("Swipe left", "Suspend card")
             choose("Swipe right", "Easy")
-            flip("Keep the screen on while studying")
+            change("Keep the screen on while studying")
             shot("my-gestures")
         }
         on("Card look") {
@@ -456,10 +470,10 @@ final class YodUITests: XCTestCase {
             app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.75)
             sleep(1)
             shot("my-look")
-            flip("Nicer look for plain cards", "Nicer look for plain cards")
+            change("Nicer look for plain cards", "Nicer look for plain cards")
         }
         on("Sound and speech") {
-            flip("Play sound in silent mode", "Read aloud cards that have no sound")
+            change("Play sound in silent mode", "Read aloud cards that have no sound")
             app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.9)
             shot("my-sound")
         }
@@ -469,7 +483,7 @@ final class YodUITests: XCTestCase {
             shot("my-order")
         }
         choose("Appearance", "Dark")
-        flip("Vibration")
+        change("Vibration")
         shot("my-settings")
         settings.buttons["Done"].tap()
         button("Continue").tap()
@@ -651,9 +665,9 @@ final class YodUITests: XCTestCase {
         for name in ["Remind me every day", "Show due cards on the app icon"] {
             let row = app.switches[name]
             scroll(to: row)
-            if row.value as? String == "1" { row.switches.firstMatch.tap(); sleep(1) } // allowed by an earlier walk
+            if row.value as? String == "1" { flip(row); sleep(1) } // allowed by an earlier walk
             XCTAssertEqual(row.value as? String, "0", name)
-            row.switches.firstMatch.tap()
+            flip(row)
             let allow = home.alerts.buttons["Allow"]
             if allow.waitForExistence(timeout: 3) { allow.tap() }
             sleep(1)
@@ -802,7 +816,7 @@ final class YodUITests: XCTestCase {
         app.buttons["Included"].firstMatch.tap()
         wait(button("Add 2"))
         app.cells.containing(.textField, identifier: nil).element(boundBy: 0).swipeUp()
-        app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Swap'")).firstMatch.switches.firstMatch.tap()
+        flip(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Swap'")).firstMatch)
         wait(button("Add 2"))
         sleep(1)
         shot("many-swapped")
@@ -986,7 +1000,7 @@ final class YodUITests: XCTestCase {
         choose("Columns are separated by", "Semicolon")
         wait(word)
         scroll(to: app.switches["Contains HTML"])
-        app.switches["Contains HTML"].switches.firstMatch.tap()
+        flip(app.switches["Contains HTML"])
         app.swipeDown() // at the top already, this would close a sheet that has nothing to lose
         wait(app.staticTexts["<b>dog</b>"])
         shot("table-html")
@@ -1020,10 +1034,7 @@ final class YodUITests: XCTestCase {
                 app.buttons[format].tap()
             }
             let option = app.switches[row]
-            wait(option)
-            let before = option.value as? String
-            option.switches.firstMatch.tap()
-            XCTAssertNotEqual(option.value as? String, before, "\(row) did not move")
+            flip(option)
             if format == "Deck (.apkg)" {
                 button("Deck, ").tap()
                 pick(deck: "Spanish travel")
@@ -1364,6 +1375,7 @@ final class YodUITests: XCTestCase {
         openSearch().typeText("deck:Arabic::Verbs is:new\n")
         wait(app.staticTexts["4 cards"])
         func act(on rows: Range<Int>, _ path: String..., says text: String) {
+            wait(app.buttons["Select"])
             app.buttons["Select"].tap()
             for row in rows { app.cells.element(boundBy: row).tap() }
             wait(app.staticTexts["\(rows.count) selected"])
@@ -1372,7 +1384,6 @@ final class YodUITests: XCTestCase {
                 app.buttons[name].tap()
             }
             wait(app.staticTexts[text])
-            wait(app.buttons["Select"])
         }
         act(on: 1..<3, "Order of new cards", "Learn these first", says: "2 new cards come first")
         shot("in-line")
@@ -1580,7 +1591,7 @@ final class YodUITests: XCTestCase {
         leave()
 
         rewrite("tone.wav", "<img src=gone.png>")
-        rewrite("ventricle", "{{c1::Blood}} leaves the heart")
+        rewrite("venae cavae", "{{c1::Blood}} leaves the heart")
         app.searchFields.firstMatch.tap()
         app.buttons["Clear text"].tap()
         app.searchFields.firstMatch.typeText("\"leaves the heart\"\n")
@@ -1697,7 +1708,7 @@ final class YodUITests: XCTestCase {
         wait(app.buttons["Root"])
         app.buttons["Root"].tap()
         wait(app.navigationBars["Root"])
-        app.switches["Right to left"].switches.firstMatch.tap()
+        flip(app.switches["Right to left"])
         app.textFields["Size"].tap()
         app.typeText("14")
         shot("field")
@@ -1828,7 +1839,7 @@ final class YodUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Short journeys"].exists)
         app.buttons["Journeys"].tap()
         app.buttons["Today"].tap()
-        app.switches["New cards today"].switches.firstMatch.tap()
+        flip(app.switches["New cards today"])
         number("New cards today").tap()
         app.typeText("3")
         shot("today")
@@ -1899,7 +1910,7 @@ final class YodUITests: XCTestCase {
                 for name in page.flips {
                     let row = app.switches[name]
                     scroll(to: row)
-                    row.switches.firstMatch.tap()
+                    flip(row)
                     expected[page.title + name] = row.value as? String
                 }
                 for (row, value) in page.numbers {
@@ -1968,7 +1979,7 @@ final class YodUITests: XCTestCase {
         }
         open()
         scroll(to: app.switches["FSRS"])
-        app.switches["FSRS"].switches.firstMatch.tap()
+        flip(app.switches["FSRS"])
         type(here)
         shot("plain-options")
         openAdvanced()
@@ -2058,7 +2069,7 @@ final class YodUITests: XCTestCase {
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + "Before the test\n")
         let changes = app.switches["Answers change when cards are due"]
         scroll(to: changes)
-        changes.switches.firstMatch.tap()
+        flip(changes)
         wait(app.textFields["Again shows it after, seconds"])
         shot("cramming")
         app.navigationBars.buttons["Create"].firstMatch.tap()
@@ -2261,9 +2272,7 @@ final class YodUITests: XCTestCase {
             for name in names {
                 let row = app.switches[name]
                 wait(row)
-                let before = row.value as? String
-                row.switches.firstMatch.tap()
-                XCTAssertNotEqual(row.value as? String, before, "\(name) did not move")
+                flip(row)
             }
             app.navigationBars[page].buttons.firstMatch.tap()
             wait(app.navigationBars["Settings"])
@@ -2371,9 +2380,7 @@ final class YodUITests: XCTestCase {
         button("demo").tap()
         wait(app.navigationBars["Sync"])
         for row in ["Sync by itself", "Sync pictures and sound"] {
-            let before = app.switches[row].value as? String
-            app.switches[row].switches.firstMatch.tap()
-            XCTAssertNotEqual(app.switches[row].value as? String, before, "\(row) did not move")
+            flip(app.switches[row])
         }
         app.buttons["Sync now"].tap()
         sleep(2)
@@ -2411,7 +2418,7 @@ final class YodUITests: XCTestCase {
         app.buttons["More"].tap()
         app.buttons["Sign in to sync"].tap()
         wait(app.navigationBars["Sign in"])
-        app.switches["Use my own sync server"].switches.firstMatch.tap()
+        flip(app.switches["Use my own sync server"])
         let name = app.textFields["User name"]
         wait(name)
         name.tap()

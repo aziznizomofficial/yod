@@ -172,18 +172,18 @@ private struct TextForm: View {
         Form {
             Section("The first rows") { preview }
             Section {
-                Picker("Columns are separated by", selection: Binding(get: { model.table.delimiter }, set: { new in model.change { try await model.readTable(delimiter: new) } })) {
+                Picker("Columns are separated by", selection: Binding(get: { model.table.delimiter }, set: { model.choose(\.delimiter, $0) })) {
                     ForEach(Self.delimiters, id: \.0) { Text($0).tag($1) }
                 }
                 .disabled(model.table.forceDelimiter)
-                Toggle("Contains HTML", isOn: Binding(get: { model.table.isHtml }, set: { new in model.change { try await model.readTable(isHTML: new) } }))
+                Toggle("Contains HTML", isOn: Binding(get: { model.table.isHtml }, set: { model.choose(\.isHtml, $0, sameColumns: true) }))
                     .disabled(model.table.forceIsHtml)
             }
             Section("Goes into") {
                 if case .notetypeColumn(let column) = model.table.notetype {
                     LabeledContent("Note type", value: "From column \(column)")
                 } else {
-                    Picker("Note type", selection: Binding(get: { model.table.globalNotetype.id }, set: { new in model.change { try await model.readTable(notetype: new) } })) {
+                    Picker("Note type", selection: Binding(get: { model.table.globalNotetype.id }, set: { model.choose(\.globalNotetype.id, $0) })) {
                         ForEach(model.notetypes, id: \.id) { Text($0.name).tag($0.id) }
                     }
                 }

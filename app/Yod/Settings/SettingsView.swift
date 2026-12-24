@@ -6,8 +6,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var anki: Anki_Config_Preferences?
     @State private var saved: Anki_Config_Preferences?
-    /// A switch is on only when it really has an effect.
+    /// A switch is on only when it really has an effect. While iOS asks for permission, it stays where it was put.
     @State private var allowed = Reminders.Permission()
+    @State private var wanted: (reminder: Bool?, badge: Bool?)
     @Environment(\.scenePhase) private var scenePhase
     @State private var picksFile = false
     @State private var exports = false
@@ -28,13 +29,13 @@ struct SettingsView: View {
                     }
                 }
                 Section("Reminders") {
-                    Toggle("Remind me every day", isOn: Binding(get: { settings.remind && allowed.toRemind }, set: { remind($0) }))
+                    Toggle("Remind me every day", isOn: Binding(get: { wanted.reminder ?? (settings.remind && allowed.toRemind) }, set: { remind($0) }))
                     if settings.remind, allowed.toRemind {
                         DatePicker("Time", selection: Binding(
                             get: { Calendar.current.date(bySettingHour: settings.reminderMinutes / 60, minute: settings.reminderMinutes % 60, second: 0, of: .now) ?? .now },
                             set: { settings.reminderMinutes = Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0) }), displayedComponents: .hourAndMinute)
                     }
-                    Toggle("Show due cards on the app icon", isOn: Binding(get: { settings.badge && allowed.toCount }, set: { badge($0) }))
+                    Toggle("Show due cards on the app icon", isOn: Binding(get: { wanted.badge ?? (settings.badge && allowed.toCount) }, set: { badge($0) }))
                 }
                 Section("Collection") {
                     NavigationLink("Note types") { NotetypesView() }
@@ -93,7 +94,9 @@ struct SettingsView: View {
     private func plan() { Task { await Reminders.schedule(from: app.snapshot, settings: app.settings) } }
 
     private func remind(_ on: Bool) {
+        wanted.reminder = on
         Task {
+            defer { wanted.reminder = nil }
             if on { guard await isAllowed(\.toRemind) else { return } }
             app.settings.remind = on
             plan()
@@ -101,7 +104,9 @@ struct SettingsView: View {
     }
 
     private func badge(_ on: Bool) {
+        wanted.badge = on
         Task {
+            defer { wanted.badge = nil }
             if on { guard await isAllowed(\.toCount) else { return } }
             app.settings.badge = on
             await app.refresh()

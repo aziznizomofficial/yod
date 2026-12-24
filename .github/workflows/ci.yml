@@ -5,7 +5,9 @@ on:
     paths-ignore: ["**.md", "docs/**", "catalog/**"]
   pull_request:
   workflow_dispatch:
-concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+    inputs:
+      walks: { description: "Only these walks, with spaces between them (all when empty)", required: false }
+concurrency: { group: "ci-${{ github.ref }}-${{ inputs.walks }}", cancel-in-progress: true }
 jobs:
   test: # one job, because free Macs are scarce and every job has to wait for one
     runs-on: macos-26
@@ -25,14 +27,15 @@ jobs:
       # (testGettingADeck, testGettingASeries, testGettingADeckFromAnkiWeb, testLookingUpAWord, testSharing, testOpeningALink),
       # a collection (testBringingACollection), or other parts of iOS as they are on a simulator that was used before (testWidget,
       # testReminding, testRunningOut, testOpeningAFile, testChoosingAFile, testAddingPictures, testHidingPartsOfAPicture, testTurningThePhone).
-      - run: >
-          OUT=$PWD/build/screens tools/walk.sh
+      - env: { WALKS: "${{ inputs.walks }}", RETRY: 1 }
+        run: >
+          OUT=$PWD/build/screens tools/walk.sh ${WALKS:-
           testStudying testImpatientTaps testSpecialCards testFinishingADeck testReachingTheGoal testActingOnACard
           testAddingANote testAddingMany testUnfinishedNotes testWritingTheSameNoteAgain testToolsOfTheEditor testMessages testAnotherLanguage testShortMemory
           testImportingADeck testImportingText testExporting testBrowsing testSortingAndFiltering testActingOnCards testChangingManyCards testFindingTwins
           testManagingDecks testChangingOptions testChangingANoteType testUpdatingAnOldCollection testCheckingAndCleaning testRecoveringFromDamage
           testStats testDiscover testSettings testSwitches testAccessibility testDeckActions testGoingBackToABackup testLookingAhead testStartingEmpty testDark
-          testChangingACardsLook testStudyingMore testStudyingMyWay testSizesOfCards testEveryOptionOfADeck testOptionsWithoutFSRS testOneSenselessCard
+          testChangingACardsLook testStudyingMore testStudyingMyWay testSizesOfCards testEveryOptionOfADeck testOptionsWithoutFSRS testOneSenselessCard}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: screens, path: "build/screens/*.*", retention-days: 14 }

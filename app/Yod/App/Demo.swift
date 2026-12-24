@@ -51,7 +51,7 @@ nonisolated enum Demo {
     static func clear() {
         try? FileManager.default.removeItem(at: files.folder)
         if !CommandLine.arguments.contains("-signedin") { Keychain.save(nil) } // stays signed in from the last start
-        for key in ["drafts", "lastDeck", "lastNotetype", "lookupLanguage"] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in ["drafts", "lastDeck", "lastNotetype", "lookupLanguage", "browseSort", "browseReversed", "browseNotes"] { UserDefaults.standard.removeObject(forKey: key) }
         if CommandLine.arguments.contains("-broken") { // a file that is no collection
             try? FileManager.default.createDirectory(at: files.folder, withIntermediateDirectories: true)
             try? Data(repeating: 0x55, count: 100_000).write(to: files.collection)
