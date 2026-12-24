@@ -87,11 +87,13 @@ Cards from other people can contain scripts. They run in a web view that can onl
 | `app/YodWidgets`, `app/YodShare` | Widgets and controls, and the Share sheet |
 | `catalog` | The scripts that build the Discover list. They run every week |
 | `tools` | Building the engine, generating the Swift calls, updating Anki's web files |
+| `deploy` | Installing on an iPhone, and the `.ipa` for releases |
 
 ```sh
 tools/build-engine.sh                 # engine for iPhone, Simulator and Mac
 swift test --package-path app/Packages/YodCore
 cd app && xcodegen && open Yod.xcodeproj    # ⌘U walks through every screen
+deploy/test.sh                        # the installer, played through without an iPhone
 ```
 
 To move to a newer Anki: check out its tag in `vendor/anki`, then run `tools/build-engine.sh`, `tools/gen-api.sh` and `tools/sync-web-assets.sh`.

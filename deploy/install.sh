@@ -95,9 +95,12 @@ if [[ -z $renews ]]; then
 fi
 cd $sources/app
 app=$build_in/Build/Products/Release-iphoneos/Yod.app
-build() {
-  xcodebuild -project Yod.xcodeproj -scheme Yod -configuration Release -destination "id=$device" -derivedDataPath $build_in \
-    -allowProvisioningUpdates -allowProvisioningDeviceRegistration -quiet build > $work/build.log 2>&1
+build() { # Xcode may refuse to build for an iPhone that is locked. Once Apple knows it, any iPhone will do.
+  for place in "id=$device" ${renews:+generic/platform=iOS}; do
+    xcodebuild -project Yod.xcodeproj -scheme Yod -configuration Release -destination $place -derivedDataPath $build_in \
+      -allowProvisioningUpdates -allowProvisioningDeviceRegistration -quiet build > $work/build.log 2>&1 && return
+  done
+  return 1
 }
 why() { # it stopped, and what to do about that
   says() { grep -qiE $1 $work/build.log }

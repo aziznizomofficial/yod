@@ -31,6 +31,7 @@ play xcodebuild <<'X'
 [[ $1 == -version ]] && exit
 echo build >> $STAGE/calls
 [[ -f $STAGE/refusal ]] && { cat $STAGE/refusal; exit 65 }
+[[ -f $STAGE/locked && "$*" == *"id=PHONE-1"* ]] && { echo "error: Unlock the iPhone to continue"; exit 70 }
 for part in Yod YodWidgets YodShare; do
   group=$(plutil -extract com\\.apple\\.security\\.application-groups.0 raw $part/$part.entitlements)
   [[ $group == group.*yod ]] || { echo "error: the group is $group"; exit 65 }
@@ -132,6 +133,9 @@ renew; ok "60 hours left and in use: later" '(( ! code && ! $(calls build) )) &&
 rm $W/in-use; mv $W/source $W/elsewhere
 renew; ok "60 hours left and locked: renewed, also without the project" '(( ! code && $(calls "new profile") == 3 && $(calls install) == 1 && ! $(calls launch) && $(hours) == 168 )) && [[ ! -e $W/tmp/yod-build ]]'
 mv $W/elsewhere $W/source
+left 60; touch $W/locked
+renew; ok "Xcode wants the iPhone unlocked: renewed all the same" '(( ! code && $(calls install) == 1 && $(hours) == 168 ))'
+rm $W/locked
 left 20; touch $W/in-use
 renew; ok "20 hours left: renewed, even when in use" '(( ! code && $(calls install) == 1 && $(hours) == 168 ))'
 rm $W/in-use; left 60; touch $W/offline
