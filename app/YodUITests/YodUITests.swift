@@ -839,6 +839,7 @@ final class YodUITests: XCTestCase {
     }
 
     func testAddingPictures() {
+        app.resetAuthorizationStatus(for: .camera)
         launch()
         app.buttons["Add note"].tap()
         let new = app.navigationBars["New note"]
@@ -857,7 +858,8 @@ final class YodUITests: XCTestCase {
         // Never allow the camera here: a simulator can use the one of the Mac.
         app.buttons["Camera"].tap()
         let refuse = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
-        if refuse.waitForExistence(timeout: 5) { refuse.tap() }
+        wait(refuse)
+        refuse.tap()
         wait(app.staticTexts["Allow the camera in Settings › Apps › Yod."])
         shot("no-camera")
         new.buttons["Add"].tap()
@@ -985,7 +987,7 @@ final class YodUITests: XCTestCase {
         wait(word)
         scroll(to: app.switches["Contains HTML"])
         app.switches["Contains HTML"].switches.firstMatch.tap()
-        app.swipeDown()
+        app.swipeDown() // at the top already, this would close a sheet that has nothing to lose
         wait(app.staticTexts["<b>dog</b>"])
         shot("table-html")
         scroll(to: button("Deck"))

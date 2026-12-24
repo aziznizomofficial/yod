@@ -23,7 +23,8 @@ struct ImportView: View {
                 }
             }
         }
-        .interactiveDismissDisabled(model.map { if case .working = $0.step { true } else { false } } ?? false)
+        // A swipe must not throw away a deck that was just downloaded, nor what was chosen for a table.
+        .interactiveDismissDisabled(model.map { switch $0.step { case .ready, .working: true; default: false } } ?? false)
         .task {
             guard model == nil else { return }
             await app.open()
