@@ -4,8 +4,8 @@
 #
 #   deploy/install.sh                 the connected iPhone, your own signing team
 #   deploy/install.sh <device-id>     when several are connected (list them: xcrun devicectl list devices)
-#   deploy/install.sh --renew <id>    a fresh build once the one on the iPhone has less than three days left. It asks nothing
-#                                     and does not open the app. The startup item offered at the end runs this.
+#   deploy/install.sh --renew <id>    the same build again, once the copy on the iPhone has less than three days left. It asks
+#                                     nothing and does not open the app. The startup item offered at the end runs this.
 #
 # YOD_TEAM        signing team, found by itself if there is only one
 # YOD_BUNDLE_ID   must be unique in the world; the default belongs to the author's own phone
@@ -13,61 +13,105 @@
 #                 "$HOME/Library/Application Support/Anki2/User 1". Used only while Yod has no cards.
 set -e
 script=${0:A}
-cd "${script:h}/../app"
+sources=${script:h:h}
 [[ $1 == --renew ]] && { renews=yes; shift }
 export PATH="/opt/homebrew/bin:$PATH"
 id=${YOD_BUNDLE_ID:-io.github.aziznizomofficial.yod}
-work=$(mktemp -d)
-put_back() { for old in $work/old/*.mobileprovision(N); do mv $old "$(<$old.from)/"; done }
-trap 'put_back; rm -rf $work' EXIT # also after Ctrl-C
-trap 'exit 130' INT TERM
-phone() { xcrun devicectl device "$@" --device $device }
-ends=../build/installed-until # when the copy on the iPhone stops opening
 label=$id.renew
 agent="$HOME/Library/LaunchAgents/$label.plist"
+keep="$HOME/Library/Application Support/$label" # the startup item's own sources, and the day the copy on the iPhone ends
+work=$(mktemp -d)
+put_back() { for old in $work/old/*.mobileprovision(N); do mv $old "$(<$old.from)/"; done }
+trap 'put_back; rm -rf "${work:?}"' EXIT # also after Ctrl-C
+trap 'exit 130' INT TERM
+phone() { xcrun devicectl device "$@" --device $device }
+stop() { echo "\n$1"; exit 1 }
 
-[[ -n $renews && -f $ends ]] && (( $(<$ends) > $(date +%s) + 3 * 86400 )) && exit 0
+if [[ -n $renews ]]; then
+  left=$(( $(<"$keep/until") - $(date +%s) ))
+  (( left < 3 * 86400 )) || exit 0
+fi
 
+xcodebuild -version >/dev/null 2>&1 || stop "Xcode is missing, or was never opened in this login. Open it once and let it finish."
+free=$(df -m ${TMPDIR:-/tmp} | awk 'NR == 2 { print $4 }')
+(( free > 1500 )) || stop "This Mac has only $free MB of free space. The build needs about 1 GB."
 team=${YOD_TEAM:-$(security find-certificate -a -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p' | head -1)}
-[[ -n $team ]] || { echo "No signing certificate here. Sign in with your Apple ID in Xcode › Settings › Accounts, then choose Manage Certificates › + › Apple Development."; exit 1 }
+[[ -n $team ]] || stop "No signing certificate here. Sign in with your Apple ID in Xcode › Settings › Accounts, then choose Manage Certificates › + › Apple Development."
 
 xcrun devicectl list devices --json-output $work/devices.json >/dev/null
-near=($(python3 - $work/devices.json <<'P'
+near=($(python3 - $work/devices.json <<'P' # id, version of iOS, Developer Mode
 import json, sys
 for d in json.load(open(sys.argv[1]))["result"]["devices"]:
-    if d["hardwareProperties"].get("platform") in ("iOS", "iPadOS") and d["connectionProperties"].get("tunnelState") != "unavailable":
-        print(d["hardwareProperties"]["udid"])
+    hardware, about = d["hardwareProperties"], d.get("deviceProperties", {})
+    if hardware.get("platform") in ("iOS", "iPadOS") and d["connectionProperties"].get("tunnelState") != "unavailable":
+        print(hardware["udid"], about.get("osVersionNumber") or 26, about.get("developerModeStatus") or "unknown")
 P
 ))
 device=${1:-$near[1]}
-[[ -n $device ]] || { echo "No iPhone found. Connect it, unlock it, and tap Trust."; exit 1 }
+at=$near[(Ie)$device]
 
 list_apps() { # into $own: the apps on the iPhone that do not come from the App Store
   phone info apps --json-output $work/apps.json >/dev/null
   own=($(python3 -c 'import json, sys; print(*[a["bundleIdentifier"] for a in json.load(open(sys.argv[1]))["result"]["apps"]])' $work/apps.json))
 }
 if [[ -n $renews ]]; then
-  (( $near[(Ie)$device] )) || exit 0 # not here now, the next try is in four hours
-  date
+  (( at )) || exit 0 # not here now, the next try is in four hours
   list_apps
   if (( ! $own[(Ie)$id] )); then
-    echo "Yod is no longer on the iPhone, so there is nothing left to renew."
-    rm -f $agent $ends
+    echo "$(date)\nYod is no longer on the iPhone, so there is nothing left to renew."
+    rm -rf "${agent:?}" "${keep:?}"
     launchctl bootout gui/$UID/$label
     exit 0
   fi
+  # Installing closes Yod. As long as there is time, that waits for a moment when the iPhone is locked.
+  phone info lockState --json-output $work/lock.json >/dev/null
+  (( left > 86400 )) && [[ $(plutil -extract result.passcodeRequired raw $work/lock.json) == false ]] && exit 0
+  date
+else
+  (( at )) || stop "No iPhone found. Connect it, unlock it, and tap Trust."
+  (( ${near[at+1]%%.*} >= 26 )) || stop "Yod needs iOS 26, and this iPhone has $near[at+1]. Update it in Settings › General › Software Update."
+  [[ $near[at+2] != disabled ]] || stop "Turn on Developer Mode on the iPhone: Settings › Privacy & Security › Developer Mode. It restarts once."
 fi
 
-# 1. Build
-[[ -d Packages/YodCore/YodEngine.xcframework ]] || ../tools/build-engine.sh ios
-command -v xcodegen >/dev/null && xcodegen generate --quiet
-out=${TMPDIR:-/tmp}/yod-build
-app=$out/Build/Products/Release-iphoneos/Yod.app
+# 1. Build, from a copy in which the team and the name of the App Group are written out. With a placeholder for the group Xcode
+#    does not ask Apple for it, gets a signature without it, and stops.
+build_in=${TMPDIR:-/tmp}/yod-build
+if [[ -z $renews ]]; then
+  cd $sources
+  [[ -d app/Packages/YodCore/YodEngine.xcframework ]] || tools/build-engine.sh ios
+  command -v xcodegen >/dev/null || stop "XcodeGen is missing: brew install xcodegen"
+  copy=$build_in/source
+  rm -rf "${copy:?}"
+  mkdir -p $copy/{deploy,catalog,app/Packages/YodCore}
+  cp $script $copy/deploy/
+  cp catalog/decks.json $copy/catalog/
+  cp -Rc app/{project.yml,Resources,Shared,Yod,YodShare,YodWidgets,YodUITests} $copy/app/
+  cp -Rc app/Packages/YodCore/{Package.swift,Sources,Tests,YodEngine.xcframework} $copy/app/Packages/YodCore/
+  sources=$copy
+  cd $sources/app
+  sed -i '' -e "s/\\[group\\.\$(YOD_BUNDLE_ID)\\]/[group.$id]/" -e "s/^    YOD_BUNDLE_ID: .*/    YOD_BUNDLE_ID: $id\\
+    DEVELOPMENT_TEAM: $team/" project.yml
+  xcodegen generate --quiet
+fi
+cd $sources/app
+app=$build_in/Build/Products/Release-iphoneos/Yod.app
 build() {
-  xcodebuild -project Yod.xcodeproj -scheme Yod -configuration Release -destination "id=$device" -derivedDataPath $out \
-    -allowProvisioningUpdates -allowProvisioningDeviceRegistration -skipPackagePluginValidation \
-    DEVELOPMENT_TEAM=$team YOD_BUNDLE_ID=$id -quiet build 2>&1 | tee $work/build.log
-  (( $pipestatus[1] == 0 ))
+  xcodebuild -project Yod.xcodeproj -scheme Yod -configuration Release -destination "id=$device" -derivedDataPath $build_in \
+    -allowProvisioningUpdates -allowProvisioningDeviceRegistration -quiet build > $work/build.log 2>&1
+}
+why() { # it stopped, and what to do about that
+  says() { grep -qiE $1 $work/build.log }
+  if says "No Accounts"; then echo "\nXcode does not know your Apple ID here. Sign in at Xcode › Settings › Accounts, then run this again."
+  elif says "session has expired|unable to log in|log in to your account"; then echo "\nApple wants your password again. Sign in at Xcode › Settings › Accounts, then run this again."
+  elif says "maximum App ID"; then echo "\nA free Apple ID gets ten new app names in seven days, and yours are used up. Run this again in a few days."
+  elif says "cannot be registered|Application Group with Identifier"; then echo "\nThe name $id is taken. Choose your own: YOD_BUNDLE_ID=your.name.yod deploy/install.sh"
+  elif says "appears to be offline|network connection was lost"; then echo "\nThis Mac did not reach Apple. Is it online?"
+  elif says "is locked|is not connected|to be unlocked"; then echo "\nThe iPhone was locked or lost its connection. Unlock it, then run this again."
+  elif says "error:"; then grep "error:" $work/build.log | sort -u | head -8
+  else tail -20 $work/build.log; fi
+  cp $work/build.log $build_in/build.log
+  echo "The whole log: $build_in/build.log"
+  exit 1
 }
 # One value from the signing profile inside a built app or extension.
 profile() { security cms -D -i "$1/embedded.mobileprovision" 2>/dev/null | plutil -extract $2 raw - }
@@ -75,10 +119,8 @@ seconds() { date -juf %Y-%m-%dT%H:%M:%SZ "$1" +%s }
 hours_left() { echo $(( ($(seconds "$(profile $app ExpirationDate)") - $(date +%s)) / 3600 )) }
 
 echo "Building with team $team. This takes a few minutes…"
-build || {
-  grep -q "No Accounts" $work/build.log && echo "\nXcode does not know your Apple ID here. Sign in at Xcode › Settings › Accounts, then run this again."
-  exit 1
-}
+[[ -n $renews ]] || echo "If macOS asks for your password, so that codesign may use your key, enter it and choose Always Allow."
+build || why
 if (( $(hours_left) < 144 )); then
   # Xcode keeps using a profile until its last day. Without the old ones it asks Apple for new ones, good for seven days.
   mkdir $work/{old,first}
@@ -89,13 +131,14 @@ if (( $(hours_left) < 144 )); then
       [[ -f $old ]] && mv "$old" $work/old/ && echo "$folder" > "$work/old/${old:t}.from"
     done
   done
-  if build; then rm -r $work/old; else
+  if build; then rm -r "${work:?}/old"; else
     app=$work/first/Yod.app
-    echo "Apple gave no new signature. Is this Mac online?"
-    [[ -z $renews ]] && (( $(hours_left) > 0 )) || exit 1
+    [[ -z $renews ]] && (( $(hours_left) > 0 )) || why
+    echo "Apple gave no new signature, so this copy ends with the old one."
   fi
 fi
-last=$(date -r $(seconds "$(profile $app ExpirationDate)") "+%A %-d %B, %H:%M")
+ends=$(seconds "$(profile $app ExpirationDate)")
+last=$(date -r $ends "+%A %-d %B, %H:%M")
 
 # 2. Install
 until phone install app $app >$work/install.log 2>&1; do
@@ -104,22 +147,25 @@ until phone install app $app >$work/install.log 2>&1; do
   echo "\nWith a free Apple ID an iPhone holds three apps of your own, and it is full:"
   for n in {1..$#own}; do echo "  $n  $own[$n]"; done
   read "n?Remove which one, with all its data? Its number, or Return to stop: "
-  [[ $n == <-> ]] && (( n > 0 && n <= $#own )) || { echo "Nothing was removed, and Yod is not installed."; exit 1 }
+  [[ $n == <-> ]] && (( n > 0 && n <= $#own )) || stop "Nothing was removed, and Yod is not installed."
   phone uninstall app $own[$n] >/dev/null
 done
-mkdir -p ${ends:h}
-seconds "$(profile $app ExpirationDate)" > $ends
 echo "Yod is on the iPhone. This copy opens until $last."
-[[ -n $renews ]] && exit 0
+if [[ -n $renews ]]; then
+  echo $ends > "$keep/until"
+  rm -rf "${build_in:?}"
+  exit 0
+fi
 
 # 3. Start it, and bring the cards along
 start() {
-  for try in {1..40}; do
+  for try in {1..60}; do
     phone process launch --terminate-existing $id >$work/start.log 2>&1 && return
     [[ $try == 1 ]] && echo "Unlock the iPhone. If Yod does not open, allow it in Settings › General › VPN & Device Management."
     sleep 3
   done
-  tail -3 $work/start.log; exit 1
+  tail -3 $work/start.log
+  stop "Yod did not open. Open it on the iPhone yourself, then run this again to go on."
 }
 has_no_cards() { # Yod keeps this folder ready for them until it has some
   for try in {1..10}; do
@@ -141,20 +187,28 @@ if [[ -f $YOD_COLLECTION/collection.anki2 ]] && has_no_cards; then
 fi
 
 # 4. Seven days are short
-if [[ -t 0 && ! -f $agent ]] && (( $(hours_left) < 200 )); then
+if [[ -t 0 && ! -f $agent ]] && (( ends - $(date +%s) < 9 * 86400 )); then
   echo "\nThis Mac can renew that copy by itself every few days, whenever it is on and the iPhone is near."
   read "answer?Add a startup item for it? [y/N] "
   if [[ $answer == [yY]* ]]; then
     mkdir -p ${agent:h}
-    python3 - $agent $label $script $device $team $id ${ends:A:h}/renew.log <<'P'
+    python3 - $agent $label "$keep" $device $team $id <<'P'
 import plistlib, sys
-path, label, script, device, team, app, log = sys.argv[1:]
-plistlib.dump({"Label": label, "ProgramArguments": ["/bin/zsh", script, "--renew", device], "StartInterval": 4 * 3600,
+path, label, keep, device, team, app = sys.argv[1:]
+plistlib.dump({"Label": label, "ProgramArguments": ["/bin/zsh", keep + "/deploy/install.sh", "--renew", device], "StartInterval": 4 * 3600,
                "EnvironmentVariables": {"YOD_TEAM": team, "YOD_BUNDLE_ID": app}, "ProcessType": "Background",
-               "StandardOutPath": log, "StandardErrorPath": log}, open(path, "wb"))
+               "StandardOutPath": keep + "/renew.log", "StandardErrorPath": keep + "/renew.log"}, open(path, "wb"))
 P
-    launchctl bootstrap gui/$UID $agent 2>/dev/null || echo "It starts at your next login."
     echo "To stop it later: launchctl bootout gui/$UID/$label; rm '$agent'"
   fi
 fi
+if [[ -f $agent ]]; then # it builds this version again, until this script is run the next time
+  rm -rf "${keep:?}"/{app,catalog,deploy}
+  mkdir -p $keep
+  mv $sources/* $keep/
+  echo $ends > "$keep/until"
+  launchctl print gui/$UID/$label >/dev/null 2>&1 || launchctl bootstrap gui/$UID $agent 2>/dev/null || echo "It starts at your next login."
+fi
+cd /
+rm -rf "${build_in:?}"
 echo "Done."
