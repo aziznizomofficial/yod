@@ -65,7 +65,7 @@ case "$*" in
     (( $#phone >= 3 && ! $phone[(Ie)your.name.yod] )) && { echo "This device has reached the maximum number of installed apps using a free developer profile"; exit 1 }
     cp $5/embedded.mobileprovision $STAGE/phone/your.name.yod;;
   *"copy to"*) echo "copy" >> $STAGE/calls;;
-  *"process launch"*) echo launch >> $STAGE/calls;;
+  *"process launch"*) echo launch >> $STAGE/calls; [[ ! -f $STAGE/asleep ]] || (( $(grep -c launch $STAGE/calls) > 40 ));;
 esac
 X
 play sleep <<'X'
@@ -122,7 +122,8 @@ install; ok "a full iPhone: nothing is removed without a number" '(( code && ! $
 install "2|n"; ok "the chosen app goes, and Yod comes" '(( ! code && $(calls "uninstall com.second") == 1 && $(hours) == 168 )) && [[ ! -e $agent && ! -e $W/tmp/yod-build ]]'
 YOD_COLLECTION=$W/cards; export YOD_COLLECTION; mkdir -p $W/cards/collection.media; sqlite3 $W/cards/collection.anki2 "create table a(b)"
 install "n"; ok "cards come along" '(( ! code && $(calls copy) == 1 ))'
-touch $W/has-cards
+touch $W/asleep; install "n"; ok "a locked iPhone: it waits" '(( ! code && $(calls launch) == 42 && $(calls copy) == 1 )) && grep -q "Unlock the iPhone" $W/said'
+rm $W/asleep; touch $W/has-cards
 install "y"; ok "but not twice, and the startup item is made" '(( ! code && ! $(calls copy) && $(calls "launchctl bootstrap") == 1 )) && plutil -lint -s $agent && [[ -d $keep/app/Yod.xcodeproj && $(plutil -extract ProgramArguments.1 raw $agent) == $keep/deploy/install.sh ]]'
 
 renew; ok "the day after: nothing to do" '(( ! code && ! $(calls build) )) && [[ ! -s $W/said ]]'

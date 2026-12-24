@@ -158,10 +158,10 @@ if [[ -n $renews ]]; then
 fi
 
 # 3. Start it, and bring the cards along
-start() {
-  for try in {1..60}; do
+start() { # the iPhone has probably locked itself while the Mac was building
+  for try in {1..300}; do
     phone process launch --terminate-existing $id >$work/start.log 2>&1 && return
-    [[ $try == 1 ]] && echo "Unlock the iPhone. If Yod does not open, allow it in Settings › General › VPN & Device Management."
+    [[ $try == 1 ]] && echo "Unlock the iPhone. If Yod then says it is not trusted, allow it in Settings › General › VPN & Device Management."
     sleep 3
   done
   tail -3 $work/start.log
